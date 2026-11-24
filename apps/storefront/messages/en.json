@@ -247,5 +247,143 @@
     "successText": "We will review your request and get back to you by email.",
     "errorTaken": "This identifier is already taken.",
     "error": "Something went wrong, please try again."
+  },
+  "landing": {
+    "hero": {
+      "badge": "Turnkey online store — delivered in days",
+      "title": "Your online store,",
+      "titleAccent": "ready to sell.",
+      "subtitle": "We build your complete e-commerce store: design, products, copy and payments. You just run your sales.",
+      "cta": "Start my store",
+      "ctaSecondary": "See a demo",
+      "stats": [
+        {
+          "value": "48h",
+          "label": "Delivery time"
+        },
+        {
+          "value": "100%",
+          "label": "Turnkey"
+        },
+        {
+          "value": "0",
+          "label": "Skill required"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Why choose us",
+      "subtitle": "A professional store without the technical complexity.",
+      "items": [
+        {
+          "title": "Fast delivery",
+          "text": "Your store is live in days, not months. You approve, we ship."
+        },
+        {
+          "title": "All inclusive",
+          "text": "Design, catalog, written copy, payments, domain: everything is set up for you."
+        },
+        {
+          "title": "You stay in control",
+          "text": "Add products, change prices, track orders: the admin is simple and complete."
+        },
+        {
+          "title": "Human support",
+          "text": "A real team can manage your storefront for you if you prefer to delegate."
+        }
+      ]
+    },
+    "steps": {
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Describe your project",
+          "text": "Fill the form: name, niche, colors, logo. 5 minutes is enough."
+        },
+        {
+          "title": "We build your store",
+          "text": "Catalog, AI-written content, design and domain: everything is prepared and validated."
+        },
+        {
+          "title": "You sell",
+          "text": "Get your access, share your link and collect your first orders."
+        }
+      ]
+    },
+    "included": {
+      "title": "Everything your store needs",
+      "subtitle": "No surprises: every delivered store includes the essentials to sell from day one.",
+      "items": [
+        "Professional design with your colors, logo and typography",
+        "Pre-filled product catalog matching your niche",
+        "Written sales copy: home, about, SEO, terms",
+        "Secure payments and order management",
+        "Domain name and hosting configured",
+        "Simple admin panel to manage everything",
+        "Bilingual store: French / English",
+        "Support and adjustments after delivery"
+      ]
+    },
+    "pricing": {
+      "tag": "Launch offer",
+      "price": "On quote",
+      "note": "Pricing tailored to your project — let's talk.",
+      "points": [
+        "Fast delivery guaranteed",
+        "Revisions included",
+        "No hidden subscription"
+      ],
+      "cta": "Request my store"
+    },
+    "testimonials": {
+      "title": "They launched their store",
+      "items": [
+        {
+          "quote": "My store was live in 3 days. I only had to add my product photos.",
+          "name": "Awa D.",
+          "role": "Fashion, Cotonou"
+        },
+        {
+          "quote": "I know nothing about the web. Everything was done: copy, design, payments. I just manage orders.",
+          "name": "Karim B.",
+          "role": "Cosmetics, Abidjan"
+        },
+        {
+          "quote": "It looks pro, my customers take me seriously. Best investment of the year.",
+          "name": "Sarah M.",
+          "role": "Accessories, Paris"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "items": [
+        {
+          "q": "How fast is my store delivered?",
+          "a": "A few business days once your request is approved. We notify you as soon as it's live."
+        },
+        {
+          "q": "Do I need technical skills?",
+          "a": "None. The store is delivered turnkey. Adding products and managing orders happens through a simple interface."
+        },
+        {
+          "q": "Can I use my own domain name?",
+          "a": "Yes. Provide your domain in the form or after delivery: we configure it for you."
+        },
+        {
+          "q": "Can I edit my store myself?",
+          "a": "Yes, products, prices and content are editable at any time. We can also do it for you."
+        },
+        {
+          "q": "How is the copy written?",
+          "a": "Our AI module writes your content from your name and niche, in your languages. You can adjust everything."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Ready to sell online?",
+      "subtitle": "Describe your project in 5 minutes — we handle the rest.",
+      "cta": "Create my store now"
+    }
   }
 }

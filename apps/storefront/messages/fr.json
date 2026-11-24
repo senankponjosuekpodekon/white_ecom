@@ -247,5 +247,143 @@
     "successText": "Nous étudions votre demande et revenons vers vous par email.",
     "errorTaken": "Cet identifiant est déjà pris.",
     "error": "Une erreur est survenue, réessayez."
+  },
+  "landing": {
+    "hero": {
+      "badge": "Boutique clé en main — livrée en quelques jours",
+      "title": "Votre boutique en ligne,",
+      "titleAccent": "prête à vendre.",
+      "subtitle": "Nous créons votre boutique e-commerce complète : design, produits, textes et paiement. Vous n'avez qu'à gérer vos ventes.",
+      "cta": "Lancer ma boutique",
+      "ctaSecondary": "Voir une démo",
+      "stats": [
+        {
+          "value": "48h",
+          "label": "Délai de livraison"
+        },
+        {
+          "value": "100%",
+          "label": "Clé en main"
+        },
+        {
+          "value": "0",
+          "label": "Compétence requise"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Pourquoi nous choisir",
+      "subtitle": "Une boutique professionnelle sans la complexité technique.",
+      "items": [
+        {
+          "title": "Livraison express",
+          "text": "Votre boutique est en ligne en quelques jours, pas en quelques mois. Vous validez, on livre."
+        },
+        {
+          "title": "Tout inclus",
+          "text": "Design, catalogue, textes rédigés, paiement, domaine : tout est configuré pour vous."
+        },
+        {
+          "title": "Vous gardez la main",
+          "text": "Ajoutez vos produits, changez vos prix, suivez vos commandes : l'admin est simple et complet."
+        },
+        {
+          "title": "Accompagnement humain",
+          "text": "Une équipe réelle gère votre vitrine à votre place si vous préférez déléguer."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Comment ça marche",
+      "items": [
+        {
+          "title": "Décrivez votre projet",
+          "text": "Remplissez le formulaire : nom, niche, couleurs, logo. 5 minutes suffisent."
+        },
+        {
+          "title": "On construit votre boutique",
+          "text": "Catalogue, contenus rédigés par IA, design et domaine : tout est préparé et validé."
+        },
+        {
+          "title": "Vous vendez",
+          "text": "Recevez vos accès, partagez votre lien et encaissez vos premières commandes."
+        }
+      ]
+    },
+    "included": {
+      "title": "Tout ce dont votre boutique a besoin",
+      "subtitle": "Pas de mauvaise surprise : chaque boutique livrée comprend l'essentiel pour vendre dès le premier jour.",
+      "items": [
+        "Design professionnel à vos couleurs, logo et typographie",
+        "Catalogue produits pré-rempli selon votre niche",
+        "Textes de vente rédigés : accueil, à propos, SEO, CGV",
+        "Paiement sécurisé et gestion des commandes",
+        "Nom de domaine et hébergement configurés",
+        "Interface d'administration simple pour tout gérer",
+        "Boutique bilingue français / anglais",
+        "Support et ajustements après livraison"
+      ]
+    },
+    "pricing": {
+      "tag": "Offre de lancement",
+      "price": "Sur devis",
+      "note": "Prix adapté à votre projet — discutons-en.",
+      "points": [
+        "Livraison rapide garantie",
+        "Révisions incluses",
+        "Aucun abonnement caché"
+      ],
+      "cta": "Demander ma boutique"
+    },
+    "testimonials": {
+      "title": "Ils ont lancé leur boutique",
+      "items": [
+        {
+          "quote": "Ma boutique était en ligne en 3 jours. Je n'ai eu qu'à ajouter mes photos de produits.",
+          "name": "Awa D.",
+          "role": "Prêt-à-porter, Cotonou"
+        },
+        {
+          "quote": "Je ne connais rien au web. Tout était fait : textes, design, paiement. Je gère juste mes commandes.",
+          "name": "Karim B.",
+          "role": "Cosmétiques, Abidjan"
+        },
+        {
+          "quote": "Le rendu est pro, mes clients me prennent au sérieux. Meilleur investissement de l'année.",
+          "name": "Sarah M.",
+          "role": "Accessoires, Paris"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "items": [
+        {
+          "q": "En combien de temps ma boutique est-elle livrée ?",
+          "a": "Comptez quelques jours ouvrés une fois votre demande validée. Nous vous prévenons dès qu'elle est en ligne."
+        },
+        {
+          "q": "Dois-je avoir des compétences techniques ?",
+          "a": "Aucune. La boutique est livrée clé en main. L'ajout de produits et la gestion des commandes se font via une interface simple."
+        },
+        {
+          "q": "Puis-je utiliser mon propre nom de domaine ?",
+          "a": "Oui. Indiquez votre domaine dans le formulaire ou après livraison : nous le configurons pour vous."
+        },
+        {
+          "q": "Puis-je modifier ma boutique moi-même ?",
+          "a": "Oui, produits, prix et contenus sont modifiables à tout moment. Nous pouvons aussi le faire pour vous."
+        },
+        {
+          "q": "Comment sont rédigés les textes ?",
+          "a": "Notre module IA rédige vos contenus à partir de votre nom et de votre niche, dans vos langues. Vous pouvez tout ajuster."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Prêt à vendre en ligne ?",
+      "subtitle": "Décrivez votre projet en 5 minutes — nous nous occupons du reste.",
+      "cta": "Créer ma boutique maintenant"
+    }
   }
 }
