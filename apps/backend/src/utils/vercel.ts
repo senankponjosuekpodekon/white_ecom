@@ -107,6 +107,18 @@ export async function triggerVercelDeploy(
   return result
 }
 
+// Makes a provisioned storefront publicly reachable: accounts with deployment
+// protection enabled otherwise require Vercel login on *.vercel.app URLs.
+export async function disableSsoProtection(projectName: string): Promise<void> {
+  await vercelFetch(
+    `/v9/projects/${encodeURIComponent(projectName)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ ssoProtection: null }),
+    }
+  )
+}
+
 // Registers a custom domain on the tenant's Vercel project. The caller still
 // has to point the domain's DNS at Vercel (CNAME cname.vercel-dns.com).
 export async function addVercelDomain(

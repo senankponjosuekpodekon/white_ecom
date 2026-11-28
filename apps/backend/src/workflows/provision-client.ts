@@ -12,6 +12,7 @@ import type { ClientRecord } from "../utils/client-resolver"
 import {
   createVercelProject,
   deleteVercelProject,
+  disableSsoProtection,
   getVercelProject,
   triggerVercelDeploy,
   upsertVercelEnv,
@@ -207,10 +208,17 @@ const provisionVercelStep = createStep(
       "http://localhost:9000"
 
     let project
+    let createdNow = false
     try {
       project = await getVercelProject(projectName)
     } catch {
       project = await createVercelProject(projectName)
+      createdNow = true
+    }
+    if (createdNow) {
+      // Accounts with deployment protection on would otherwise gate the shop
+      // behind a Vercel login. Best-effort: keep provisioning going.
+      await disableSsoProtection(project.name).catch(() => undefined)
     }
 
     await upsertVercelEnv(
