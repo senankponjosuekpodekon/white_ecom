@@ -231,10 +231,10 @@ const provisionVercelStep = createStep(
       "NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY",
       input.publishableKey
     )
-    const deployment = await triggerVercelDeploy(project)
-    const storefrontUrl = deployment.url
-      ? `https://${deployment.url}`
-      : `https://${project.name}.vercel.app`
+    await triggerVercelDeploy(project)
+    // Canonical project URL — stable across redeploys, unlike the
+    // per-deployment <random>-vercel.app alias returned by the API.
+    const storefrontUrl = `https://${project.name}.vercel.app`
 
     return new StepResponse({
       storefrontUrl,
