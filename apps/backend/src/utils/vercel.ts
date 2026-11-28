@@ -59,6 +59,9 @@ export async function createVercelProject(name: string): Promise<VercelProject> 
       framework: "nextjs",
       gitRepository: { repo, type: "github" },
       publicSource: false,
+      // The storefront lives in a monorepo subdirectory — without this,
+      // Vercel builds the repo root and fails with NEXT_OUTPUT_DIR_MISSING.
+      rootDirectory: process.env.VERCEL_ROOT_DIRECTORY ?? "apps/storefront",
     }),
   })
 }
