@@ -246,7 +246,32 @@
     "successTitle": "Request sent",
     "successText": "We will review your request and get back to you by email.",
     "errorTaken": "This identifier is already taken.",
-    "error": "Something went wrong, please try again."
+    "error": "Something went wrong, please try again.",
+    "niche": "Niche / sector",
+    "nichePlaceholder": "Choose your sector",
+    "niches": {
+      "fashion": "Fashion & clothing",
+      "beauty": "Beauty & cosmetics",
+      "electronics": "Electronics & tech",
+      "home": "Home & decor",
+      "food": "Food & grocery",
+      "sports": "Sports & fitness",
+      "kids": "Kids & babies",
+      "jewelry": "Jewelry & accessories",
+      "art": "Art & crafts",
+      "other": "Other"
+    },
+    "productType": "Type of products to sell",
+    "productTypePlaceholder": "Choose the product type",
+    "productTypes": {
+      "physical": "Physical products",
+      "digital": "Digital products",
+      "services": "Services",
+      "dropshipping": "Dropshipping",
+      "mixed": "Mixed"
+    },
+    "description": "Describe your project (optional)",
+    "descriptionPlaceholder": "A few words about your shop, products, target audience…"
   },
   "landing": {
     "hero": {

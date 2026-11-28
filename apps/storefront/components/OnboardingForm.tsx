@@ -6,12 +6,38 @@ import { medusaClient } from "@/lib/medusa-client"
 
 export function OnboardingForm() {
   const t = useTranslations("onboarding")
-  const [form, setForm] = useState({ name: "", slug: "", email: "", domain: "" })
+  const [form, setForm] = useState({
+    name: "",
+    slug: "",
+    email: "",
+    domain: "",
+    niche: "",
+    productType: "",
+    description: "",
+  })
+
+  const NICHES = [
+    "fashion",
+    "beauty",
+    "electronics",
+    "home",
+    "food",
+    "sports",
+    "kids",
+    "jewelry",
+    "art",
+    "other",
+  ]
+  const PRODUCT_TYPES = ["physical", "digital", "services", "dropshipping", "mixed"]
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
     const { name, value } = e.target
     setForm((prev) => ({
       ...prev,
@@ -31,6 +57,9 @@ export function OnboardingForm() {
           slug: form.slug,
           email: form.email,
           domain: form.domain || undefined,
+          niche: form.niche || undefined,
+          business_model: form.productType || undefined,
+          description: form.description || undefined,
         },
       })
       setSent(true)
@@ -109,6 +138,64 @@ export function OnboardingForm() {
             onChange={handleChange}
             required
             placeholder={t("emailPlaceholder")}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="ob-niche" className={labelClass}>
+            {t("niche")}
+          </label>
+          <select
+            id="ob-niche"
+            name="niche"
+            value={form.niche}
+            onChange={handleChange}
+            required
+            className={inputClass}
+          >
+            <option value="" disabled>
+              {t("nichePlaceholder")}
+            </option>
+            {NICHES.map((n) => (
+              <option key={n} value={n}>
+                {t(`niches.${n}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="ob-product-type" className={labelClass}>
+            {t("productType")}
+          </label>
+          <select
+            id="ob-product-type"
+            name="productType"
+            value={form.productType}
+            onChange={handleChange}
+            required
+            className={inputClass}
+          >
+            <option value="" disabled>
+              {t("productTypePlaceholder")}
+            </option>
+            {PRODUCT_TYPES.map((p) => (
+              <option key={p} value={p}>
+                {t(`productTypes.${p}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="ob-description" className={labelClass}>
+            {t("description")}
+          </label>
+          <textarea
+            id="ob-description"
+            name="description"
+            value={form.description}
+            onChange={handleChange}
+            rows={3}
+            placeholder={t("descriptionPlaceholder")}
             className={inputClass}
           />
         </div>

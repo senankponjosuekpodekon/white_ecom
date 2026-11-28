@@ -115,6 +115,18 @@ const Clients = () => {
       `${client.slug} provisionné : canal + clé publishable créés${client.status === "pending" ? ", demande approuvée" : ""}.`
     )
 
+  const deliver = (client: ClientRow) =>
+    call(
+      client,
+      () =>
+        fetch(`/admin/clients/${client.id}/deliver`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ generate_content: true }),
+        }),
+      `${client.slug} livré : boutique provisionnée + contenu généré.`
+    )
+
   const setStatus = (client: ClientRow, status: string, label: string) =>
     call(
       client,
@@ -210,6 +222,13 @@ const Clients = () => {
                     Approuver + provisionner
                   </button>
                   <button
+                    style={btn(true)}
+                    disabled={busyId === client.id}
+                    onClick={() => deliver(client)}
+                  >
+                    Livrer la boutique
+                  </button>
+                  <button
                     style={btn()}
                     disabled={busyId === client.id}
                     onClick={() => setStatus(client, "rejected", "rejetée")}
@@ -298,6 +317,15 @@ const Clients = () => {
                           onClick={() => provision(client)}
                         >
                           Reprovisionner
+                        </button>
+                      )}
+                      {client.status === "active" && (
+                        <button
+                          style={btn()}
+                          disabled={busyId === client.id}
+                          onClick={() => deliver(client)}
+                        >
+                          Livrer
                         </button>
                       )}
                       {client.status === "active" && (

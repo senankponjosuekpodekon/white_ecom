@@ -246,7 +246,32 @@
     "successTitle": "Demande envoyée",
     "successText": "Nous étudions votre demande et revenons vers vous par email.",
     "errorTaken": "Cet identifiant est déjà pris.",
-    "error": "Une erreur est survenue, réessayez."
+    "error": "Une erreur est survenue, réessayez.",
+    "niche": "Niche / secteur",
+    "nichePlaceholder": "Choisissez votre secteur",
+    "niches": {
+      "fashion": "Mode & vêtements",
+      "beauty": "Beauté & cosmétiques",
+      "electronics": "Électronique & high-tech",
+      "home": "Maison & décoration",
+      "food": "Alimentation & épicerie",
+      "sports": "Sport & fitness",
+      "kids": "Enfants & bébés",
+      "jewelry": "Bijoux & accessoires",
+      "art": "Art & artisanat",
+      "other": "Autre"
+    },
+    "productType": "Type de produits à vendre",
+    "productTypePlaceholder": "Choisissez le type de produits",
+    "productTypes": {
+      "physical": "Produits physiques",
+      "digital": "Produits numériques",
+      "services": "Services",
+      "dropshipping": "Dropshipping",
+      "mixed": "Mixte"
+    },
+    "description": "Décrivez votre projet (optionnel)",
+    "descriptionPlaceholder": "Quelques mots sur votre boutique, vos produits, votre cible…"
   },
   "landing": {
     "hero": {
