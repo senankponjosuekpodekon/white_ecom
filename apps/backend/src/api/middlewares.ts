@@ -56,12 +56,26 @@ declare module "@medusajs/framework/http" {
   }
 }
 
-function requestEmail(req: MedusaRequest): string | undefined {
+async function requestEmail(req: MedusaRequest): Promise<string | undefined> {
   const ctx = (req as unknown as {
-    auth_context?: { app_metadata?: { email?: string }; user_metadata?: { email?: string } }
+    auth_context?: { actor_id?: string; actor_type?: string; app_metadata?: { email?: string }; user_metadata?: { email?: string } }
   }).auth_context
   const raw = ctx?.user_metadata?.email ?? ctx?.app_metadata?.email
-  return typeof raw === "string" ? raw.toLowerCase().trim() : undefined
+  if (typeof raw === "string") {
+    return raw.toLowerCase().trim()
+  }
+  if (!ctx?.actor_id || ctx.actor_type !== "user") {
+    return undefined
+  }
+  try {
+    const userModule = req.scope.resolve(Modules.USER) as {
+      retrieveUser: (id: string) => Promise<{ email?: string } | null>
+    }
+    const user = await userModule.retrieveUser(ctx.actor_id)
+    return user?.email?.toLowerCase().trim()
+  } catch {
+    return undefined
+  }
 }
 
 async function resolveTenantContext(
@@ -84,7 +98,7 @@ async function resolveTenantContext(
     const superAdminEmail = process.env.SUPER_ADMIN_EMAIL?.toLowerCase().trim()
     const requested = req.headers["x-admin-client"]
     const target = Array.isArray(requested) ? requested[0] : requested
-    if (target && superAdminEmail && requestEmail(req) === superAdminEmail) {
+    if (target && superAdminEmail && (await requestEmail(req)) === superAdminEmail) {
       const clients = (await service.listClients(
         { id: target },
         {}

@@ -1,5 +1,6 @@
 import path from "path"
 import { MedusaRequest, MedusaResponse, AuthenticatedMedusaRequest } from "@medusajs/framework/http"
+import { Modules } from "@medusajs/framework/utils"
 import { CLIENT_MODULE } from "../../modules/client"
 import type ClientModuleService from "../../modules/client/service"
 import type { ClientRecord } from "../../utils/client-resolver"
@@ -10,11 +11,28 @@ function getAuthContext(req: MedusaRequest) {
   return (req as unknown as AuthenticatedMedusaRequest).auth_context
 }
 
-function getUserEmail(req: MedusaRequest): string | undefined {
+async function getUserEmail(req: MedusaRequest): Promise<string | undefined> {
   const ctx = getAuthContext(req)
   const metadata = ctx?.user_metadata ?? ctx?.app_metadata
   const raw = metadata?.email
-  return typeof raw === "string" ? raw.toLowerCase().trim() : undefined
+  if (typeof raw === "string") {
+    return raw.toLowerCase().trim()
+  }
+  // Tokens minted via /auth/user/* carry only user_id in app_metadata — resolve
+  // the email through the user module.
+  const actorId = ctx?.actor_id
+  if (!actorId || ctx?.actor_type !== "user") {
+    return undefined
+  }
+  try {
+    const userModule = req.scope.resolve(Modules.USER) as {
+      retrieveUser: (id: string) => Promise<{ email?: string } | null>
+    }
+    const user = await userModule.retrieveUser(actorId)
+    return user?.email?.toLowerCase().trim()
+  } catch {
+    return undefined
+  }
 }
 
 export function requireUser(req: MedusaRequest, res: MedusaResponse): boolean {
@@ -26,7 +44,7 @@ export function requireUser(req: MedusaRequest, res: MedusaResponse): boolean {
   return true
 }
 
-export function requireSuperAdmin(req: MedusaRequest, res: MedusaResponse): boolean {
+export async function requireSuperAdmin(req: MedusaRequest, res: MedusaResponse): Promise<boolean> {
   if (!requireUser(req, res)) {
     return false
   }
@@ -35,7 +53,7 @@ export function requireSuperAdmin(req: MedusaRequest, res: MedusaResponse): bool
     res.status(403).json({ error: "Forbidden: super-admin email not configured" })
     return false
   }
-  const email = getUserEmail(req)
+  const email = await getUserEmail(req)
   if (!email || email !== superAdminEmail) {
     res.status(403).json({ error: "Forbidden: super-admin only" })
     return false
