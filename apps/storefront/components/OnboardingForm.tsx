@@ -89,7 +89,7 @@ export function OnboardingForm() {
             value={form.slug}
             onChange={handleChange}
             required
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             minLength={3}
             maxLength={48}
             placeholder={t("slugPlaceholder")}
