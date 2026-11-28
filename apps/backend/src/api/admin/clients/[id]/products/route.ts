@@ -25,7 +25,7 @@ const assignSchema = z
 // boutique" step — pick the client's niche (a category or collection) and the
 // products become visible on its storefront immediately.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 

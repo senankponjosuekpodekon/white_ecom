@@ -16,7 +16,7 @@ const updateSchema = z.object({
 })
 
 export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 

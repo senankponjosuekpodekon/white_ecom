@@ -41,7 +41,7 @@ async function getClient(
 // client so resolveRequestClient can resolve that host to the tenant.
 // Returns the DNS record the merchant has to create.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 
@@ -91,7 +91,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
 // DELETE /admin/clients/:id/domains { domain }
 export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 

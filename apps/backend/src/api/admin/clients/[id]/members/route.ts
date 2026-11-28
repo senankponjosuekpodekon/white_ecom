@@ -19,7 +19,7 @@ const memberSchema = z.object({
 // user metadata client_id. The /admin/* middleware scopes every request from
 // this user to the tenant's sales channel.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 

@@ -23,7 +23,7 @@ const provisionSchema = z.object({
 // Vercel project wired to that key. No containers are spawned from this
 // backend; hosted APIs do the work.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) return
+  if (!(await requireSuperAdmin(req, res))) return
 
   const parse = provisionSchema.safeParse(req.body)
   if (!parse.success) {

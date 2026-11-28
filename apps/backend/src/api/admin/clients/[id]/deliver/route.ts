@@ -58,7 +58,7 @@ function vercelProjectName(slug: string): string {
 // the custom domain. Each step reports its own outcome so a partial failure
 // never leaves the client half-built silently.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 

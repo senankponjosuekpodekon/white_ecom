@@ -16,7 +16,7 @@ const schema = z.object({
 // per locale via the configured AI provider and writes it into
 // client.content. No-op 503 when no AI provider is configured.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireSuperAdmin(req, res)) {
+  if (!(await requireSuperAdmin(req, res))) {
     return
   }
 
