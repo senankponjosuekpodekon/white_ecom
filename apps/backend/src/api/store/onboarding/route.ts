@@ -1,5 +1,6 @@
 import { z } from "@medusajs/framework/zod"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
 const requestSchema = z.object({
@@ -82,6 +83,35 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       return
     }
     throw error
+  }
+
+  // Notify the super-admin that a new boutique request landed. Best-effort:
+  // a missing ADMIN_NOTIFICATION_EMAIL or an email provider failure must never
+  // fail the request.
+  const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL
+  if (adminEmail) {
+    try {
+      const notificationModule = req.scope.resolve(Modules.NOTIFICATION) as {
+        createNotifications: (input: {
+          to: string
+          channel: string
+          template: string
+          data: Record<string, unknown>
+        }) => Promise<unknown>
+      }
+      await notificationModule.createNotifications({
+        to: adminEmail,
+        channel: "email",
+        template: "client-request",
+        data: {
+          client: { slug, name, email, domain, niche, description },
+        },
+      })
+    } catch (notifyError) {
+      req.scope.resolve(ContainerRegistrationKeys.LOGGER).warn(
+        `[onboarding] notification admin échouée: ${(notifyError as Error).message}`
+      )
+    }
   }
 
   res.status(201).json({ ok: true, slug })

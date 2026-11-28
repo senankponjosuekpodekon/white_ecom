@@ -94,6 +94,37 @@ function buildEmail(
         </div>`,
       }
     }
+    case "client-request": {
+      const client = (data?.client ?? {}) as {
+        slug?: string
+        name?: string
+        email?: string
+        domain?: string
+        niche?: string
+        description?: string
+      }
+      const row = (label: string, value?: string) =>
+        value
+          ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280">${label}</td><td>${value}</td></tr>`
+          : ""
+      const adminUrl = process.env.ADMIN_URL ?? ""
+      return {
+        subject: `Nouvelle demande de boutique : ${client.name ?? client.slug ?? ""}`.trim(),
+        html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">
+          <h2 style="margin-bottom:4px">${storeName}</h2>
+          <h3>Nouvelle demande de boutique</h3>
+          <table style="border-collapse:collapse">
+            ${row("Nom", client.name)}
+            ${row("Slug", client.slug)}
+            ${row("Email", client.email)}
+            ${row("Domaine", client.domain)}
+            ${row("Niche", client.niche)}
+            ${row("Description", client.description)}
+          </table>
+          ${adminUrl ? `<p><a href="${adminUrl}" style="display:inline-block;padding:10px 20px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Voir dans l'admin</a></p>` : ""}
+        </div>`,
+      }
+    }
     default:
       return {
         subject: `${storeName} — Notification`.trim(),
