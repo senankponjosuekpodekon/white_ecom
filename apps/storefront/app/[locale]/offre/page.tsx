@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { defaultLocale, isValidLocale } from "@/i18n";
+import { isPlatformStorefront } from "@/lib/platform";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,9 @@ export default async function OfferPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  if (!isPlatformStorefront) {
+    notFound();
+  }
   const { locale: raw } = await params;
   const locale = isValidLocale(raw) ? raw : defaultLocale;
   const t = await getTranslations({ locale, namespace: "landing" });
