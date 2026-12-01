@@ -251,20 +251,120 @@ async function scopeOrders(
 }
 
 // Merchant isolation: resources Medusa cannot scope to a sales channel
-// (sales channels themselves, stock locations, inventory, customers, API
-// keys, invites, users) are denied outright for tenant-bound users — reading
-// them would leak other tenants' data. /admin/users/me stays open so every
-// user can read and update their own profile.
+// (sales channels themselves, customers, API keys, invites, users) are
+// denied outright for tenant-bound users — reading them would leak other
+// tenants' data. /admin/users/me stays open so every user can read and
+// update their own profile. Inventory and stock locations are handled by
+// dedicated scoped middlewares instead.
 const MERCHANT_DENIED_PREFIXES = [
   "/admin/sales-channels",
   "/admin/customers",
-  "/admin/inventory-items",
-  "/admin/stock-locations",
   "/admin/api-keys",
   "/admin/publishable-api-keys",
   "/admin/invites",
   "/admin/users",
 ]
+
+// Inventory scope: an inventory item belongs to the merchant when its sku
+// matches one of the merchant's product variants (Medusa copies the variant
+// sku onto the item at creation). Reads get a forced sku filter; detail and
+// mutations are checked against the same set.
+async function tenantInventorySkus(
+  req: MedusaRequest,
+  tenant: TenantContext
+): Promise<Set<string>> {
+  const productModule = req.scope.resolve(Modules.PRODUCT) as {
+    listProducts: (
+      filters: Record<string, unknown>,
+      config?: { select?: string[] }
+    ) => Promise<{ id: string }[]>
+    listProductVariants: (
+      filters: Record<string, unknown>,
+      config?: { select?: string[] }
+    ) => Promise<{ id: string; sku?: string | null }[]>
+  }
+  const products = await productModule.listProducts(
+    { sales_channels: { id: tenant.salesChannelId } },
+    { select: ["id"] }
+  )
+  const productIds = products.map((p) => p.id)
+  if (!productIds.length) {
+    return new Set()
+  }
+  const variants = await productModule.listProductVariants(
+    { product_id: productIds },
+    { select: ["id", "sku"] }
+  )
+  return new Set(
+    variants
+      .map((v) => v.sku)
+      .filter((sku): sku is string => typeof sku === "string" && !!sku)
+  )
+}
+
+async function scopeInventoryItems(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const tenant = await resolveTenantContext(req)
+  if (!tenant || !tenant.salesChannelId) {
+    next()
+    return
+  }
+
+  try {
+    const skus = await tenantInventorySkus(req, tenant)
+    const id = resourceId(req, "/admin/inventory-items")
+
+    if (!id) {
+      // Collection: reads filtered by the merchant's skus; inventory items
+      // are created through products, not directly.
+      if (req.method === "GET") {
+        req.query.sku = skus.size ? [...skus] : ["__no_tenant_sku__"]
+      } else {
+        res
+          .status(403)
+          .json({ message: "Inventory items are managed through products" })
+        return
+      }
+      next()
+      return
+    }
+
+    // Detail (item, location_levels…): the item's sku must be one of the
+    // merchant's variant skus.
+    const inventoryModule = req.scope.resolve(Modules.INVENTORY) as {
+      retrieveInventoryItem: (id: string) => Promise<{ sku?: string | null }>
+    }
+    const item = await inventoryModule.retrieveInventoryItem(id)
+    if (!item.sku || !skus.has(item.sku)) {
+      res.status(403).json({ message: "Inventory item outside your products" })
+      return
+    }
+    next()
+  } catch {
+    res.status(500).json({ message: "Tenant scoping failed" })
+  }
+}
+
+// Stock locations are platform infrastructure: merchants may read them (the
+// admin UI needs the location to show stock levels) but only the super-admin
+// creates or edits them.
+async function stockLocationsReadOnly(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const tenant = await resolveTenantContext(req)
+  if (!tenant || req.method === "GET") {
+    next()
+    return
+  }
+  res
+    .status(403)
+    .json({ message: "Stock locations are managed by the platform" })
+}
 
 async function denyMerchantPaths(
   req: MedusaRequest,
@@ -332,6 +432,14 @@ export default defineMiddlewares({
     {
       matcher: "/admin/orders*",
       middlewares: [scopeOrders],
+    },
+    {
+      matcher: "/admin/inventory-items*",
+      middlewares: [scopeInventoryItems],
+    },
+    {
+      matcher: "/admin/stock-locations*",
+      middlewares: [stockLocationsReadOnly],
     },
     {
       matcher: "/admin/*",
