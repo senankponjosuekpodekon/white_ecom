@@ -17,11 +17,18 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as any
 
+  const salesChannelId = req.tenant_context?.salesChannelId
+  const filters: Record<string, unknown> = { created_at: { $gte: cutoffIso } }
+  if (salesChannelId) {
+    filters.sales_channel_id = salesChannelId
+  }
+
   const statusCounts: Record<string, number> = {}
   const productMap: Record<string, number> = {}
   const dailyMap: Record<string, number> = {}
   let revenue = 0
   let orderCount = 0
+  const customerIds = new Set<string>()
   const recent: Array<Record<string, unknown>> = []
 
   let offset = 0
@@ -37,10 +44,11 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         "total",
         "status",
         "created_at",
+        "customer_id",
         "items.title",
         "items.quantity",
       ],
-      filters: { created_at: { $gte: cutoffIso } },
+      filters,
       pagination: {
         skip: offset,
         take: PAGE_SIZE,
@@ -56,6 +64,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     for (const order of orders) {
       orderCount += 1
       revenue += Number(order.total ?? 0)
+      if (order.customer_id) {
+        customerIds.add(order.customer_id as string)
+      }
 
       const status = order.status ?? "N/A"
       statusCounts[status] = (statusCounts[status] ?? 0) + 1
@@ -89,6 +100,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     orders: recent,
     orderCount,
     revenue,
+    uniqueCustomers: customerIds.size,
     statusCounts,
     topProducts: Object.entries(productMap)
       .sort((a, b) => b[1] - a[1])

@@ -6,6 +6,7 @@ export type Order = {
   total: number
   status: string
   created_at: string
+  customer_id?: string
   items?: Array<{ title?: string; quantity?: number }>
 }
 
@@ -16,6 +17,7 @@ export type AnalyticsData = {
   statusCounts: Record<string, number>
   topProducts: Array<{ title: string; quantity: number }>
   dailySales: Array<{ day: string; total: number }>
+  uniqueCustomers?: number
 }
 
 export function buildAnalytics(orders: Order[], days: number): AnalyticsData {
@@ -55,6 +57,9 @@ export function buildAnalytics(orders: Order[], days: number): AnalyticsData {
     orders: filtered,
     orderCount: filtered.length,
     revenue,
+    uniqueCustomers: new Set(
+      filtered.map((o) => o.customer_id).filter(Boolean) as string[]
+    ).size,
     statusCounts,
     topProducts: Object.entries(productMap)
       .sort((a, b) => b[1] - a[1])
@@ -82,7 +87,7 @@ export function useAnalyticsData(
       .then((d) => setData(d as AnalyticsData))
       .catch(() =>
         fetch(
-          "/admin/orders?limit=200&order=-created_at&fields=id,total,status,created_at,items.title,items.quantity"
+          "/admin/orders?limit=200&order=-created_at&fields=id,total,status,created_at,customer_id,items.title,items.quantity"
         )
           .then((res) => res.json())
           .then((d) => setData(buildAnalytics(d.orders ?? [], days)))

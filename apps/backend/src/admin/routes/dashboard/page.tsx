@@ -19,16 +19,15 @@ function formatPrice(amount: number) {
 }
 
 const Dashboard = () => {
-  const [counts, setCounts] = useState({ productCount: 0, customerCount: 0 })
+  const [productCount, setProductCount] = useState(0)
   const { data, loading } = useAnalyticsData(7)
 
   useEffect(() => {
-    Promise.all([fetch("/admin/products?limit=1"), fetch("/admin/customers?limit=1")])
-      .then(async ([p, c]) => {
-        const products = await p.json()
-        const customers = await c.json()
-        setCounts({ productCount: products.count ?? 0, customerCount: customers.count ?? 0 })
-      })
+    // Product count is tenant-scoped by the middleware; customer count comes
+    // from the scoped analytics endpoint (unique buyers on the range).
+    fetch("/admin/products?limit=1")
+      .then((res) => res.json())
+      .then((products) => setProductCount(products.count ?? 0))
       .catch(() => {})
   }, [])
 
@@ -36,6 +35,7 @@ const Dashboard = () => {
     orders: [] as never[],
     orderCount: 0,
     revenue: 0,
+    uniqueCustomers: 0,
     statusCounts: {},
     topProducts: [],
     dailySales: [] as Array<{ day: string; total: number }>,
@@ -53,11 +53,11 @@ const Dashboard = () => {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "1rem", marginBottom: "2rem" }}>
             <div style={cardStyle}>
               <p style={{ color: "#666", fontSize: "14px" }}>Produits</p>
-              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{counts.productCount}</p>
+              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{productCount}</p>
             </div>
             <div style={cardStyle}>
-              <p style={{ color: "#666", fontSize: "14px" }}>Clients</p>
-              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{counts.customerCount}</p>
+              <p style={{ color: "#666", fontSize: "14px" }}>Clients (7 j)</p>
+              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{dataOrEmpty.uniqueCustomers ?? 0}</p>
             </div>
             <div style={cardStyle}>
               <p style={{ color: "#666", fontSize: "14px" }}>Commandes (7 j)</p>
