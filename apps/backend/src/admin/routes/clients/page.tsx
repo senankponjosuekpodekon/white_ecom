@@ -42,6 +42,249 @@ const btn = (primary = false): React.CSSProperties => ({
   cursor: "pointer",
 })
 
+const input: React.CSSProperties = {
+  width: "100%",
+  padding: "0.5rem",
+  fontSize: "14px",
+  border: "1px solid #e5e7eb",
+  borderRadius: "6px",
+}
+
+type Option = { id: string; label: string }
+
+type ClientManagerProps = {
+  client: ClientRow
+  collections: Option[]
+  categories: Option[]
+  onDone: (message: string) => void
+  onError: (message: string) => void
+}
+
+const ClientManager = ({
+  client,
+  collections,
+  categories,
+  onDone,
+  onError,
+}: ClientManagerProps) => {
+  const [email, setEmail] = useState(client.contact_email ?? "")
+  const [password, setPassword] = useState("")
+  const [firstName, setFirstName] = useState("")
+  const [lastName, setLastName] = useState("")
+  const [productSource, setProductSource] = useState("collection")
+  const [sourceId, setSourceId] = useState("")
+  const [mode, setMode] = useState<"link" | "clone">("clone")
+  const [domain, setDomain] = useState("")
+  const [busy, setBusy] = useState(false)
+
+  const post = async (
+    path: string,
+    method: string,
+    body: Record<string, unknown>,
+    done: (data: Record<string, unknown>) => string
+  ) => {
+    setBusy(true)
+    onError("")
+    try {
+      const res = await fetch(path, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data.error ?? "Action impossible")
+      }
+      onDone(done(data))
+    } catch (err) {
+      onError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const createMember = () =>
+    post(
+      `/admin/clients/${client.id}/members`,
+      "POST",
+      {
+        email: email.trim(),
+        password,
+        first_name: firstName.trim() || undefined,
+        last_name: lastName.trim() || undefined,
+      },
+      () => `Compte merchant créé : ${email.trim()} (connexion sur /app, accès limité à ${client.slug}).`
+    )
+
+  const addProducts = () =>
+    post(
+      `/admin/clients/${client.id}/products`,
+      "POST",
+      {
+        [productSource === "collection" ? "collection_id" : "category_id"]:
+          sourceId,
+        mode,
+      },
+      (data) =>
+        `${client.slug} : ${data.cloned ?? data.assigned ?? 0} produit(s) ${mode === "clone" ? "cloné(s)" : "lié(s)"}.`
+    )
+
+  const addDomain = () =>
+    post(
+      `/admin/clients/${client.id}/domains`,
+      "POST",
+      { domain: domain.trim() },
+      (data) => {
+        const dns = data.dns as { type: string; name: string; value: string } | undefined
+        return dns
+          ? `Domaine ${domain.trim()} enregistré — DNS à créer : ${dns.type} ${dns.name} → ${dns.value}.`
+          : `Domaine ${domain.trim()} enregistré.`
+      }
+    )
+
+  const removeDomain = (d: string) =>
+    post(
+      `/admin/clients/${client.id}/domains`,
+      "DELETE",
+      { domain: d },
+      () => `Domaine ${d} retiré.`
+    )
+
+  const options = productSource === "collection" ? collections : categories
+
+  return (
+    <div
+      style={{
+        marginTop: "0.5rem",
+        padding: "0.75rem",
+        border: "1px solid #e5e7eb",
+        borderRadius: "6px",
+        background: "#f9fafb",
+        display: "grid",
+        gap: "1rem",
+        gridTemplateColumns: "1fr 1fr 1fr",
+      }}
+    >
+      <div>
+        <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>
+          Compte merchant
+        </h3>
+        <input
+          style={{ ...input, marginBottom: "0.35rem" }}
+          type="email"
+          placeholder="Email du merchant"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <input
+          style={{ ...input, marginBottom: "0.35rem" }}
+          type="password"
+          placeholder="Mot de passe (8+ caractères)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <input
+          style={{ ...input, marginBottom: "0.35rem" }}
+          placeholder="Prénom (optionnel)"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+        />
+        <input
+          style={{ ...input, marginBottom: "0.5rem" }}
+          placeholder="Nom (optionnel)"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+        />
+        <button
+          style={btn(true)}
+          disabled={busy || !email.trim() || password.length < 8}
+          onClick={createMember}
+        >
+          Créer le compte
+        </button>
+      </div>
+
+      <div>
+        <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>
+          Produits de la niche
+        </h3>
+        <select
+          style={{ ...input, marginBottom: "0.35rem" }}
+          value={productSource}
+          onChange={(e) => {
+            setProductSource(e.target.value)
+            setSourceId("")
+          }}
+        >
+          <option value="collection">Par collection</option>
+          <option value="category">Par catégorie</option>
+        </select>
+        <select
+          style={{ ...input, marginBottom: "0.35rem" }}
+          value={sourceId}
+          onChange={(e) => setSourceId(e.target.value)}
+        >
+          <option value="">Choisir…</option>
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <select
+          style={{ ...input, marginBottom: "0.5rem" }}
+          value={mode}
+          onChange={(e) => setMode(e.target.value as "link" | "clone")}
+        >
+          <option value="clone">Cloner (copie indépendante)</option>
+          <option value="link">Lier (partage du catalogue)</option>
+        </select>
+        <button
+          style={btn(true)}
+          disabled={busy || !sourceId}
+          onClick={addProducts}
+        >
+          Ajouter les produits
+        </button>
+      </div>
+
+      <div>
+        <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>Domaines</h3>
+        {(client.domains ?? []).map((d) => (
+          <div
+            key={d}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              fontSize: "13px",
+              marginBottom: "0.25rem",
+            }}
+          >
+            <span>{d}</span>
+            <button style={btn()} disabled={busy} onClick={() => removeDomain(d)}>
+              Retirer
+            </button>
+          </div>
+        ))}
+        <input
+          style={{ ...input, marginBottom: "0.35rem" }}
+          placeholder="boutique-client.com"
+          value={domain}
+          onChange={(e) => setDomain(e.target.value)}
+        />
+        <button
+          style={btn(true)}
+          disabled={busy || !domain.trim()}
+          onClick={addDomain}
+        >
+          Ajouter le domaine
+        </button>
+      </div>
+    </div>
+  )
+}
+
 const Clients = () => {
   const [clients, setClients] = useState<ClientRow[]>([])
   const [fileClients, setFileClients] = useState<string[]>([])
@@ -53,6 +296,9 @@ const Clients = () => {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [collections, setCollections] = useState<Option[]>([])
+  const [categories, setCategories] = useState<Option[]>([])
 
   const load = () => {
     fetch("/admin/clients")
@@ -67,6 +313,29 @@ const Clients = () => {
         setCurrent(data.current ?? "")
       })
       .catch(() => setError("Impossible de charger les boutiques"))
+
+    fetch("/admin/collections?limit=200&fields=id,title")
+      .then((res) => res.json())
+      .then((data) =>
+        setCollections(
+          (data.collections ?? []).map((c: { id: string; title: string }) => ({
+            id: c.id,
+            label: c.title,
+          }))
+        )
+      )
+      .catch(() => undefined)
+
+    fetch("/admin/product-categories?limit=200&fields=id,name")
+      .then((res) => res.json())
+      .then((data) =>
+        setCategories(
+          (data.product_categories ?? []).map(
+            (c: { id: string; name: string }) => ({ id: c.id, label: c.name })
+          )
+        )
+      )
+      .catch(() => undefined)
   }
 
   useEffect(() => {
@@ -187,6 +456,33 @@ const Clients = () => {
         Boutique locale active : <code>{current || "default"}</code>.
       </p>
 
+      {error && (
+        <p
+          style={{
+            padding: "0.5rem 0.75rem",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            borderRadius: "6px",
+            color: "#b91c1c",
+          }}
+        >
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p
+          style={{
+            padding: "0.5rem 0.75rem",
+            background: "#f0fdf4",
+            border: "1px solid #bbf7d0",
+            borderRadius: "6px",
+            color: "#15803d",
+          }}
+        >
+          {notice}
+        </p>
+      )}
+
       {pending.length > 0 && (
         <div style={{ marginBottom: "2rem" }}>
           <h2 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>
@@ -267,88 +563,30 @@ const Clients = () => {
             </thead>
             <tbody>
               {others.map((client) => (
-                <tr key={client.id} style={{ borderBottom: "1px solid #e5e7eb" }}>
-                  <td style={{ padding: "0.5rem" }}>
-                    <strong>{client.name}</strong>
-                    <br />
-                    <span style={{ color: "#6b7280", fontSize: "12px" }}>
-                      {client.slug}
-                      {client.domains?.length ? ` · ${client.domains.join(", ")}` : ""}
-                    </span>
-                    {client.error && (
-                      <div style={{ color: "#b91c1c", fontSize: "12px" }}>
-                        {client.error}
-                      </div>
-                    )}
-                  </td>
-                  <td style={{ padding: "0.5rem" }}>
-                    <span
-                      style={{
-                        padding: "0.15rem 0.5rem",
-                        borderRadius: "999px",
-                        fontSize: "12px",
-                        color: "white",
-                        background: statusColors[client.status] ?? "#6b7280",
-                      }}
-                    >
-                      {statusLabel[client.status] ?? client.status}
-                    </span>
-                  </td>
-                  <td style={{ padding: "0.5rem" }}>
-                    {client.storefront_url ? (
-                      <a href={client.storefront_url} target="_blank" rel="noreferrer">
-                        {client.storefront_url}
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td style={{ padding: "0.5rem", fontFamily: "monospace", fontSize: "12px" }}>
-                    {client.publishable_key ?? "—"}
-                  </td>
-                  <td style={{ padding: "0.5rem" }}>
-                    <span style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
-                      {(client.status === "active" ||
-                        client.status === "failed" ||
-                        client.status === "suspended") && (
-                        <button
-                          style={btn()}
-                          disabled={busyId === client.id}
-                          onClick={() => provision(client)}
-                        >
-                          Reprovisionner
-                        </button>
-                      )}
-                      {client.status === "active" && (
-                        <button
-                          style={btn()}
-                          disabled={busyId === client.id}
-                          onClick={() => deliver(client)}
-                        >
-                          Livrer
-                        </button>
-                      )}
-                      {client.status === "active" && (
-                        <button
-                          style={btn()}
-                          disabled={busyId === client.id}
-                          onClick={() => setStatus(client, "suspended", "suspendu")}
-                        >
-                          Suspendre
-                        </button>
-                      )}
-                      {client.status === "suspended" && (
-                        <button
-                          style={btn()}
-                          disabled={busyId === client.id}
-                          onClick={() => setStatus(client, "active", "réactivé")}
-                        >
-                          Réactiver
-                        </button>
-                      )}
-                    </span>
-                  </td>
-                </tr>
+                <FragmentRow
+                  key={client.id}
+                  client={client}
+                  expanded={expandedId === client.id}
+                  toggle={() =>
+                    setExpandedId(expandedId === client.id ? null : client.id)
+                  }
+                  busy={busyId === client.id}
+                  onProvision={() => provision(client)}
+                  onDeliver={() => deliver(client)}
+                  onSuspend={() => setStatus(client, "suspended", "suspendu")}
+                  onReactivate={() => setStatus(client, "active", "réactivé")}
+                  collections={collections}
+                  categories={categories}
+                  onDone={(m) => {
+                    setNotice(m)
+                    setError(null)
+                    load()
+                  }}
+                  onError={(m) => {
+                    setError(m || null)
+                    setNotice(null)
+                  }}
+                />
               ))}
             </tbody>
           </table>
@@ -438,6 +676,127 @@ const Clients = () => {
     </div>
   )
 }
+
+type FragmentRowProps = {
+  client: ClientRow
+  expanded: boolean
+  toggle: () => void
+  busy: boolean
+  onProvision: () => void
+  onDeliver: () => void
+  onSuspend: () => void
+  onReactivate: () => void
+  collections: Option[]
+  categories: Option[]
+  onDone: (message: string) => void
+  onError: (message: string) => void
+}
+
+const FragmentRow = ({
+  client,
+  expanded,
+  toggle,
+  busy,
+  onProvision,
+  onDeliver,
+  onSuspend,
+  onReactivate,
+  collections,
+  categories,
+  onDone,
+  onError,
+}: FragmentRowProps) => (
+  <>
+    <tr style={{ borderBottom: expanded ? "none" : "1px solid #e5e7eb" }}>
+      <td style={{ padding: "0.5rem" }}>
+        <strong>{client.name}</strong>
+        <br />
+        <span style={{ color: "#6b7280", fontSize: "12px" }}>
+          {client.slug}
+          {client.domains?.length ? ` · ${client.domains.join(", ")}` : ""}
+        </span>
+        {client.error && (
+          <div style={{ color: "#b91c1c", fontSize: "12px" }}>
+            {client.error}
+          </div>
+        )}
+      </td>
+      <td style={{ padding: "0.5rem" }}>
+        <span
+          style={{
+            padding: "0.15rem 0.5rem",
+            borderRadius: "999px",
+            fontSize: "12px",
+            color: "white",
+            background: statusColors[client.status] ?? "#6b7280",
+          }}
+        >
+          {statusLabel[client.status] ?? client.status}
+        </span>
+      </td>
+      <td style={{ padding: "0.5rem" }}>
+        {client.storefront_url ? (
+          <a href={client.storefront_url} target="_blank" rel="noreferrer">
+            {client.storefront_url}
+          </a>
+        ) : (
+          "—"
+        )}
+      </td>
+      <td
+        style={{
+          padding: "0.5rem",
+          fontFamily: "monospace",
+          fontSize: "12px",
+        }}
+      >
+        {client.publishable_key ?? "—"}
+      </td>
+      <td style={{ padding: "0.5rem" }}>
+        <span style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+          {(client.status === "active" ||
+            client.status === "failed" ||
+            client.status === "suspended") && (
+            <button style={btn()} disabled={busy} onClick={onProvision}>
+              Reprovisionner
+            </button>
+          )}
+          {client.status === "active" && (
+            <button style={btn()} disabled={busy} onClick={onDeliver}>
+              Livrer
+            </button>
+          )}
+          {client.status === "active" && (
+            <button style={btn()} disabled={busy} onClick={onSuspend}>
+              Suspendre
+            </button>
+          )}
+          {client.status === "suspended" && (
+            <button style={btn()} disabled={busy} onClick={onReactivate}>
+              Réactiver
+            </button>
+          )}
+          <button style={btn()} disabled={busy} onClick={toggle}>
+            {expanded ? "Fermer" : "Gérer"}
+          </button>
+        </span>
+      </td>
+    </tr>
+    {expanded && (
+      <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
+        <td colSpan={5}>
+          <ClientManager
+            client={client}
+            collections={collections}
+            categories={categories}
+            onDone={onDone}
+            onError={onError}
+          />
+        </td>
+      </tr>
+    )}
+  </>
+)
 
 export const config = defineRouteConfig({
   label: "Boutiques",
