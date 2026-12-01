@@ -9,9 +9,13 @@ export function vercelConfigured(): boolean {
   return Boolean(process.env.VERCEL_TOKEN && process.env.VERCEL_GIT_REPO)
 }
 
-function teamQuery(): string {
+function teamQuery(path: string): string {
   const teamId = process.env.VERCEL_TEAM_ID
-  return teamId ? `?teamId=${encodeURIComponent(teamId)}` : ""
+  if (!teamId) {
+    return ""
+  }
+  const sep = path.includes("?") ? "&" : "?"
+  return `${sep}teamId=${encodeURIComponent(teamId)}`
 }
 
 async function vercelFetch<T>(
@@ -25,7 +29,7 @@ async function vercelFetch<T>(
       "VERCEL_TOKEN not configured"
     )
   }
-  const res = await fetch(`${API}${path}${teamQuery()}`, {
+  const res = await fetch(`${API}${path}${teamQuery(path)}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -75,7 +79,9 @@ export async function upsertVercelEnv(
   key: string,
   value: string
 ): Promise<void> {
-  await vercelFetch(`/v10/projects/${projectId}/env`, {
+  // upsert=true: updates the variable when it already exists instead of
+  // failing with ENV_CONFLICT — required on reprovision/deliver reruns.
+  await vercelFetch(`/v10/projects/${projectId}/env?upsert=true`, {
     method: "POST",
     body: JSON.stringify({
       key,
