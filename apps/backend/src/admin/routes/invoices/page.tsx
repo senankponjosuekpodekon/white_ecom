@@ -177,7 +177,7 @@ const Invoices = () => {
 
 export const config = defineRouteConfig({
   label: "Factures",
-  rank: 7,
+  rank: 6,
 })
 
 export default Invoices

@@ -168,7 +168,7 @@ const Reviews = () => {
 
 export const config = defineRouteConfig({
   label: "Avis clients",
-  rank: 6,
+  rank: 5,
 })
 
 export default Reviews

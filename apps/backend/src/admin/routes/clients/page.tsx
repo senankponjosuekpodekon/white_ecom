@@ -824,8 +824,9 @@ const FragmentRow = ({
   </>
 )
 
+// No label: the route stays reachable at /app/clients for the super-admin but
+// never appears in the sidebar — merchant users must not see a Boutiques menu.
 export const config = defineRouteConfig({
-  label: "Boutiques",
   rank: 9,
 })
 

@@ -229,7 +229,7 @@ const ThemeEditor = () => {
 
 export const config = defineRouteConfig({
   label: "Thème",
-  rank: 5,
+  rank: 4,
 })
 
 export default ThemeEditor

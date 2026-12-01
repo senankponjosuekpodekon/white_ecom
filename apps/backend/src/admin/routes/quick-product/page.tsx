@@ -437,7 +437,7 @@ const inputStyle: React.CSSProperties = {
 export const config = defineRouteConfig({
   label: "Ajout rapide",
   nested: "/products",
-  rank: 1,
+  rank: 2,
 })
 
 export default QuickProduct

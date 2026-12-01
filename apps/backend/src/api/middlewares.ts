@@ -226,7 +226,9 @@ async function scopeOrders(
   const id = resourceId(req, "/admin/orders")
   if (!id) {
     if (req.method === "GET") {
-      req.query.sales_channel_id = tenant.salesChannelId
+      // AdminGetOrdersParams requires an array — a bare string fails Zod
+      // validation with a 400.
+      req.query.sales_channel_id = [tenant.salesChannelId]
     }
     next()
     return
@@ -246,6 +248,46 @@ async function scopeOrders(
     return
   }
   next()
+}
+
+// Merchant isolation: resources Medusa cannot scope to a sales channel
+// (sales channels themselves, stock locations, inventory, customers, API
+// keys, invites, users) are denied outright for tenant-bound users — reading
+// them would leak other tenants' data. /admin/users/me stays open so every
+// user can read and update their own profile.
+const MERCHANT_DENIED_PREFIXES = [
+  "/admin/sales-channels",
+  "/admin/customers",
+  "/admin/inventory-items",
+  "/admin/stock-locations",
+  "/admin/api-keys",
+  "/admin/publishable-api-keys",
+  "/admin/invites",
+  "/admin/users",
+]
+
+async function denyMerchantPaths(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const tenant = await resolveTenantContext(req)
+  if (!tenant) {
+    next()
+    return
+  }
+  if (req.path === "/admin/users/me") {
+    next()
+    return
+  }
+  const denied = MERCHANT_DENIED_PREFIXES.some((prefix) =>
+    req.path.startsWith(prefix)
+  )
+  if (!denied) {
+    next()
+    return
+  }
+  res.status(403).json({ message: "Reserved for the platform administrator" })
 }
 
 // Structured error log for every 5xx — readable via docker logs / Render logs.
@@ -290,6 +332,10 @@ export default defineMiddlewares({
     {
       matcher: "/admin/orders*",
       middlewares: [scopeOrders],
+    },
+    {
+      matcher: "/admin/*",
+      middlewares: [denyMerchantPaths],
     },
     {
       matcher: "/auth/*",
