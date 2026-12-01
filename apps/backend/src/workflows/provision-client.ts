@@ -187,6 +187,69 @@ const linkKeyToChannelStep = createStep(
   }
 )
 
+const createStockLocationStep = createStep(
+  "create-stock-location",
+  async (input: { clientId: string; slug: string }, { container }) => {
+    const service = clientService(container)
+    const clients = (await service.listClients(
+      { id: input.clientId },
+      {}
+    )) as unknown as ClientRecord[]
+    const existing = (clients[0]?.config as { stock_location_id?: string } | undefined)
+      ?.stock_location_id
+    if (existing) {
+      return new StepResponse({ id: existing, created: false })
+    }
+
+    const stockLocationModule = container.resolve(Modules.STOCK_LOCATION) as {
+      createStockLocations: (
+        data: { name: string }[]
+      ) => Promise<{ id: string }[]>
+      deleteStockLocations: (ids: string[]) => Promise<void>
+    }
+    const [location] = await stockLocationModule.createStockLocations([
+      { name: `shop-${input.slug}` },
+    ])
+    return new StepResponse({ id: location.id, created: true })
+  },
+  async (prev, { container }) => {
+    if (!prev?.created || !prev.id) return
+    const stockLocationModule = container.resolve(Modules.STOCK_LOCATION) as {
+      deleteStockLocations: (ids: string[]) => Promise<void>
+    }
+    await stockLocationModule.deleteStockLocations([prev.id])
+  }
+)
+
+const linkLocationToChannelStep = createStep(
+  "link-location-to-channel",
+  async (
+    input: { locationId: string; channelId: string; locationCreated: boolean },
+    { container }
+  ) => {
+    if (!input.locationCreated) {
+      return new StepResponse(null)
+    }
+    const remoteLink = container.resolve(ContainerRegistrationKeys.LINK) as {
+      create: (data: unknown) => Promise<unknown>
+      dismiss: (data: unknown) => Promise<unknown>
+    }
+    const link = {
+      [Modules.SALES_CHANNEL]: { sales_channel_id: input.channelId },
+      [Modules.STOCK_LOCATION]: { stock_location_id: input.locationId },
+    }
+    await remoteLink.create(link)
+    return new StepResponse(link)
+  },
+  async (prev, { container }) => {
+    if (!prev) return
+    const remoteLink = container.resolve(ContainerRegistrationKeys.LINK) as {
+      dismiss: (data: unknown) => Promise<unknown>
+    }
+    await remoteLink.dismiss(prev)
+  }
+)
+
 const provisionVercelStep = createStep(
   "provision-vercel",
   async (input: { slug: string; publishableKey: string }) => {
@@ -257,10 +320,15 @@ const activateClientStep = createStep(
       keyId: string
       publishableKey: string
       storefrontUrl: string | null
+      stockLocationId: string | null
     },
     { container }
   ) => {
     const service = clientService(container)
+    const clients = (await service.listClients(
+      { id: input.clientId },
+      {}
+    )) as unknown as ClientRecord[]
     await service.updateClients({
       id: input.clientId,
       status: "active",
@@ -268,6 +336,12 @@ const activateClientStep = createStep(
       publishable_key_id: input.keyId,
       publishable_key: input.publishableKey,
       storefront_url: input.storefrontUrl,
+      config: {
+        ...((clients[0]?.config ?? {}) as Record<string, unknown>),
+        ...(input.stockLocationId
+          ? { stock_location_id: input.stockLocationId }
+          : {}),
+      },
       error: null,
     })
     return new StepResponse({ id: input.clientId })
@@ -291,6 +365,14 @@ export const provisionClientWorkflow = createWorkflow(
         channelId: channel.id,
       }))
     )
+    const location = createStockLocationStep(channelInput)
+    linkLocationToChannelStep(
+      transform({ location, channel }, ({ location, channel }) => ({
+        locationId: location.id,
+        channelId: channel.id,
+        locationCreated: location.created,
+      }))
+    )
     const vercel = provisionVercelStep(
       transform({ upserted, key }, ({ upserted, key }) => ({
         slug: upserted.slug,
@@ -299,13 +381,14 @@ export const provisionClientWorkflow = createWorkflow(
     )
     const activated = activateClientStep(
       transform(
-        { upserted, channel, key, vercel },
-        ({ upserted, channel, key, vercel }) => ({
+        { upserted, channel, key, vercel, location },
+        ({ upserted, channel, key, vercel, location }) => ({
           clientId: upserted.id,
           channelId: channel.id,
           keyId: key.id,
           publishableKey: key.token,
           storefrontUrl: vercel.storefrontUrl,
+          stockLocationId: location.id,
         })
       )
     )

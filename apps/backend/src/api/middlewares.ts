@@ -348,22 +348,50 @@ async function scopeInventoryItems(
   }
 }
 
-// Stock locations are platform infrastructure: merchants may read them (the
-// admin UI needs the location to show stock levels) but only the super-admin
-// creates or edits them.
-async function stockLocationsReadOnly(
+// Stock locations: each tenant gets a dedicated warehouse at provisioning
+// (stored in client config). Merchants read only their own — listing other
+// tenants' locations would leak the shop roster — and never create or edit.
+async function scopeStockLocations(
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
 ) {
   const tenant = await resolveTenantContext(req)
-  if (!tenant || req.method === "GET") {
+  if (!tenant) {
     next()
     return
   }
-  res
-    .status(403)
-    .json({ message: "Stock locations are managed by the platform" })
+  if (req.method !== "GET") {
+    res
+      .status(403)
+      .json({ message: "Stock locations are managed by the platform" })
+    return
+  }
+
+  try {
+    const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+    const clients = (await service.listClients(
+      { id: tenant.clientId },
+      {}
+    )) as unknown as ClientRecord[]
+    const locationId = (
+      clients[0]?.config as { stock_location_id?: string } | undefined
+    )?.stock_location_id
+
+    const id = resourceId(req, "/admin/stock-locations")
+    if (!id) {
+      req.query.id = [locationId ?? "__no_tenant_location__"]
+      next()
+      return
+    }
+    if (!locationId || id !== locationId) {
+      res.status(403).json({ message: "Location outside your store" })
+      return
+    }
+    next()
+  } catch {
+    res.status(500).json({ message: "Tenant scoping failed" })
+  }
 }
 
 async function denyMerchantPaths(
@@ -439,7 +467,7 @@ export default defineMiddlewares({
     },
     {
       matcher: "/admin/stock-locations*",
-      middlewares: [stockLocationsReadOnly],
+      middlewares: [scopeStockLocations],
     },
     {
       matcher: "/admin/*",
