@@ -32,7 +32,7 @@ create_user_if_missing() {
   local email="$1"
   local password="$2"
 
-  if CHECK_EMAIL="$email" node - <<NODE
+  if CHECK_EMAIL="$email" node - <<'NODE'
 const { Client } = require("pg")
 ;(async () => {
   const client = new Client({ connectionString: process.env.DATABASE_URL })
