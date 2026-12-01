@@ -299,6 +299,7 @@ const Clients = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [collections, setCollections] = useState<Option[]>([])
   const [categories, setCategories] = useState<Option[]>([])
+  const [denied, setDenied] = useState<boolean | null>(null)
 
   const load = () => {
     fetch("/admin/clients")
@@ -339,9 +340,20 @@ const Clients = () => {
   }
 
   useEffect(() => {
-    load()
-    const interval = setInterval(load, 15000)
-    return () => clearInterval(interval)
+    // The page is super-admin only: merchant users (metadata.client_id) get a
+    // denied screen. The API enforces the same check server-side.
+    fetch("/admin/users/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const isMerchant = Boolean(
+          data?.user?.metadata?.client_id
+        )
+        setDenied(isMerchant)
+        if (!isMerchant) {
+          load()
+        }
+      })
+      .catch(() => setDenied(false))
   }, [])
 
   const call = async (
@@ -441,6 +453,20 @@ const Clients = () => {
     } finally {
       setLoading(false)
     }
+  }
+
+  if (denied === null) {
+    return <div style={{ padding: "2rem" }}>Chargement…</div>
+  }
+  if (denied) {
+    return (
+      <div style={{ padding: "2rem" }}>
+        <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Boutiques</h1>
+        <p style={{ color: "#b91c1c" }}>
+          Accès réservé au super-administrateur de la plateforme.
+        </p>
+      </div>
+    )
   }
 
   const pending = clients.filter((c) => c.status === "pending")
