@@ -60,7 +60,47 @@ const defaultSections: MinimogSection[] = [
     },
     block_order: ["slide-0"],
   },
-  { id: "minimog-featured-collection", type: "featured-collection", enabled: true, settings: { title: "Beliebte Container" } },
+  {
+    id: "minimog-promo-bar",
+    type: "scrolling-promotion",
+    enabled: true,
+    settings: {
+      items: ["Livraison dans toute l'Allemagne", "Paiement sécurisé", "Support 7j/7"],
+      background: "#111111",
+      text_color: "#ffffff",
+    },
+  },
+  { id: "minimog-featured-collection", type: "featured-collection", enabled: true, settings: { title: "Beliebte Container", view_all_text: "Alle ansehen" } },
+  {
+    id: "minimog-collection-list",
+    type: "collection-list",
+    enabled: true,
+    settings: { heading: "Kategorien entdecken", limit: 6 },
+  },
+  {
+    id: "minimog-testimonials",
+    type: "testimonials",
+    enabled: true,
+    settings: { heading: "Das sagen unsere Kunden", autoplay: true },
+    blocks: {
+      "t-1": { type: "testimonial", settings: { rating: 5, quote: "<p>Schnelle Lieferung, Container in einwandfreiem Zustand. Klare Empfehlung.</p>", author: "Markus H.", role: "Bauunternehmen" } },
+      "t-2": { type: "testimonial", settings: { rating: 5, quote: "<p>Unkomplizierte Bestellung und sehr guter Service. Gerne wieder.</p>", author: "Sabine K.", role: "Event-Agentur" } },
+      "t-3": { type: "testimonial", settings: { rating: 4, quote: "<p>Faire Preise und professionelle Beratung. Der Bürocontainer ist top.</p>", author: "Jonas W.", role: "Handwerksbetrieb" } },
+    },
+    block_order: ["t-1", "t-2", "t-3"],
+  },
+  {
+    id: "minimog-faq",
+    type: "collapsible",
+    enabled: true,
+    settings: { heading: "Häufige Fragen" },
+    blocks: {
+      "f-1": { type: "collapsible_row", settings: { title: "Wie schnell wird geliefert?", content: "<p>Je nach Standort liefern wir in wenigen Tagen deutschlandweit.</p>" } },
+      "f-2": { type: "collapsible_row", settings: { title: "Kann ich den Container zurückgeben?", content: "<p>Ja, innerhalb der gesetzlichen Widerrufsfrist und gemäß unseren AGB.</p>" } },
+      "f-3": { type: "collapsible_row", settings: { title: "Gibt es Zubehör und Umbauten?", content: "<p>Wir bieten Regale, Elektrik, Klima und individuelle Anpassungen an.</p>" } },
+    },
+    block_order: ["f-1", "f-2", "f-3"],
+  },
   { id: "minimog-footer", type: "footer", enabled: true, settings: { show_social: true, newsletter: true } },
 ]
 

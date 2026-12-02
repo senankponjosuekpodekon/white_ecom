@@ -37,9 +37,6 @@ export async function MinimogHeader({
               width={160}
               height={40}
               className="h-8 w-auto object-contain"
-              onError={(e) => {
-                ;(e.target as HTMLImageElement).style.display = "none"
-              }}
             />
           </Link>
           <nav className="hidden md:flex gap-6">

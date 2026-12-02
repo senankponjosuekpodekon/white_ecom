@@ -21,6 +21,7 @@ export function MinimogSectionRenderer({ sections, registry }: MinimogSectionRen
               </section>
             )
           }
+          const AsyncComponent = Component as unknown as React.ComponentType<MinimogSectionProps>
           const props: MinimogSectionProps = {
             id: section.id,
             settings: section.settings ?? {},
@@ -28,7 +29,7 @@ export function MinimogSectionRenderer({ sections, registry }: MinimogSectionRen
             blockOrder: section.block_order,
             design: section.design,
           }
-          return <Component key={section.id} {...props} />
+          return <AsyncComponent key={section.id} {...props} />
         })}
     </>
   )

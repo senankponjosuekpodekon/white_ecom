@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactElement, ReactNode } from "react"
 import type { MinimogSection, MinimogBlock } from "@/lib/content"
 
 export type { MinimogSection, MinimogBlock }
@@ -14,5 +14,5 @@ export type MinimogSectionProps = {
 
 export type MinimogRegistry = Record<
   string,
-  (props: MinimogSectionProps) => ReactNode
+  (props: MinimogSectionProps) => ReactNode | Promise<ReactElement>
 >

@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation"
-import Image from "next/image"
 import Link from "next/link"
 import { getCategories } from "@/lib/get-categories"
 import { getProducts } from "@/lib/get-products"
-import { formatPrice } from "@/lib/format"
+import { MinimogProductCard } from "@/components/minimog/ProductCard"
 import { locales, defaultLocale, type Locale } from "@/i18n"
 import { MinimogHeader } from "@/components/minimog/Header"
 import { MinimogFooter } from "@/components/minimog/Footer"
@@ -44,44 +43,10 @@ export default async function MinimogCollectionPage({
           {products.length === 0 ? (
             <p className="text-gray-500">Keine Produkte in dieser Kategorie.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product) => {
-                const price = product.variants[0]?.prices?.[0]
-                return (
-                  <Link
-                    key={product.id}
-                    href={`/${locale}/minimog/products/${product.handle}`}
-                    className="group border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition"
-                  >
-                    <div className="relative h-56 bg-gray-100">
-                      {product.thumbnail ? (
-                        <Image
-                          src={product.thumbnail}
-                          alt={product.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          unoptimized
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-4xl font-bold text-gray-400">
-                          {product.title.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <h2 className="font-medium text-gray-900 group-hover:text-gray-700">
-                        {product.title}
-                      </h2>
-                      {price && (
-                        <p className="mt-1 font-bold text-gray-900">
-                          {formatPrice(price.amount, price.currency_code)}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                )
-              })}
+            <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+              {products.map((product) => (
+                <MinimogProductCard key={product.id} product={product} locale={locale} />
+              ))}
             </div>
           )}
         </div>

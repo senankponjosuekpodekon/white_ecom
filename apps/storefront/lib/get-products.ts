@@ -13,6 +13,8 @@ export const PRODUCT_FIELDS = [
   "status",
   "created_at",
   "categories.id",
+  "images.id",
+  "images.url",
   "variants.id",
   "variants.title",
   "variants.sku",

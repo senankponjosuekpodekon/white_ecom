@@ -22,6 +22,7 @@ export type Product = {
   description?: string | null;
   thumbnail?: string | null;
   metadata?: Record<string, unknown> | null;
+  images?: Array<{ id?: string; url?: string }>;
   created_at?: string;
   categories?: Array<{ id: string }>;
   variants: ProductVariant[];

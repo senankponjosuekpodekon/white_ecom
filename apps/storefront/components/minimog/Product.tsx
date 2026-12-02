@@ -1,9 +1,9 @@
-import Image from "next/image"
 import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import { AddToCartButton } from "@/components/AddToCartButton"
 import { formatPrice } from "@/lib/format"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { MinimogProductGallery } from "./ProductGallery"
 import type { Product } from "@/lib/types"
 import type { Locale } from "@/i18n"
 
@@ -16,7 +16,23 @@ export async function MinimogProduct({
 }) {
   const t = await getTranslations({ locale, namespace: "product" })
   const firstVariant = product.variants[0]
+  const calculated = firstVariant?.calculated_price
   const firstPrice = firstVariant?.prices?.[0]
+  const compareAt =
+    calculated?.original_amount && calculated.original_amount > (calculated.calculated_amount ?? 0)
+      ? calculated.original_amount
+      : null
+  const galleryImages = [
+    ...new Set(
+      [product.thumbnail, ...(product.images ?? []).map((i) => i.url)].filter(
+        (u): u is string => !!u
+      )
+    ),
+  ]
+  const soldOut =
+    firstVariant?.manage_inventory === true &&
+    typeof firstVariant?.inventory_quantity === "number" &&
+    firstVariant.inventory_quantity <= 0
 
   return (
     <main className="min-h-screen bg-white">
@@ -30,29 +46,26 @@ export async function MinimogProduct({
         </nav>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
-          <div className="relative h-96 md:h-[500px] rounded-lg overflow-hidden bg-gray-100">
-            {product.thumbnail ? (
-              <Image
-                src={product.thumbnail}
-                alt={product.title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                unoptimized
-                priority
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-6xl font-bold text-gray-400">
-                {product.title.charAt(0).toUpperCase()}
-              </div>
-            )}
-          </div>
+          <MinimogProductGallery images={galleryImages} title={product.title} />
 
           <div className="space-y-4">
             <h1 className="text-3xl font-bold text-gray-900">{product.title}</h1>
-            {firstPrice && (
-              <p className="text-2xl font-bold text-gray-900">
-                {formatPrice(firstPrice.amount, firstPrice.currency_code)}
+            {(firstPrice || calculated) && (
+              <p className="flex items-baseline gap-3 text-2xl font-bold text-gray-900">
+                {formatPrice(
+                  calculated?.calculated_amount ?? firstPrice!.amount,
+                  calculated?.currency_code ?? firstPrice!.currency_code
+                )}
+                {compareAt && (
+                  <s className="text-base font-normal text-gray-400">
+                    {formatPrice(compareAt, calculated?.currency_code ?? firstPrice!.currency_code)}
+                  </s>
+                )}
+              </p>
+            )}
+            {soldOut && (
+              <p className="inline-block bg-neutral-900 px-3 py-1 text-xs font-medium uppercase tracking-wide text-white">
+                {t("outOfStock")}
               </p>
             )}
             {product.description && (

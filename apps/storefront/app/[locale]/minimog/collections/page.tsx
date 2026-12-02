@@ -38,35 +38,33 @@ export default async function MinimogCollectionsPage({
           {categories.length === 0 ? (
             <p className="text-gray-500">Keine Kategorien verfügbar.</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {categories.map((category) => {
                 const stat = stats.get(category.id) ?? { count: 0 }
                 return (
                   <Link
                     key={category.id}
                     href={`/${locale}/minimog/collections/${category.handle}`}
-                    className="group border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition"
+                    className="group relative block aspect-square overflow-hidden bg-neutral-100"
                   >
-                    <div className="relative h-56 bg-gray-100">
-                      {stat.thumbnail ? (
-                        <Image
-                          src={stat.thumbnail}
-                          alt={category.name}
-                          fill
-                          className="object-cover group-hover:scale-105 transition"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                          unoptimized
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-4xl font-bold text-gray-400">
-                          {category.name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4 text-center">
-                      <h2 className="font-medium text-gray-900">{category.name}</h2>
-                      <p className="text-sm text-gray-500 mt-1">{stat.count} Produkte</p>
-                    </div>
+                    {stat.thumbnail ? (
+                      <Image
+                        src={stat.thumbnail}
+                        alt={category.name}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        unoptimized
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-4xl font-bold text-neutral-300">
+                        {category.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                      <span className="block text-sm font-semibold text-white">{category.name}</span>
+                      <span className="block text-xs text-white/70">{stat.count} Produkte</span>
+                    </span>
                   </Link>
                 )
               })}
