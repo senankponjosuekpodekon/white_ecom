@@ -30,6 +30,76 @@ const AI_CONTENT_KEYS = [
   "legal_privacy",
 ] as const
 
+type TestimonialBlock = {
+  quote?: string
+  author?: string
+  role?: string
+  rating?: number
+}
+
+function testimonialsSection(
+  base: LocalizedContent,
+  generated: Record<string, unknown>
+): LocalizedContent["minimog"] {
+  const raw = generated["testimonials"]
+  if (!Array.isArray(raw) || !raw.length) {
+    return base["minimog"] as LocalizedContent["minimog"]
+  }
+  const minimog = {
+    ...(base["minimog"] as Record<string, unknown> | undefined),
+  }
+  const sections = Array.isArray(minimog["sections"])
+    ? ([...(minimog["sections"] as Record<string, unknown>[])] as Record<
+        string,
+        unknown
+      >[])
+    : []
+
+  const blocks: Record<string, { type: string; settings: TestimonialBlock }> = {}
+  const blockOrder: string[] = []
+  raw.slice(0, 6).forEach((t, i) => {
+    if (!t || typeof t !== "object") return
+    const key = `t-${i + 1}`
+    blockOrder.push(key)
+    const item = t as TestimonialBlock
+    blocks[key] = {
+      type: "testimonial",
+      settings: {
+        quote: item.quote,
+        author: item.author,
+        role: item.role,
+        rating: typeof item.rating === "number" ? item.rating : 5,
+      },
+    }
+  })
+
+  const section = {
+    id: "ai-testimonials",
+    type: "testimonials",
+    enabled: true,
+    settings: { source: "manual", layout: "carousel" },
+    blocks,
+    block_order: blockOrder,
+  }
+  const idx = sections.findIndex((s) => s["id"] === "ai-testimonials")
+  if (idx >= 0) {
+    sections[idx] = { ...(sections[idx] as object), ...section }
+  } else {
+    // Insert before the footer when possible so it lands in the content area.
+    const footerIdx = sections.findIndex((s) => s["type"] === "footer")
+    sections.splice(footerIdx >= 0 ? footerIdx : sections.length, 0, section)
+    const order = Array.isArray(minimog["sectionOrder"])
+      ? [...(minimog["sectionOrder"] as string[])]
+      : sections.map((s) => String(s["id"]))
+    if (!order.includes("ai-testimonials")) {
+      order.splice(footerIdx >= 0 ? footerIdx : order.length, 0, "ai-testimonials")
+    }
+    minimog["sectionOrder"] = order
+  }
+  minimog["sections"] = sections
+  return minimog as LocalizedContent["minimog"]
+}
+
 function mergeGenerated(
   base: LocalizedContent,
   generated: Record<string, unknown>
@@ -39,6 +109,7 @@ function mergeGenerated(
 
   return {
     ...base,
+    minimog: testimonialsSection(base, generated),
     site: {
       ...(base["site"] as Record<string, unknown> | undefined),
       description: str("seo_description"),

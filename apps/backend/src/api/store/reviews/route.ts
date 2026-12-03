@@ -1,5 +1,9 @@
 import { z } from "@medusajs/framework/zod"
-import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import {
+  MedusaRequest,
+  MedusaResponse,
+  MedusaStoreRequest,
+} from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { REVIEW_MODULE } from "../../../modules/review"
 import type ReviewModuleService from "../../../modules/review/service"
@@ -15,12 +19,53 @@ const createSchema = z.object({
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const productId = req.query.product_id as string | undefined
+  const service = req.scope.resolve<ReviewModuleService>(REVIEW_MODULE)
+
+  // Latest approved reviews across the publishable key's products — used by
+  // storefront sections (e.g. testimonials) instead of per-product reviews.
+  if (!productId && req.query.latest === "true") {
+    const salesChannelIds =
+      (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ??
+      []
+    if (!salesChannelIds.length) {
+      res.json({ reviews: [], count: 0 })
+      return
+    }
+    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
+    const { data: products } = await query.graph({
+      entity: "product",
+      fields: ["id"],
+      filters: { sales_channels: { id: salesChannelIds } },
+    })
+    const productIds = (products ?? []).map((p: { id: string }) => p.id)
+    if (!productIds.length) {
+      res.json({ reviews: [], count: 0 })
+      return
+    }
+    const limit = Math.min(Number(req.query.limit) || 6, 20)
+    const reviews = await service.listReviews(
+      { product_id: productIds, status: "approved" },
+      { order: { created_at: "DESC" }, take: limit }
+    )
+    res.json({
+      reviews: reviews.map((r) => ({
+        id: r.id,
+        author_name: r.author_name,
+        rating: r.rating,
+        title: r.title,
+        content: r.content,
+        created_at: r.created_at,
+      })),
+      count: reviews.length,
+    })
+    return
+  }
+
   if (!productId) {
     res.status(400).json({ message: "product_id is required" })
     return
   }
 
-  const service = req.scope.resolve<ReviewModuleService>(REVIEW_MODULE)
   const reviews = await service.listReviews(
     { product_id: productId, status: "approved" },
     { order: { created_at: "DESC" } }

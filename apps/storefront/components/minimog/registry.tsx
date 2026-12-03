@@ -4,7 +4,7 @@ import { MinimogFooter } from "./Footer"
 import { MinimogSlider } from "./Slider"
 import { MinimogFeaturedCollection } from "./FeaturedCollection"
 import { MinimogCollectionList } from "./CollectionList"
-import { MinimogTestimonials } from "./Testimonials"
+import { MinimogTestimonialsSection } from "./TestimonialsSection"
 import { MinimogCustomContent } from "./CustomContent"
 import { MinimogCollapsible } from "./Collapsible"
 import { MinimogMarquee } from "./Marquee"
@@ -60,7 +60,7 @@ export function createRegistry(locale: string): MinimogRegistry {
     marquee: (props) => <MinimogMarquee {...props} />,
     "featured-collection": (props) => <MinimogFeaturedCollection {...props} locale={props.locale ?? locale} />,
     "collection-list": (props) => <MinimogCollectionList {...props} locale={props.locale ?? locale} />,
-    testimonials: (props) => <MinimogTestimonials {...props} />,
+    testimonials: (props) => MinimogTestimonialsSection(props),
     "custom-content": (props) => <MinimogCustomContent {...props} />,
     "m-collapsible": (props) => <MinimogCollapsible {...props} />,
     collapsible: (props) => <MinimogCollapsible {...props} />,
