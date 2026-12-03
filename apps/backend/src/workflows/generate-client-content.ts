@@ -30,73 +30,109 @@ const AI_CONTENT_KEYS = [
   "legal_privacy",
 ] as const
 
-type TestimonialBlock = {
-  quote?: string
-  author?: string
-  role?: string
-  rating?: number
+type MinimogSectionRecord = Record<string, unknown> & {
+  id: string
+  type: string
 }
 
-function testimonialsSection(
-  base: LocalizedContent,
-  generated: Record<string, unknown>
-): LocalizedContent["minimog"] {
-  const raw = generated["testimonials"]
-  if (!Array.isArray(raw) || !raw.length) {
-    return base["minimog"] as LocalizedContent["minimog"]
-  }
-  const minimog = {
-    ...(base["minimog"] as Record<string, unknown> | undefined),
-  }
+// Insert or replace a generated minimog section, keeping it inside the
+// content area (before the footer) and registered in sectionOrder.
+function upsertMinimogSection(
+  minimog: Record<string, unknown>,
+  section: MinimogSectionRecord
+): void {
   const sections = Array.isArray(minimog["sections"])
     ? ([...(minimog["sections"] as Record<string, unknown>[])] as Record<
         string,
         unknown
       >[])
     : []
-
-  const blocks: Record<string, { type: string; settings: TestimonialBlock }> = {}
-  const blockOrder: string[] = []
-  raw.slice(0, 6).forEach((t, i) => {
-    if (!t || typeof t !== "object") return
-    const key = `t-${i + 1}`
-    blockOrder.push(key)
-    const item = t as TestimonialBlock
-    blocks[key] = {
-      type: "testimonial",
-      settings: {
-        quote: item.quote,
-        author: item.author,
-        role: item.role,
-        rating: typeof item.rating === "number" ? item.rating : 5,
-      },
-    }
-  })
-
-  const section = {
-    id: "ai-testimonials",
-    type: "testimonials",
-    enabled: true,
-    settings: { source: "manual", layout: "carousel" },
-    blocks,
-    block_order: blockOrder,
-  }
-  const idx = sections.findIndex((s) => s["id"] === "ai-testimonials")
+  const idx = sections.findIndex((s) => s["id"] === section.id)
   if (idx >= 0) {
     sections[idx] = { ...(sections[idx] as object), ...section }
   } else {
-    // Insert before the footer when possible so it lands in the content area.
     const footerIdx = sections.findIndex((s) => s["type"] === "footer")
     sections.splice(footerIdx >= 0 ? footerIdx : sections.length, 0, section)
     const order = Array.isArray(minimog["sectionOrder"])
       ? [...(minimog["sectionOrder"] as string[])]
       : sections.map((s) => String(s["id"]))
-    if (!order.includes("ai-testimonials")) {
-      order.splice(footerIdx >= 0 ? footerIdx : order.length, 0, "ai-testimonials")
+    if (!order.includes(section.id)) {
+      order.splice(footerIdx >= 0 ? footerIdx : order.length, 0, section.id)
     }
     minimog["sectionOrder"] = order
   }
   minimog["sections"] = sections
+}
+
+function blockEntries<T extends Record<string, unknown>>(
+  items: unknown[],
+  type: string,
+  map: (item: T) => Record<string, unknown>
+): {
+  blocks: Record<string, { type: string; settings: Record<string, unknown> }>
+  blockOrder: string[]
+} {
+  const blocks: Record<
+    string,
+    { type: string; settings: Record<string, unknown> }
+  > = {}
+  const blockOrder: string[] = []
+  items.forEach((raw, i) => {
+    if (!raw || typeof raw !== "object") return
+    const key = `b-${i + 1}`
+    blockOrder.push(key)
+    blocks[key] = { type, settings: map(raw as T) }
+  })
+  return { blocks, blockOrder }
+}
+
+function minimogWithGenerated(
+  base: LocalizedContent,
+  generated: Record<string, unknown>
+): LocalizedContent["minimog"] {
+  const minimog = {
+    ...(base["minimog"] as Record<string, unknown> | undefined),
+  }
+
+  const testimonials = generated["testimonials"]
+  if (Array.isArray(testimonials) && testimonials.length) {
+    const { blocks, blockOrder } = blockEntries<Record<string, unknown>>(
+      testimonials.slice(0, 6),
+      "testimonial",
+      (t) => ({
+        quote: t["quote"],
+        author: t["author"],
+        role: t["role"],
+        rating: typeof t["rating"] === "number" ? t["rating"] : 5,
+      })
+    )
+    upsertMinimogSection(minimog, {
+      id: "ai-testimonials",
+      type: "testimonials",
+      enabled: true,
+      settings: { source: "manual", layout: "carousel" },
+      blocks,
+      block_order: blockOrder,
+    })
+  }
+
+  const faq = generated["faq"]
+  if (Array.isArray(faq) && faq.length) {
+    const { blocks, blockOrder } = blockEntries<Record<string, unknown>>(
+      faq.slice(0, 8),
+      "faq_item",
+      (t) => ({ question: t["question"], answer: t["answer"] })
+    )
+    upsertMinimogSection(minimog, {
+      id: "ai-faq",
+      type: "collapsible",
+      enabled: true,
+      settings: { heading: "FAQ", layout: "accordion" },
+      blocks,
+      block_order: blockOrder,
+    })
+  }
+
   return minimog as LocalizedContent["minimog"]
 }
 
@@ -109,7 +145,7 @@ function mergeGenerated(
 
   return {
     ...base,
-    minimog: testimonialsSection(base, generated),
+    minimog: minimogWithGenerated(base, generated),
     site: {
       ...(base["site"] as Record<string, unknown> | undefined),
       description: str("seo_description"),
