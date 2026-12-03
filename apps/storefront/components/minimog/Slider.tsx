@@ -9,6 +9,8 @@ import type { MinimogSectionProps, MinimogBlock } from "./types"
 type SlideSettings = {
   background?: string
   mb_background?: string
+  video?: string
+  slide_layout?: string // "overlay" | "split" | "boxed"
   content_in_container?: boolean
   content_position?: string
   text_alignment?: string
@@ -116,38 +118,112 @@ export function MinimogSlider({
   if (!current) return null
 
   const s = current.settings ?? {}
+  const layout = s.slide_layout === "split" || s.slide_layout === "boxed" ? s.slide_layout : "overlay"
   const image = safeImage(s.background)
   const mobileImage = safeImage(s.mb_background ?? s.background)
   const textColor = s.text_color === "white" ? "text-white" : "text-gray-900"
+
+  const lightBg = layout === "split" || layout === "boxed"
+  const primaryBtn = lightBg
+    ? "inline-block px-6 py-3 bg-gray-900 text-white font-medium rounded hover:bg-gray-700 transition"
+    : "inline-block px-6 py-3 bg-white text-gray-900 font-medium rounded hover:bg-gray-100 transition"
+  const secondaryBtn = lightBg
+    ? "inline-block px-6 py-3 border border-gray-900 text-gray-900 font-medium rounded hover:bg-gray-900/10 transition"
+    : "inline-block px-6 py-3 border border-white text-white font-medium rounded hover:bg-white/10 transition"
+
+  const buttons = (
+    <div className={`flex flex-wrap gap-4 ${s.text_alignment === "right" ? "justify-end" : s.text_alignment === "left" || layout === "split" ? "justify-start" : "justify-center"}`}>
+      {s.button_text && s.button_link && (
+        <Link href={s.button_link} className={primaryBtn}>
+          {s.button_text}
+        </Link>
+      )}
+      {s.second_button_text && s.second_button_link && (
+        <Link href={s.second_button_link} className={secondaryBtn}>
+          {s.second_button_text}
+        </Link>
+      )}
+    </div>
+  )
+
+  if (layout === "split") {
+    // Editorial hero: text panel beside the image instead of over it.
+    return (
+      <section id={id} className={`minimog-slider design-${design ?? "default"}`}>
+        <div className="grid md:grid-cols-2">
+          <div className="flex items-center bg-neutral-100 px-6 py-16 md:px-16">
+            <div className="max-w-xl">
+              {s.subheading && (
+                <div
+                  className="text-sm md:text-base font-medium uppercase tracking-wide mb-3 text-neutral-600"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.subheading) }}
+                />
+              )}
+              {s.title && (
+                <h2
+                  className={`font-bold mb-4 text-gray-900 ${sizeToClass(s.text_size)}`}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.title) }}
+                />
+              )}
+              {s.description && (
+                <div
+                  className="text-base md:text-lg mb-6 text-neutral-700"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.description) }}
+                />
+              )}
+              {buttons}
+            </div>
+          </div>
+          <div className={`relative ${heightClass}`}>
+            {s.video ? (
+              <video src={s.video} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline />
+            ) : (
+              <Image src={image} alt={s.title ?? "Slide"} fill className="object-cover" sizes="50vw" unoptimized priority />
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section
       id={id}
       className={`relative w-full overflow-hidden ${heightClass} minimog-slider design-${design ?? "default"}`}
     >
-      <Image
-        src={image}
-        alt={s.title ?? "Slide"}
-        fill
-        className="object-cover hidden md:block"
-        sizes="100vw"
-        unoptimized
-        priority
-      />
-      <Image
-        src={mobileImage}
-        alt={s.title ?? "Slide"}
-        fill
-        className="object-cover md:hidden"
-        sizes="100vw"
-        unoptimized
-        priority
-      />
+      {s.video ? (
+        <video src={s.video} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline />
+      ) : (
+        <>
+          <Image
+            src={image}
+            alt={s.title ?? "Slide"}
+            fill
+            className="object-cover hidden md:block"
+            sizes="100vw"
+            unoptimized
+            priority
+          />
+          <Image
+            src={mobileImage}
+            alt={s.title ?? "Slide"}
+            fill
+            className="object-cover md:hidden"
+            sizes="100vw"
+            unoptimized
+            priority
+          />
+        </>
+      )}
       {show_overlay && (
         <div className="absolute inset-0 bg-black/30" />
       )}
       <div className={`absolute inset-0 container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col ${positionToClass(s.content_position)}`}>
-        <div className={`max-w-3xl ${alignToClass(s.text_alignment)} ${textColor}`}>
+        <div className={
+          layout === "boxed"
+            ? `max-w-2xl bg-white/90 p-8 md:p-12 shadow-xl ${alignToClass(s.text_alignment)} text-gray-900`
+            : `max-w-3xl ${alignToClass(s.text_alignment)} ${textColor}`
+        }>
           {s.subheading && (
             <div
               className="text-sm md:text-base font-medium uppercase tracking-wide mb-3"
@@ -166,24 +242,7 @@ export function MinimogSlider({
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(s.description) }}
             />
           )}
-          <div className={`flex flex-wrap gap-4 ${s.text_alignment === "right" ? "justify-end" : s.text_alignment === "left" ? "justify-start" : "justify-center"}`}>
-            {s.button_text && s.button_link && (
-              <Link
-                href={s.button_link}
-                className="inline-block px-6 py-3 bg-white text-gray-900 font-medium rounded hover:bg-gray-100 transition"
-              >
-                {s.button_text}
-              </Link>
-            )}
-            {s.second_button_text && s.second_button_link && (
-              <Link
-                href={s.second_button_link}
-                className="inline-block px-6 py-3 border border-white text-white font-medium rounded hover:bg-white/10 transition"
-              >
-                {s.second_button_text}
-              </Link>
-            )}
-          </div>
+          {buttons}
         </div>
       </div>
       {show_arrows && ordered.length > 1 && (
