@@ -8,6 +8,9 @@ import { MinimogTestimonialsSection } from "./TestimonialsSection"
 import { MinimogCustomContent } from "./CustomContent"
 import { MinimogCollapsible } from "./Collapsible"
 import { MinimogMarquee } from "./Marquee"
+import { MinimogFeatureColumns } from "./FeatureColumns"
+import { MinimogAbout } from "./About"
+import { MinimogImageWithText } from "./ImageWithText"
 
 type HeaderSettings = {
   sticky_header?: boolean
@@ -62,6 +65,10 @@ export function createRegistry(locale: string): MinimogRegistry {
     "m-collapsible": (props) => <MinimogCollapsible {...props} />,
     collapsible: (props) => <MinimogCollapsible {...props} />,
     faq: (props) => <MinimogCollapsible {...props} />,
+    "feature-columns": (props) => <MinimogFeatureColumns {...props} />,
+    features: (props) => <MinimogFeatureColumns {...props} />,
+    about: (props) => MinimogAbout(props),
+    "image-with-text": (props) => <MinimogImageWithText {...props} />,
     "banner-with-slider": (props) => (
       <MinimogSlider
         id={props.id}
