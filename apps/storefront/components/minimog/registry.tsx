@@ -11,6 +11,7 @@ import { MinimogMarquee } from "./Marquee"
 import { MinimogFeatureColumns } from "./FeatureColumns"
 import { MinimogAbout } from "./About"
 import { MinimogImageWithText } from "./ImageWithText"
+import { MinimogCollectionTabs } from "./CollectionTabs"
 
 type HeaderSettings = {
   sticky_header?: boolean
@@ -60,6 +61,7 @@ export function createRegistry(locale: string): MinimogRegistry {
     marquee: (props) => <MinimogMarquee {...props} />,
     "featured-collection": (props) => <MinimogFeaturedCollection {...props} locale={props.locale ?? locale} />,
     "collection-list": (props) => <MinimogCollectionList {...props} locale={props.locale ?? locale} />,
+    "collection-tabs": (props) => MinimogCollectionTabs(props),
     testimonials: (props) => MinimogTestimonialsSection(props),
     "custom-content": (props) => <MinimogCustomContent {...props} />,
     "m-collapsible": (props) => <MinimogCollapsible {...props} />,
