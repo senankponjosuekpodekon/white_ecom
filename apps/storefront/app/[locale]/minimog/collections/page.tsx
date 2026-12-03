@@ -72,7 +72,7 @@ export default async function MinimogCollectionsPage({
           )}
         </div>
       </main>
-      <MinimogFooter id="minimog-footer" settings={{ show_social: true, newsletter: true }} />
+      <MinimogFooter id="minimog-footer" settings={{ show_social: true, newsletter: true }} locale={locale} />
     </>
   )
 }

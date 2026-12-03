@@ -15,11 +15,6 @@ type HeaderSettings = {
   header_top?: string
 }
 
-type FooterSettings = {
-  show_social?: boolean
-  newsletter?: boolean
-}
-
 export function MinimogFallback({ id, settings, design }: MinimogSectionProps) {
   return (
     <section id={id} className="py-12 bg-gray-50 border-y border-gray-200">
@@ -41,12 +36,14 @@ export function createRegistry(locale: string): MinimogRegistry {
         locale={props.locale ?? locale}
       />
     ),
-    footer: (props) => (
-      <MinimogFooter
-        id={props.id}
-        settings={props.settings as FooterSettings}
-      />
-    ),
+    footer: (props) =>
+      MinimogFooter({
+        id: props.id,
+        settings: props.settings,
+        blocks: props.blocks,
+        blockOrder: props.blockOrder,
+        locale: props.locale ?? locale,
+      }),
     slider: (props) => (
       <MinimogSlider
         id={props.id}

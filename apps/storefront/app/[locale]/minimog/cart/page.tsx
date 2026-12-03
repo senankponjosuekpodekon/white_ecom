@@ -19,7 +19,7 @@ export default async function MinimogCartPage({
     <>
       <MinimogHeader id="minimog-header" settings={{ sticky_header: true }} locale={locale} />
       <MinimogCart cart={cart} locale={locale} />
-      <MinimogFooter id="minimog-footer" settings={{ show_social: true, newsletter: true }} />
+      <MinimogFooter id="minimog-footer" settings={{ show_social: true, newsletter: true }} locale={locale} />
     </>
   )
 }

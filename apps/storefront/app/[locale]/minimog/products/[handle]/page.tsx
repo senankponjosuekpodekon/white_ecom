@@ -51,6 +51,7 @@ export default async function MinimogProductPage({
       <MinimogFooter
         id="minimog-footer"
         settings={{ show_social: true, newsletter: true }}
+        locale={locale}
       />
     </>
   )
