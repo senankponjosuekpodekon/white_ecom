@@ -3,6 +3,7 @@ import Link from "next/link"
 import { getStoreConfig } from "@/lib/get-store-config"
 import { sanitizeHtml } from "@/lib/sanitize"
 import type { MinimogSectionProps } from "./types"
+import type { LocalizedContent } from "@/lib/content"
 
 type AboutSettings = {
   heading?: string
@@ -26,9 +27,15 @@ export async function MinimogAbout({
   const s = (settings ?? {}) as AboutSettings
   const config = await getStoreConfig()
   const loc = locale ?? "fr"
-  const localized = (config.content?.[loc] ?? config.content?.fr ?? {}) as Record<string, any>
+  const localized = (config.content?.[loc] ?? config.content?.fr ?? {}) as LocalizedContent & {
+    about?: { title?: string; text?: string; description?: string }
+  }
 
-  const about = localized.about ?? localized.valueProposition ?? {}
+  const about = (localized.about ?? localized.valueProposition ?? {}) as {
+    title?: string
+    text?: string
+    description?: string
+  }
   const heading = s.heading ?? s.title ?? about.title ?? "À propos"
   const text = s.text ?? about.text ?? about.description
   const split = s.layout === "split" || !!s.image

@@ -3,6 +3,7 @@ import { getStoreConfig } from "@/lib/get-store-config"
 import { sanitizeHtml } from "@/lib/sanitize"
 import type { MinimogSectionProps } from "./types"
 import type { Locale } from "@/i18n"
+import type { LocalizedContent } from "@/lib/content"
 
 type FooterSettings = {
   show_social?: boolean
@@ -87,7 +88,7 @@ export async function MinimogFooter({ id, settings, blocks, blockOrder, locale }
   const { show_social = true } = s
   const config = await getStoreConfig()
   const loc = (locale ?? "fr") as Locale
-  const localized = (config.content?.[loc] ?? config.content?.fr ?? {}) as Record<string, any>
+  const localized = (config.content?.[loc] ?? config.content?.fr ?? {}) as LocalizedContent
   const contact = localized.contact ?? {}
   const footerContent = localized.footer ?? {}
   const social: Array<{ name: string; url: string }> = contact.social ?? []
@@ -214,7 +215,7 @@ export async function MinimogFooter({ id, settings, blocks, blockOrder, locale }
           </p>
           {(footerContent.links?.length ?? 0) > 0 && (
             <ul className="flex flex-wrap gap-4">
-              {footerContent.links.map((l: { label: string; href: string }, i: number) => (
+              {(footerContent.links ?? []).map((l: { label: string; href: string }, i: number) => (
                 <li key={i}>
                   <Link href={`/${loc}${l.href}`} className="hover:text-white">
                     {l.label}
