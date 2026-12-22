@@ -27,9 +27,16 @@ export default async function sitemap() {
 
   const base = (config?.siteUrl ?? fallbackBase).replace(/\/$/, "");
 
+  const alternates = (path: string) => ({
+    languages: Object.fromEntries(
+      locales.map((locale) => [locale, `${base}/${locale}${path}`])
+    ),
+  });
+
   const pages = locales.flatMap((locale) =>
     staticPages.map((path) => ({
       url: `${base}/${locale}${path}`,
+      alternates: alternates(path),
       lastModified: new Date(),
       changeFrequency: path === "" ? "weekly" : "monthly" as const,
       priority: path === "" ? 1 : 0.5,
@@ -39,6 +46,7 @@ export default async function sitemap() {
   const productPages = products.flatMap((product) =>
     locales.map((locale) => ({
       url: `${base}/${locale}/products/${product.handle}`,
+      alternates: alternates(`/products/${product.handle}`),
       lastModified: new Date(),
       changeFrequency: "daily" as const,
       priority: 0.7,

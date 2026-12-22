@@ -16,8 +16,14 @@ function getRedis(): Redis | null {
 
 function clientIp(req: MedusaRequest): string {
   const forwarded = req.headers["x-forwarded-for"]
-  const first = Array.isArray(forwarded) ? forwarded[0] : forwarded
-  return first?.split(",")[0]?.trim() || req.ip || "unknown"
+  const header = Array.isArray(forwarded) ? forwarded.join(",") : forwarded
+  const chain = header?.split(",").map((p) => p.trim()).filter(Boolean) ?? []
+  // TRUSTED_PROXY_HOPS = number of proxies we control in front of the backend.
+  // The entry they appended is the only one a client cannot forge. Unset, the
+  // first entry is used (spoofable).
+  const hops = Number(process.env.TRUSTED_PROXY_HOPS) || 0
+  const ip = hops ? chain[Math.max(chain.length - hops, 0)] : chain[0]
+  return ip || req.ip || "unknown"
 }
 
 export function createIpRateLimiter(options: {

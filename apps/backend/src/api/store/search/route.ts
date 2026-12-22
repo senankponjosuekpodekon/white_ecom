@@ -1,5 +1,6 @@
-import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { MedusaRequest, MedusaResponse, MedusaStoreRequest } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { channelProductIds } from "../../../utils/channel-products"
 import { embedText, cosineSimilarity, embeddingProvider } from "../../../utils/embeddings"
 import { EMBEDDING_MODULE } from "../../../modules/embedding"
 import type EmbeddingModuleService from "../../../modules/embedding/service"
@@ -26,7 +27,20 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  const embeddings = await service.listProductEmbeddings({}, { take: 2000 })
+  // Only products sold by the store that owns the publishable key.
+  const allowed = await channelProductIds(
+    req.scope,
+    (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ?? []
+  )
+  if (!allowed.length) {
+    res.status(200).json({ products: [], semantic: true })
+    return
+  }
+
+  const embeddings = await service.listProductEmbeddings(
+    { product_id: allowed },
+    { take: 2000 }
+  )
   const ranked = embeddings
     .map((row) => ({
       product_id: row.product_id,

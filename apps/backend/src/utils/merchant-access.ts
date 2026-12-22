@@ -1,0 +1,91 @@
+// Access policy for admin users bound to a tenant ("merchants"). Deny by
+// default: a route a merchant may use has to be listed here.
+
+export type MerchantRule =
+  | "allow"
+  | "deny"
+  | "products"
+  | "orders"
+  | "inventory"
+  | "stock"
+  | "reviews"
+
+export type AdminRoute = { rule: MerchantRule; id: string | null }
+
+const READ_ONLY = new Set([
+  "stores",
+  "regions",
+  "currencies",
+  "collections",
+  "product-categories",
+  "product-types",
+  "product-tags",
+  "shipping-profiles",
+  "price-preferences",
+  "tax-regions",
+  "feature-flags",
+  "plugins",
+  "views",
+  "payment-config",
+])
+
+// Tenant-scoped by their own route handlers.
+const OWN_SCOPED = new Set(["config", "content", "theme", "ai", "analytics"])
+
+const DENY: AdminRoute = { rule: "deny", id: null }
+
+/** `url` is req.originalUrl: req.path is relative to the middleware mount. */
+export function classifyAdminRoute(method: string, url: string): AdminRoute {
+  const parts = url.split("?")[0].split("/").filter(Boolean)
+  if (parts[0]?.toLowerCase() !== "admin") {
+    return DENY
+  }
+  const resource = (parts[1] ?? "").toLowerCase()
+  const id = parts[2] ?? null
+  const sub = parts.slice(3).map((p) => p.toLowerCase())
+  const read = method === "GET" || method === "HEAD" || method === "OPTIONS"
+
+  if (resource === "users") {
+    return read && id?.toLowerCase() === "me" && !sub.length
+      ? { rule: "allow", id: null }
+      : DENY
+  }
+  if (READ_ONLY.has(resource)) {
+    return read ? { rule: "allow", id: null } : DENY
+  }
+  if (OWN_SCOPED.has(resource)) {
+    return { rule: "allow", id: null }
+  }
+  if (resource === "uploads") {
+    return method === "POST" ? { rule: "allow", id: null } : DENY
+  }
+  if (resource === "stock-locations") {
+    return read ? { rule: "stock", id } : DENY
+  }
+  if (resource === "reviews") {
+    return { rule: "reviews", id }
+  }
+  if (resource === "products") {
+    // Bulk endpoints accept arbitrary ids in their body.
+    if (
+      ["import", "imports", "export", "batch"].includes(id?.toLowerCase() ?? "") ||
+      sub.includes("batch")
+    ) {
+      return DENY
+    }
+    return { rule: "products", id }
+  }
+  if (resource === "orders") {
+    return id?.toLowerCase() === "export" ? DENY : { rule: "orders", id }
+  }
+  if (resource === "inventory-items") {
+    if (
+      ["batch", "location-levels"].includes(id?.toLowerCase() ?? "") ||
+      sub.includes("batch")
+    ) {
+      return DENY
+    }
+    return { rule: "inventory", id }
+  }
+  return DENY
+}

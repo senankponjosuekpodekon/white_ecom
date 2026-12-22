@@ -111,8 +111,8 @@ export async function initiatePaymentSession(
 
 export function isManualPaymentEnabled(): boolean {
   // Manual payment (cash on delivery / "pay later") lets a customer place an
-  // order without paying online. Disable with MANUAL_PAYMENT_ENABLED=false.
-  return process.env.MANUAL_PAYMENT_ENABLED !== "false";
+  // order without paying online. Enable with MANUAL_PAYMENT_ENABLED=true.
+  return process.env.MANUAL_PAYMENT_ENABLED === "true";
 }
 
 export async function completeManualPayment(

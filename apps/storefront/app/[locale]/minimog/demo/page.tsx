@@ -1,5 +1,4 @@
-import { getStoreConfig } from "@/lib/get-store-config"
-import { getLocalizedContent, type MinimogSection } from "@/lib/content"
+import { type MinimogSection } from "@/lib/content"
 import { locales, defaultLocale, type Locale } from "@/i18n"
 import { MinimogSectionRenderer } from "@/components/minimog/SectionRenderer"
 import { createRegistry } from "@/components/minimog/registry"

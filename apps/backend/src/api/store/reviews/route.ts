@@ -7,6 +7,7 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { REVIEW_MODULE } from "../../../modules/review"
 import type ReviewModuleService from "../../../modules/review/service"
+import { channelProductIds } from "../../../utils/channel-products"
 import { createReviewWorkflow } from "../../../workflows/review/create-review"
 
 const createSchema = z.object({
@@ -31,13 +32,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       res.json({ reviews: [], count: 0 })
       return
     }
-    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-    const { data: products } = await query.graph({
-      entity: "product",
-      fields: ["id"],
-      filters: { sales_channels: { id: salesChannelIds } },
-    })
-    const productIds = (products ?? []).map((p: { id: string }) => p.id)
+    const productIds = await channelProductIds(req.scope, salesChannelIds)
     if (!productIds.length) {
       res.json({ reviews: [], count: 0 })
       return
