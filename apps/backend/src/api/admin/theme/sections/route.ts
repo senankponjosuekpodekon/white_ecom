@@ -1,14 +1,10 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import {
-  loadDbContent,
-  loadRawClientContent,
-  resolveClientContent,
-  saveClientContentDb,
-} from "../../../../utils/client-config"
-import { deepMerge } from "../../../../utils/merge"
-import type { ClientContent, MinimogSection } from "../../../../utils/default-content"
+import { resolveClientContent } from "../../../../utils/client-config"
+import type { ClientContent } from "../../../../utils/default-content"
+import { invalid } from "../../../../utils/theme-api"
+import { localeSchema, sectionsSchema } from "../../../../utils/theme-schema"
+import { PLATFORM_OWNER, publishDraft, saveDraft } from "../../../../utils/theme-store"
 import { requireUser, tenantClient } from "../../utils"
-import { updateClientWorkflow } from "../../../../workflows/update-client"
 
 const supportedLocales = ["fr", "en"]
 
@@ -25,43 +21,23 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   })
 }
 
+// Kept for the admin screens: save and publish in one step, with the same
+// validation and history as /admin/theme.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (!requireUser(req, res)) return
-  try {
-    const body = req.body as { locale?: string; minimog: { sections?: MinimogSection[]; sectionOrder?: string[] } }
-    const locale = supportedLocales.includes(body.locale as string) ? (body.locale as string) : "fr"
+  const body = req.body as { locale?: string; minimog?: { sections?: unknown; sectionOrder?: string[] } }
+  const locale = localeSchema.safeParse(body?.locale ?? "fr")
+  if (!locale.success) return invalid(res, locale.error)
+  const sections = sectionsSchema.safeParse(body?.minimog?.sections)
+  if (!sections.success) return invalid(res, sections.error)
 
-    if (!body.minimog || !Array.isArray(body.minimog.sections)) {
-      res.status(400).json({ error: "Invalid minimog.sections array" })
-      return
-    }
-
-    const client = await tenantClient(req)
-    // Tenant scope: start from the tenant's stored content; platform scope:
-    // legacy file + store-metadata layers.
-    const raw = client
-      ? ((client.content ?? {}) as Record<string, unknown>)
-      : deepMerge(
-          loadRawClientContent() as Record<string, unknown>,
-          (await loadDbContent(req.scope)) as Record<string, unknown>
-        )
-    ;(raw as Record<string, unknown>)[locale] = {
-      ...((raw as Record<string, unknown>)[locale] ?? {}),
-      minimog: {
-        sections: body.minimog.sections,
-        sectionOrder: body.minimog.sectionOrder ?? body.minimog.sections.map((s) => s.id),
-      },
-    }
-    if (client) {
-      await updateClientWorkflow(req.scope).run({
-        input: { id: client.id, content: raw },
-      })
-    } else {
-      await saveClientContentDb(req.scope, raw as ClientContent)
-    }
-
-    res.status(200).json({ ok: true })
-  } catch (err) {
-    res.status(500).json({ error: "Failed to save theme sections" })
-  }
+  const order = body.minimog?.sectionOrder
+  const ordered = order
+    ? [...sections.data].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    : sections.data
+  const client = await tenantClient(req)
+  const owner = client?.id ?? PLATFORM_OWNER
+  await saveDraft(req.scope, { owner, locale: locale.data, sections: ordered, author: "admin" })
+  await publishDraft(req.scope, owner, locale.data)
+  res.status(200).json({ ok: true })
 }

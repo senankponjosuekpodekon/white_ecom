@@ -96,6 +96,8 @@ export default async function LocaleLayout({
       process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
       process.env.MEDUSA_BACKEND_URL,
     medusaPublishableKey: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
+    stripePublishableKey:
+      process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_KEY,
   };
 
   return (
@@ -111,6 +113,12 @@ export default async function LocaleLayout({
         className="antialiased min-h-screen flex flex-col"
         style={{ fontFamily: design?.typography?.body ?? "Inter" }}
       >
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-[var(--background)] focus:px-4 focus:py-2"
+        >
+          {(messages.nav as Record<string, string>).skipToContent}
+        </a>
         <Header
           name={config?.name ?? "White Shop"}
           logoUrl={config?.logoUrl}
@@ -122,7 +130,7 @@ export default async function LocaleLayout({
         />
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ConsentGate gtagId={localized.ads?.gtagId} locale={locale} />
-          <main className="flex-1">{children}</main>
+          <main id="content" className="flex-1">{children}</main>
         </NextIntlClientProvider>
         {design?.ux?.footerEnabled !== false && (
           <Footer

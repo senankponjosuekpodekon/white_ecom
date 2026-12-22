@@ -26,8 +26,6 @@ const AI_CONTENT_KEYS = [
   "about",
   "seo_title",
   "seo_description",
-  "legal_terms",
-  "legal_privacy",
 ] as const
 
 type MinimogSectionRecord = Record<string, unknown> & {
@@ -94,28 +92,6 @@ function minimogWithGenerated(
     ...(base["minimog"] as Record<string, unknown> | undefined),
   }
 
-  const testimonials = generated["testimonials"]
-  if (Array.isArray(testimonials) && testimonials.length) {
-    const { blocks, blockOrder } = blockEntries<Record<string, unknown>>(
-      testimonials.slice(0, 6),
-      "testimonial",
-      (t) => ({
-        quote: t["quote"],
-        author: t["author"],
-        role: t["role"],
-        rating: typeof t["rating"] === "number" ? t["rating"] : 5,
-      })
-    )
-    upsertMinimogSection(minimog, {
-      id: "ai-testimonials",
-      type: "testimonials",
-      enabled: true,
-      settings: { source: "manual", layout: "carousel" },
-      blocks,
-      block_order: blockOrder,
-    })
-  }
-
   const faq = generated["faq"]
   if (Array.isArray(faq) && faq.length) {
     const { blocks, blockOrder } = blockEntries<Record<string, unknown>>(
@@ -126,7 +102,8 @@ function minimogWithGenerated(
     upsertMinimogSection(minimog, {
       id: "ai-faq",
       type: "collapsible",
-      enabled: true,
+      // AI-written answers stay hidden until a human has checked them.
+      enabled: false,
       settings: { heading: "FAQ", layout: "accordion" },
       blocks,
       block_order: blockOrder,
@@ -136,7 +113,22 @@ function minimogWithGenerated(
   return minimog as LocalizedContent["minimog"]
 }
 
-function mergeGenerated(
+// Only overwrite a field the model actually produced, and keep hand-written
+// text: an existing value always wins. Legal texts are never generated.
+function fill(
+  base: unknown,
+  values: Record<string, string | undefined>
+): Record<string, unknown> {
+  const result = { ...(base as Record<string, unknown> | undefined) }
+  for (const [key, value] of Object.entries(values)) {
+    if (value && !result[key]) {
+      result[key] = value
+    }
+  }
+  return result
+}
+
+export function mergeGenerated(
   base: LocalizedContent,
   generated: Record<string, unknown>
 ): LocalizedContent {
@@ -146,41 +138,25 @@ function mergeGenerated(
   return {
     ...base,
     minimog: minimogWithGenerated(base, generated),
-    site: {
-      ...(base["site"] as Record<string, unknown> | undefined),
+    site: fill(base["site"], {
       description: str("seo_description"),
       titleTemplate: str("seo_title"),
-    },
-    hero: {
-      ...(base["hero"] as Record<string, unknown> | undefined),
+    }),
+    hero: fill(base["hero"], {
       title: str("hero_title"),
       subtitle: str("hero_subtitle"),
       cta: str("cta_label"),
-    },
-    valueProposition: {
-      ...(base["valueProposition"] as Record<string, unknown> | undefined),
+    }),
+    valueProposition: fill(base["valueProposition"], {
       title: str("tagline"),
       text: str("about") ?? str("description"),
-    },
-    cta: {
-      ...(base["cta"] as Record<string, unknown> | undefined),
+    }),
+    cta: fill(base["cta"], {
       title: str("tagline"),
       subtitle: str("description"),
       button: str("cta_label"),
-    },
-    legal: {
-      ...(base["legal"] as Record<string, unknown> | undefined),
-      terms: str("legal_terms"),
-      mentions: str("legal_privacy"),
-    },
-    policies: {
-      ...(base["policies"] as Record<string, unknown> | undefined),
-      privacy: str("legal_privacy"),
-    },
-    footer: {
-      ...(base["footer"] as Record<string, unknown> | undefined),
-      text: str("description"),
-    },
+    }),
+    footer: fill(base["footer"], { text: str("description") }),
   }
 }
 

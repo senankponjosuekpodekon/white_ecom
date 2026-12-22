@@ -283,6 +283,7 @@ export default async function CheckoutPage({
                 <input
                   type="text"
                   name="promo_code"
+                  aria-label={t("promoPlaceholder")}
                   placeholder={t("promoPlaceholder")}
                   className={`${inputCls} flex-1`}
                 />

@@ -82,10 +82,10 @@ services:
       retries: 10
       start_period: 120s
     volumes:
-      - ./clients/${CLIENT_NAME:-default}:/app/clients/${CLIENT_NAME:-default}:ro
+      - ./clients/${CLIENT_NAME:-default}:/app/apps/backend/clients/${CLIENT_NAME:-default}:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`,`/app`,`/health`)"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`,`/app`,`/health`,`/hooks`,`/agent`)"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.middlewares=securityHeaders,rateLimit"

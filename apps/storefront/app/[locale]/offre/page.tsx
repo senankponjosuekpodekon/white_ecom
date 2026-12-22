@@ -130,21 +130,23 @@ export default async function OfferPage({
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section className="max-w-6xl mx-auto px-6 pb-20">
-        <h2 className="text-3xl sm:text-4xl font-heading font-bold text-center mb-12">{t("testimonials.title")}</h2>
-        <div className="grid sm:grid-cols-3 gap-6">
-          {testimonials.map((item) => (
-            <figure key={item.name} className="card-design p-6">
-              <blockquote className="text-sm text-[var(--color-muted)] mb-4">« {item.quote} »</blockquote>
-              <figcaption>
-                <p className="font-semibold text-sm">{item.name}</p>
-                <p className="text-xs text-[var(--color-muted)]">{item.role}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      {/* Testimonials: only shown when there are some */}
+      {testimonials.length > 0 && (
+        <section className="max-w-6xl mx-auto px-6 pb-20">
+          <h2 className="text-3xl sm:text-4xl font-heading font-bold text-center mb-12">{t("testimonials.title")}</h2>
+          <div className="grid sm:grid-cols-3 gap-6">
+            {testimonials.map((item) => (
+              <figure key={item.name} className="card-design p-6">
+                <blockquote className="text-sm text-[var(--color-muted)] mb-4">« {item.quote} »</blockquote>
+                <figcaption>
+                  <p className="font-semibold text-sm">{item.name}</p>
+                  <p className="text-xs text-[var(--color-muted)]">{item.role}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-6 pb-20">

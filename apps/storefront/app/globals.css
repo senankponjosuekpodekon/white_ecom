@@ -73,6 +73,15 @@ body {
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+    .card-design:hover {
+      transform: none;
+    }
+  }
+
   .hero-gradient {
     background: radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--color-primary) 10%, transparent) 0%, transparent 50%),
                 radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-accent) 10%, transparent) 0%, transparent 50%),

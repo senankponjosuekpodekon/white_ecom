@@ -1,0 +1,404 @@
+{
+  "nav": {
+    "products": "Produkte",
+    "cart": "Warenkorb",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "account": "Konto",
+    "wishlist": "Wunschliste",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "wishlist": {
+    "title": "Meine Wunschliste",
+    "empty": "Ihre Wunschliste ist leer.",
+    "browse": "Produkte ansehen",
+    "add": "Zur Wunschliste hinzufügen",
+    "remove": "Von der Wunschliste entfernen",
+    "loading": "Wird geladen…"
+  },
+  "reviews": {
+    "title": "Kundenbewertungen",
+    "empty": "Noch keine Bewertungen.",
+    "count": "Bewertungen",
+    "write": "Bewertung schreiben",
+    "submit": "Senden",
+    "sending": "Wird gesendet…",
+    "submitted": "Vielen Dank! Ihre Bewertung erscheint nach der Prüfung.",
+    "error": "Ihre Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    "namePlaceholder": "Ihr Name",
+    "titlePlaceholder": "Titel (optional)",
+    "contentPlaceholder": "Ihre Bewertung"
+  },
+  "home": {
+    "title": "Willkommen",
+    "subtitle": "Entdecken Sie unser Sortiment",
+    "viewAll": "Alle ansehen",
+    "heroTitle": "Finden Sie, was Sie brauchen",
+    "heroSubtitle": "Eine sorgfältige Auswahl, die Ihren Alltag leichter macht.",
+    "cta": "Sortiment entdecken",
+    "featuresTitle": "Warum wir",
+    "feature1Title": "Geprüfte Qualität",
+    "feature1Text": "Wir wählen jedes Produkt sorgfältig aus.",
+    "feature2Title": "Schnelle Lieferung",
+    "feature2Text": "Die meisten Bestellungen werden innerhalb von 48 Stunden versendet.",
+    "feature3Title": "Kundenservice",
+    "feature3Text": "Ein Team, das Sie unterstützt.",
+    "valueTitle": "Modern und zuverlässig einkaufen",
+    "valueText": "Unsere Plattform ist auf Geschwindigkeit, Sicherheit und Einfachheit ausgelegt.",
+    "proofTitle": "Sie vertrauen uns",
+    "ctaTitle": "Bereit zu bestellen?",
+    "ctaSubtitle": "Stöbern Sie in unserem Sortiment und nutzen Sie noch heute unsere Angebote.",
+    "ctaButton": "Produkte ansehen"
+  },
+  "products": {
+    "title": "Unsere Produkte",
+    "description": "Entdecken Sie unsere Produktauswahl.",
+    "noProducts": "Keine Produkte verfügbar",
+    "breadcrumbHome": "Startseite",
+    "results": "Produkte",
+    "sortDefault": "Relevanz",
+    "sortNewest": "Neueste",
+    "sortPriceAsc": "Preis aufsteigend",
+    "sortPriceDesc": "Preis absteigend",
+    "sortTitleAsc": "Titel A–Z",
+    "sortTitleDesc": "Titel Z–A",
+    "filterCategory": "Kategorien",
+    "allCategories": "Alle Kategorien",
+    "filterAvailability": "Verfügbarkeit",
+    "filterInStock": "Auf Lager",
+    "filterPrice": "Preis",
+    "filterMin": "Min.",
+    "filterMax": "Max.",
+    "filterApply": "OK",
+    "columnsTitle": "Spalten",
+    "loadMore": "Mehr laden",
+    "searchPlaceholder": "Produkte suchen…",
+    "searchButton": "Suchen"
+  },
+  "collections": {
+    "title": "Alle Kategorien",
+    "description": "Entdecken Sie alle Produktkategorien.",
+    "noCollections": "Keine Kategorien verfügbar",
+    "breadcrumbHome": "Startseite",
+    "productsCount": "Produkte",
+    "view": "Ansehen"
+  },
+  "product": {
+    "addToCart": "In den Warenkorb",
+    "buyNow": "Jetzt kaufen",
+    "quantity": "Menge",
+    "outOfStock": "Nicht vorrätig",
+    "variants": "Varianten",
+    "breadcrumbHome": "Startseite",
+    "breadcrumbProducts": "Produkte",
+    "tabsDescription": "Beschreibung",
+    "tabsShipping": "Versand & Rückgabe",
+    "recommendationsTitle": "Das könnte Ihnen auch gefallen",
+    "shareTitle": "Teilen"
+  },
+  "cart": {
+    "title": "Ihr Warenkorb",
+    "empty": "Ihr Warenkorb ist leer",
+    "continueShopping": "Weiter einkaufen",
+    "quantity": "Menge",
+    "total": "Gesamt",
+    "checkout": "Zur Kasse"
+  },
+  "policies": {
+    "shippingTitle": "Versand",
+    "shipping": "Versandbedingungen werden noch ergänzt.",
+    "returnsTitle": "Rückgabe",
+    "returns": "Rückgabebedingungen werden noch ergänzt.",
+    "privacyTitle": "Datenschutz",
+    "privacy": "Die Datenschutzerklärung wird noch ergänzt."
+  },
+  "contact": {
+    "title": "Kontakt",
+    "intro": "Haben Sie eine Frage? Schreiben Sie uns.",
+    "emailLabel": "E-Mail",
+    "phoneLabel": "Telefon",
+    "addressLabel": "Adresse",
+    "hoursLabel": "Öffnungszeiten",
+    "socialLabel": "Soziale Netzwerke"
+  },
+  "legal": {
+    "mentionsTitle": "Impressum",
+    "mentions": "Das Impressum wird noch ergänzt.",
+    "termsTitle": "Allgemeine Geschäftsbedingungen",
+    "terms": "Die AGB werden noch ergänzt."
+  },
+  "checkout": {
+    "title": "Kasse",
+    "pay": "Bezahlen",
+    "stepContact": "Ihre Angaben",
+    "stepPayment": "Zahlung",
+    "email": "E-Mail",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "address": "Adresse",
+    "city": "Stadt",
+    "postalCode": "Postleitzahl",
+    "country": "Land",
+    "phone": "Telefon (optional)",
+    "continue": "Weiter",
+    "errorGeneric": "Etwas ist schiefgelaufen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.",
+    "digitalCheckout": "Für digitale Produkte und Dienstleistungen ist kein Versand erforderlich.",
+    "securePayment": "Sichere Zahlung über Stripe",
+    "missingPayment": "Die Zahlung konnte nicht gestartet werden.",
+    "missingStripeKey": "Öffentlicher Stripe-Schlüssel fehlt.",
+    "paymentFailed": "Zahlung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "processing": "Wird verarbeitet…",
+    "payManually": "Bei Lieferung / per Überweisung zahlen",
+    "stripeDisabled": "Kartenzahlung ist nicht verfügbar. Sie können bei Lieferung oder per Überweisung zahlen.",
+    "total": "Gesamt",
+    "orderNumber": "Bestellung",
+    "continueShopping": "Weiter einkaufen",
+    "selectShipping": "Versandart wählen",
+    "noShipping": "Keine Versandart verfügbar.",
+    "discount": "Rabatt",
+    "promoPlaceholder": "Aktionscode",
+    "applyPromo": "Einlösen",
+    "removePromo": "Entfernen"
+  },
+  "consent": {
+    "text": "Wir verwenden Cookies, um Zugriffe zu messen und Ihr Erlebnis zu verbessern.",
+    "learnMore": "Mehr erfahren",
+    "accept": "Akzeptieren",
+    "reject": "Ablehnen"
+  },
+  "account": {
+    "registerTitle": "Konto erstellen",
+    "loginTitle": "Anmelden",
+    "accountTitle": "Mein Konto",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "register": "Konto erstellen",
+    "login": "Anmelden",
+    "logout": "Abmelden",
+    "alreadyAccount": "Sie haben bereits ein Konto?",
+    "noAccount": "Noch kein Konto?",
+    "notLogged": "Sie sind nicht angemeldet.",
+    "loading": "Wird geladen…",
+    "unknownError": "Ein Fehler ist aufgetreten.",
+    "loginUnsupported": "Diese Anmeldemethode wird nicht unterstützt.",
+    "ordersTitle": "Meine Bestellungen",
+    "noOrders": "Noch keine Bestellungen.",
+    "orderDate": "Datum",
+    "orderStatus": "Status",
+    "orderTotal": "Gesamt",
+    "forgotPassword": "Passwort vergessen?",
+    "forgotTitle": "Passwort vergessen",
+    "forgotText": "Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten.",
+    "forgotSend": "Link senden",
+    "forgotSent": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen gesendet.",
+    "backToLogin": "Zurück zur Anmeldung",
+    "resetTitle": "Neues Passwort",
+    "resetNewPassword": "Neues Passwort",
+    "resetConfirm": "Passwort bestätigen",
+    "resetSubmit": "Passwort zurücksetzen",
+    "resetDone": "Passwort geändert. Sie können sich jetzt anmelden.",
+    "resetInvalid": "Ungültiger oder abgelaufener Link.",
+    "resetError": "Der Link ist ungültig oder abgelaufen. Bitte beginnen Sie erneut.",
+    "resetMismatch": "Die Passwörter stimmen nicht überein.",
+    "resetTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+    "orderTitle": "Bestellung",
+    "orderNotFound": "Bestellung nicht gefunden oder Zugriff verweigert.",
+    "backToAccount": "Zurück zu meinem Konto",
+    "fulfillmentStatus": "Versandstatus",
+    "paymentStatus": "Zahlung",
+    "shippingAddress": "Lieferadresse",
+    "orderItems": "Artikel",
+    "shippingCost": "Versand",
+    "tax": "Steuer",
+    "addressesTitle": "Meine Adressen",
+    "noAddresses": "Keine gespeicherten Adressen.",
+    "addAddress": "Adresse hinzufügen",
+    "editAddress": "Bearbeiten",
+    "deleteAddress": "Löschen",
+    "saveAddress": "Speichern",
+    "cancel": "Abbrechen",
+    "defaultShipping": "Standard-Lieferadresse",
+    "defaultBadge": "Standard",
+    "addressLine": "Adresse",
+    "postalCode": "Postleitzahl",
+    "city": "Stadt",
+    "country": "Land",
+    "phone": "Telefon"
+  },
+  "whatsapp": {
+    "ariaLabel": "Über WhatsApp chatten"
+  },
+  "onboarding": {
+    "title": "Meinen Shop eröffnen",
+    "subtitle": "Erstellen Sie Ihren Onlineshop in wenigen Minuten. Jede Anfrage wird von unserem Team geprüft.",
+    "name": "Name des Shops",
+    "namePlaceholder": "Mein Shop",
+    "slug": "Kennung (Slug)",
+    "slugPlaceholder": "mein-shop",
+    "slugHelp": "Nur Kleinbuchstaben, Ziffern und Bindestriche.",
+    "email": "Kontakt-E-Mail",
+    "emailPlaceholder": "sie@beispiel.de",
+    "domain": "Domain (optional)",
+    "domainPlaceholder": "mein-shop.de",
+    "submit": "Anfrage senden",
+    "sending": "Wird gesendet…",
+    "successTitle": "Anfrage gesendet",
+    "successText": "Wir prüfen Ihre Anfrage und melden uns per E-Mail.",
+    "errorTaken": "Diese Kennung ist bereits vergeben.",
+    "error": "Etwas ist schiefgelaufen, bitte versuchen Sie es erneut.",
+    "niche": "Nische / Branche",
+    "nichePlaceholder": "Branche wählen",
+    "niches": {
+      "fashion": "Mode & Kleidung",
+      "beauty": "Schönheit & Kosmetik",
+      "electronics": "Elektronik & Technik",
+      "home": "Wohnen & Deko",
+      "food": "Lebensmittel",
+      "sports": "Sport & Fitness",
+      "kids": "Kinder & Babys",
+      "jewelry": "Schmuck & Accessoires",
+      "art": "Kunst & Handwerk",
+      "other": "Sonstiges"
+    },
+    "productType": "Art der Produkte",
+    "productTypePlaceholder": "Produktart wählen",
+    "productTypes": {
+      "physical": "Physische Produkte",
+      "digital": "Digitale Produkte",
+      "services": "Dienstleistungen",
+      "dropshipping": "Dropshipping",
+      "mixed": "Gemischt"
+    },
+    "description": "Beschreiben Sie Ihr Projekt (optional)",
+    "descriptionPlaceholder": "Ein paar Worte zu Ihrem Shop, Ihren Produkten und Ihrer Zielgruppe…"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Schlüsselfertiger Onlineshop — in wenigen Tagen",
+      "title": "Ihr Onlineshop,",
+      "titleAccent": "bereit zum Verkaufen.",
+      "subtitle": "Wir bauen Ihren kompletten Shop: Design, Produkte, Texte und Zahlungen. Sie kümmern sich nur um den Verkauf.",
+      "cta": "Meinen Shop starten",
+      "ctaSecondary": "Demo ansehen",
+      "stats": [
+        {
+          "value": "48 h",
+          "label": "Lieferzeit"
+        },
+        {
+          "value": "100 %",
+          "label": "Schlüsselfertig"
+        },
+        {
+          "value": "0",
+          "label": "Vorkenntnisse nötig"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Warum wir",
+      "subtitle": "Ein professioneller Shop ohne technische Hürden.",
+      "items": [
+        {
+          "title": "Schnelle Lieferung",
+          "text": "Ihr Shop ist in Tagen online, nicht in Monaten. Sie geben frei, wir liefern."
+        },
+        {
+          "title": "Alles inklusive",
+          "text": "Design, Katalog, Texte, Zahlungen, Domain: Alles wird für Sie eingerichtet."
+        },
+        {
+          "title": "Sie behalten die Kontrolle",
+          "text": "Produkte hinzufügen, Preise ändern, Bestellungen verfolgen: einfach und vollständig."
+        },
+        {
+          "title": "Persönliche Betreuung",
+          "text": "Auf Wunsch übernimmt ein echtes Team die Pflege Ihres Shops."
+        }
+      ]
+    },
+    "steps": {
+      "title": "So funktioniert es",
+      "items": [
+        {
+          "title": "Projekt beschreiben",
+          "text": "Formular ausfüllen: Name, Nische, Farben, Logo. 5 Minuten genügen."
+        },
+        {
+          "title": "Wir bauen Ihren Shop",
+          "text": "Katalog, KI-gestützte Texte, Design und Domain: alles wird vorbereitet und geprüft."
+        },
+        {
+          "title": "Sie verkaufen",
+          "text": "Zugang erhalten, Link teilen und die ersten Bestellungen annehmen."
+        }
+      ]
+    },
+    "included": {
+      "title": "Alles, was Ihr Shop braucht",
+      "subtitle": "Keine Überraschungen: Jeder Shop enthält das Wesentliche, um ab dem ersten Tag zu verkaufen.",
+      "items": [
+        "Professionelles Design mit Ihren Farben, Ihrem Logo und Ihrer Schrift",
+        "Vorausgefüllter Produktkatalog passend zu Ihrer Nische",
+        "Verkaufstexte: Startseite, Über uns, SEO",
+        "Sichere Zahlungen und Bestellverwaltung",
+        "Eingerichtete Domain und Hosting",
+        "Einfache Verwaltungsoberfläche",
+        "Mehrsprachiger Shop",
+        "Betreuung und Anpassungen nach der Lieferung"
+      ]
+    },
+    "pricing": {
+      "tag": "Einführungsangebot",
+      "price": "Auf Anfrage",
+      "note": "Ein Preis passend zu Ihrem Projekt — sprechen wir darüber.",
+      "points": [
+        "Schnelle Lieferung",
+        "Überarbeitungen inklusive",
+        "Kein verstecktes Abo"
+      ],
+      "cta": "Shop anfragen"
+    },
+    "testimonials": {
+      "title": "",
+      "items": []
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "items": [
+        {
+          "q": "Wie schnell wird mein Shop geliefert?",
+          "a": "Wenige Werktage nach Freigabe Ihrer Anfrage. Wir benachrichtigen Sie, sobald er online ist."
+        },
+        {
+          "q": "Brauche ich technische Kenntnisse?",
+          "a": "Nein. Der Shop wird schlüsselfertig geliefert; Produkte und Bestellungen verwalten Sie in einer einfachen Oberfläche."
+        },
+        {
+          "q": "Kann ich meine eigene Domain verwenden?",
+          "a": "Ja. Geben Sie sie im Formular oder nach der Lieferung an, wir richten sie ein."
+        },
+        {
+          "q": "Kann ich meinen Shop selbst bearbeiten?",
+          "a": "Ja, Produkte, Preise und Inhalte lassen sich jederzeit ändern. Wir können das auch übernehmen."
+        },
+        {
+          "q": "Wie entstehen die Texte?",
+          "a": "Unser KI-Modul schreibt sie anhand Ihres Namens und Ihrer Nische in Ihren Sprachen. Sie können alles anpassen."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Ready to sell online?",
+      "subtitle": "Describe your project in 5 minutes — we handle the rest.",
+      "cta": "Create my store now"
+    }
+  },
+  "slider": {
+    "previous": "Vorheriges Bild",
+    "next": "Nächstes Bild",
+    "goTo": "Zu Bild {number}"
+  }
+}

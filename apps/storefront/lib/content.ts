@@ -47,6 +47,7 @@ export type LocalizedContent = {
   minimog?: {
     sections?: MinimogSection[]
     sectionOrder?: string[]
+    publishedAt?: string
   }
   homePage?: {
     sections?: HomePageSection[]

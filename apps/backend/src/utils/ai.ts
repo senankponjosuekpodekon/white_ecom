@@ -223,11 +223,9 @@ export async function generateStorefrontContent(
     "description (2-3 sentences shop presentation), hero_title, hero_subtitle, " +
     "cta_label (short call-to-action), about (one paragraph), " +
     "seo_title (max 60 chars), seo_description (max 160 chars), " +
-    "legal_terms (standard CGV text), legal_privacy (standard privacy policy), " +
-    "testimonials (array of 3 plausible customer testimonials, each " +
-    "{quote, author, role, rating 4-5}), " +
     "faq (array of 4 common customer questions for this shop, each " +
-    "{question, answer}). " +
+    "{question, answer}). Never invent customer reviews, legal texts, " +
+    "prices, delivery times or guarantees. " +
     "No markdown, no commentary, valid JSON only."
   const prompt =
     `Boutique : ${input.name}` +

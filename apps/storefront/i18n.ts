@@ -21,12 +21,13 @@ async function loadMessages(locale: string) {
   }
 }
 
-export default getRequestConfig(async ({ locale }) => {
-  const safeLocale =
-    locale && isValidLocale(locale) ? locale : defaultLocale;
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale =
+    requested && isValidLocale(requested) ? requested : defaultLocale;
 
   return {
-    locale: safeLocale,
-    messages: await loadMessages(safeLocale),
+    locale,
+    messages: await loadMessages(locale),
   };
 });

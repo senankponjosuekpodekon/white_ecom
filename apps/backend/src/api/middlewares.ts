@@ -407,6 +407,12 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/agent/*",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "agent" }),
+      ],
+    },
+    {
       matcher: "/store/*",
       middlewares: [activeTenantGuard],
     },

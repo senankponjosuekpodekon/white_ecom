@@ -119,71 +119,15 @@ export type ClientContent = {
 };
 
 const defaultLocalizedContent: LocalizedContent = {
+  // Neutral starting point: no market, product or claim specific to a store.
   minimog: {
     sections: [
-      { id: "minimog-header", type: "header", enabled: true, settings: { sticky_header: true } },
-      {
-        id: "sf-home__slideshow",
-        type: "slider",
-        enabled: true,
-        design: "default",
-        settings: {
-          container: "w-full",
-          slideshow_height: "large",
-          show_overlay: true,
-          dots_position: "right",
-          dots_color: "light",
-          show_dots: true,
-          show_arrows: false,
-          autorotate: false,
-          autorotate_speed: 6,
-          use_content_above: true,
-          custom_class: "sf-home__slideshow",
-          animations: "fade-in",
-        },
-        blocks: {
-          "slide-0": {
-            type: "slider_item",
-            settings: {
-              background: "https://images.unsplash.com/photo-1591533985794-4b172c7b0b87?q=80&w=1920&auto=format&fit=crop",
-              content_in_container: false,
-              content_position: "left middle",
-              text_alignment: "left",
-              text_size: "medium",
-              text_color: "white",
-              subheading: "Willkommen bei",
-              title: "Container kaufen",
-              description: "<p>Schnell, sicher und deutschlandweit geliefert.</p>",
-              image_link: "",
-              button_text: "Container entdecken",
-              button_link: "/fr/minimog/collections",
-              button_style: "m-button--white",
-              button_size: "",
-              second_button_text: "",
-              second_button_link: "",
-              second_button_style: "m-button--primary",
-              second_button_size: "",
-              show_footer: false,
-              footer_alignment: "end",
-              footer_text: "",
-              footer_button: "",
-              footer_link: "",
-              enable_preload_image: false,
-            },
-          },
-        },
-        block_order: ["slide-0"],
-      },
-      { id: "minimog-featured-collection", type: "featured-collection", enabled: true, settings: { title: "Beliebte Container" } },
-      { id: "minimog-footer", type: "footer", enabled: true, settings: { show_social: true, newsletter: true } },
+      { id: "home-hero", type: "slider", enabled: true, settings: {}, blocks: { "slide-0": { type: "slider_item", settings: { title: "Bienvenue", button_text: "Voir le catalogue", button_link: "/fr/products", text_color: "white" } } }, block_order: ["slide-0"] },
+      { id: "home-products", type: "featured-collection", enabled: true, settings: {} },
     ],
-    sectionOrder: [
-      "minimog-header",
-      "sf-home__slideshow",
-      "minimog-featured-collection",
-      "minimog-footer",
-    ],
+    sectionOrder: ["home-hero", "home-products"],
   },
+
   homePage: {
     sections: [
       {
@@ -489,14 +433,16 @@ export function mergeContent(
   override?: ClientContent
 ): ClientContent {
   if (!override) return base;
-  return {
-    fr: deepMerge(
-      (base.fr ?? {}) as Record<string, unknown>,
-      (override.fr ?? {}) as Record<string, unknown>
-    ) as LocalizedContent,
-    en: deepMerge(
-      (base.en ?? {}) as Record<string, unknown>,
-      (override.en ?? {}) as Record<string, unknown>
-    ) as LocalizedContent,
-  };
+  const from = base as Record<string, unknown>;
+  const over = override as Record<string, unknown>;
+  const locales = new Set([...Object.keys(from), ...Object.keys(over)]);
+  return Object.fromEntries(
+    [...locales].map((locale) => [
+      locale,
+      deepMerge(
+        (from[locale] ?? {}) as Record<string, unknown>,
+        (over[locale] ?? {}) as Record<string, unknown>
+      ),
+    ])
+  ) as ClientContent;
 }

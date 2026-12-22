@@ -249,5 +249,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     {}
   )) as unknown as ClientRecord[]
 
-  res.json({ success: true, client: final[0], steps })
+  const failed = Object.entries(steps)
+    .filter(([, value]) => typeof value === "object" && value !== null && "error" in value)
+    .map(([name]) => name)
+
+  res.json({ success: failed.length === 0, failed, client: final[0], steps })
 }

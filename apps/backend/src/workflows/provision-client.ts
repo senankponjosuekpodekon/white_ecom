@@ -299,6 +299,13 @@ const provisionVercelStep = createStep(
       "NEXT_PUBLIC_MINIMOG_ENABLED",
       "true"
     )
+    // Payment settings shared by the platform's shops.
+    for (const name of ["STRIPE_PUBLISHABLE_KEY", "MANUAL_PAYMENT_ENABLED"]) {
+      const value = process.env[name]
+      if (value) {
+        await upsertVercelEnv(project.id, name, value)
+      }
+    }
     await triggerVercelDeploy(project)
     // Canonical project URL — stable across redeploys, unlike the
     // per-deployment <random>-vercel.app alias returned by the API.
@@ -306,7 +313,8 @@ const provisionVercelStep = createStep(
 
     return new StepResponse({
       storefrontUrl,
-      created: true,
+      // Compensation must never delete a project that already existed.
+      created: createdNow,
       projectName: project.name,
     })
   },

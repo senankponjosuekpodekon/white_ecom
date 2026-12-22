@@ -132,5 +132,6 @@ export async function completeManualPaymentAction(formData: FormData) {
     redirect(`/${locale}/checkout?step=payment&error=manual`);
   }
 
+  cookieStore.delete(CART_COOKIE);
   redirect(`/${locale}/checkout/result?order_id=${orderId}`);
 }

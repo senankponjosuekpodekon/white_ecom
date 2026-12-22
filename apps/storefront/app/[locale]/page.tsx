@@ -4,6 +4,7 @@ import { locales, defaultLocale, type Locale } from "@/i18n";
 import { getStoreConfig } from "@/lib/get-store-config";
 import { getLocalizedContent } from "@/lib/content";
 import { HomeSections } from "@/components/HomeSections";
+import { ThemeSections } from "@/components/minimog/ThemeSections";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,13 @@ export default async function Home({
     locale,
     (config.defaultLanguage as Locale) ?? defaultLocale
   );
+
+  // A theme published through the theme API replaces the built-in home page.
+  if (content.minimog?.publishedAt && content.minimog.sections) {
+    return (
+      <ThemeSections sections={content.minimog.sections} locale={locale} />
+    );
+  }
 
   return (
     <HomeSections locale={locale} content={content} design={design} t={t} />

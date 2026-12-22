@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { sanitizeHtml } from "@/lib/sanitize"
 import type { MinimogSectionProps, MinimogBlock } from "./types"
 
@@ -89,6 +90,7 @@ export function MinimogSlider({
     .map((key) => rawBlocks?.[key])
     .filter((b): b is Slide => !!b && b.type === "slider_item")
 
+  const t = useTranslations("slider")
   const [active, setActive] = useState(0)
   const {
     slideshow_height = "large",
@@ -108,6 +110,7 @@ export function MinimogSlider({
 
   useEffect(() => {
     if (!autorotate || ordered.length <= 1) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const interval = setInterval(() => {
       setActive((prev) => (prev + 1) % ordered.length)
     }, (autorotate_speed ?? 5) * 1000)
@@ -250,6 +253,7 @@ export function MinimogSlider({
           <button
             type="button"
             onClick={() => setActive((prev) => (prev - 1 + ordered.length) % ordered.length)}
+            aria-label={t("previous")}
             className="absolute left-4 top-1/2 -translate-y-1/2 p-2 bg-white/20 rounded-full text-white hover:bg-white/30"
           >
             ‹
@@ -257,6 +261,7 @@ export function MinimogSlider({
           <button
             type="button"
             onClick={() => setActive((prev) => (prev + 1) % ordered.length)}
+            aria-label={t("next")}
             className="absolute right-4 top-1/2 -translate-y-1/2 p-2 bg-white/20 rounded-full text-white hover:bg-white/30"
           >
             ›
@@ -270,6 +275,8 @@ export function MinimogSlider({
               key={idx}
               type="button"
               onClick={() => setActive(idx)}
+              aria-label={t("goTo", { number: idx + 1 })}
+              aria-current={idx === active}
               className={`w-3 h-3 rounded-full ${
                 idx === active ? "bg-white" : "bg-white/50"
               }`}

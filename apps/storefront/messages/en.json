@@ -5,7 +5,8 @@
     "login": "Login",
     "register": "Register",
     "account": "Account",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "skipToContent": "Skip to content"
   },
   "wishlist": {
     "title": "My wishlist",
@@ -410,5 +411,10 @@
       "subtitle": "Describe your project in 5 minutes — we handle the rest.",
       "cta": "Create my store now"
     }
+  },
+  "slider": {
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "goTo": "Go to slide {number}"
   }
 }

@@ -8,6 +8,7 @@ declare global {
     __PUBLIC_CONFIG__?: {
       medusaBackendUrl?: string;
       medusaPublishableKey?: string;
+      stripePublishableKey?: string;
     };
   }
 }
