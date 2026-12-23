@@ -79,9 +79,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (isPresent(params.collection_id)) {
     filters.collection_id = params.collection_id
   }
-  if (isPresent(params.sales_channel_id)) {
-    filters.sales_channel_id = params.sales_channel_id
-  }
 
   // Pricing context: region from explicit param, else the store's default
   // region (mirrors /store/products normalize-data-for-context).
@@ -128,14 +125,19 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     delete filters.q
     filters.title = { $ilike: `%${q}%` }
   }
-  if (isPresent(params.sales_channel_id)) {
-    delete filters.sales_channel_id
-    filters.sales_channels = {
-      id: Array.isArray(params.sales_channel_id)
-        ? params.sales_channel_id
-        : [params.sales_channel_id],
-    }
+  // A store only lists what its publishable key gives access to; the query
+  // parameter can narrow that set, never widen it.
+  const salesChannelIds =
+    (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ?? []
+  const requested = isPresent(params.sales_channel_id)
+    ? ([] as string[]).concat(params.sales_channel_id as string | string[])
+    : salesChannelIds
+  const allowed = requested.filter((id) => salesChannelIds.includes(id))
+  if (!allowed.length) {
+    res.status(200).json({ products: [], count: 0, limit, offset })
+    return
   }
+  filters.sales_channels = { id: allowed }
 
   const { data: products } = await query.graph(
     {
@@ -149,16 +151,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   )
 
   // Stock availability for the publishable key's sales channel.
-  const salesChannelIds =
-    (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ?? []
   const allVariants = products.flatMap((p: any) => p.variants ?? [])
   const managedVariants = allVariants.filter(
     (v: any) => v?.id && v.manage_inventory
   )
-  if (managedVariants.length && salesChannelIds.length) {
+  if (managedVariants.length) {
     const availability = await getVariantAvailability(query, {
       variant_ids: managedVariants.map((v: any) => v.id),
-      sales_channel_id: salesChannelIds[0],
+      sales_channel_id: allowed[0],
     })
     for (const variant of managedVariants) {
       variant.inventory_quantity = availability[variant.id]?.availability ?? 0

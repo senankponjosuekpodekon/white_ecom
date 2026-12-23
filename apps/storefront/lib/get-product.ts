@@ -41,7 +41,8 @@ export const getProduct = async (
   locale?: string
 ): Promise<Product | null> => {
   try {
-    return await fetchProduct(handle, locale);
+    // Route params arrive percent-encoded: "karité" would never match.
+    return await fetchProduct(decodeURIComponent(handle), locale);
   } catch (err) {
     console.error(`[getProduct] Failed to load product ${handle}:`, err);
     return null;

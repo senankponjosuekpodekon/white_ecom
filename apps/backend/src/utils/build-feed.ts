@@ -1,4 +1,8 @@
-import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import {
+  MedusaRequest,
+  MedusaResponse,
+  MedusaStoreRequest,
+} from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import {
   type Product,
@@ -12,6 +16,7 @@ import {
   getMetadataValue,
 } from "./feed"
 export * from "./feed"
+import { channelProductIds } from "./channel-products"
 import {
   resolveClientConfig,
   resolveClientContent,
@@ -115,6 +120,7 @@ export async function getFeedProducts(
       fields: string[]
       take?: number
       skip?: number
+      filters?: Record<string, unknown>
     }) => Promise<{ data: T[] }>
   }
 
@@ -124,8 +130,15 @@ export async function getFeedProducts(
   const take = parseIntParam(rawLimit, DEFAULT_FEED_TAKE, maxTake)
   const skip = parseIntParam(rawOffset, 0, Number.MAX_SAFE_INTEGER)
 
+  // A feed only carries the products of the store behind the publishable key.
+  const salesChannelIds =
+    (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ?? []
+  const ids = await channelProductIds(req.scope, salesChannelIds)
+  if (!ids.length) return []
+
   const { data } = await query.graph<Product>({
     entity: "product",
+    filters: { id: ids },
     fields: feedFields,
     take,
     skip,
