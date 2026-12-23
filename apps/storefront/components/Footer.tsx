@@ -15,7 +15,7 @@ export function Footer({
             {new Date().getFullYear()} {name}. {content?.text ?? "Tous droits réservés."}
           </p>
           {content?.links && content.links.length > 0 && (
-            <div className="flex gap-6 text-sm text-[var(--color-muted)]">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-[var(--color-muted)]">
               {content.links.map((link) => (
                 <a
                   key={link.href + link.label}

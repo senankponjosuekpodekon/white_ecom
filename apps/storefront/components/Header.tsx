@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { MobileMenu } from "./MobileMenu";
 import type { Locale } from "@/i18n";
 
 export async function Header({
@@ -22,13 +23,25 @@ export async function Header({
     (item) => item?.label && item?.href
   );
 
+  const links = [
+    ...(customItems.length > 0
+      ? customItems
+      : [{ href: `/${locale}/products`, label: t("products") }]),
+    ...(["wishlist", "cart", "account", "login"] as const).map((key) => ({
+      href: `/${locale}/${key}`,
+      label: t(key),
+    })),
+  ];
+  const linkClass =
+    "text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200";
+
   return (
     <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)] sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link
             href={`/${locale}`}
-            className="flex items-center gap-3 text-xl font-bold text-[var(--color-foreground)] transition-transform duration-200 hover:scale-[1.02]"
+            className="flex min-w-0 items-center gap-3 text-xl font-bold text-[var(--color-foreground)] transition-transform duration-200 hover:scale-[1.02]"
           >
             {logoUrl ? (
               <Image
@@ -43,56 +56,22 @@ export async function Header({
                 {name.charAt(0).toUpperCase()}
               </span>
             )}
-            <span>{name}</span>
+            <span className="truncate">{name}</span>
           </Link>
-          <nav className="flex gap-6">
-            {customItems.length > 0 ? (
-              customItems.map((item, i) => (
-                <Link
-                  key={`${item.href}-${i}`}
-                  href={item.href}
-                  className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-                >
+          <div className="flex items-center gap-4">
+            <nav className="hidden md:flex gap-6">
+              {links.map((item) => (
+                <Link key={item.href} href={item.href} className={linkClass}>
                   {item.label}
                 </Link>
-              ))
-            ) : (
-              <Link
-                href={`/${locale}/products`}
-                className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-              >
-                {t("products")}
-              </Link>
-            )}
-            <Link
-              href={`/${locale}/wishlist`}
-              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-            >
-              {t("wishlist")}
-            </Link>
-            <Link
-              href={`/${locale}/cart`}
-              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-            >
-              {t("cart")}
-            </Link>
-            <Link
-              href={`/${locale}/account`}
-              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-            >
-              {t("account")}
-            </Link>
-            <Link
-              href={`/${locale}/login`}
-              className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-200"
-            >
-              {t("login")}
-            </Link>
+              ))}
+            </nav>
             <LocaleSwitcher
               locale={locale}
               locales={availableLocales ?? [locale]}
             />
-          </nav>
+            <MobileMenu label={t("menu")} links={links} />
+          </div>
         </div>
       </div>
     </header>

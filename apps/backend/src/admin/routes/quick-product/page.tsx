@@ -10,7 +10,38 @@ const toHandle = (title: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
 
+async function api(url: string, body?: unknown) {
+  const res = await fetch(url, {
+    method: body ? "POST" : "GET",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.message ?? "Requête refusée")
+  return data
+}
+
+// Stock lives on inventory levels, not on the product payload.
+async function saveStock(productId: string, quantity: number) {
+  const { product } = await api(
+    `/admin/products/${productId}?fields=variants.inventory_items.inventory_item_id`
+  )
+  const itemId = product?.variants?.[0]?.inventory_items?.[0]?.inventory_item_id
+  const { stock_locations } = await api("/admin/stock-locations")
+  const locationId = stock_locations?.[0]?.id
+  if (!itemId || !locationId) {
+    throw new Error("Produit enregistré, mais le stock n'a pas pu être défini")
+  }
+  const base = `/admin/inventory-items/${itemId}/location-levels`
+  try {
+    await api(`${base}/${locationId}`, { stocked_quantity: quantity })
+  } catch {
+    await api(base, { location_id: locationId, stocked_quantity: quantity })
+  }
+}
+
 const QuickProduct = () => {
+  const [currencies, setCurrencies] = useState<string[]>(["eur"])
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -36,6 +67,10 @@ const QuickProduct = () => {
       .then((res) => res.json())
       .then((data) => {
         const config = data.config ?? {}
+        const list: string[] = [config.defaultCurrency, ...(config.currencies ?? [])]
+          .filter(Boolean)
+          .map((code: string) => code.toLowerCase())
+        if (list.length) setCurrencies([...new Set(list)])
         if (config.defaultCurrency) {
           setForm((prev) => ({ ...prev, currency: config.defaultCurrency }))
         }
@@ -157,8 +192,7 @@ const QuickProduct = () => {
                   amount: priceAmount,
                 },
               ],
-              inventory_quantity: parseInt(form.stock || "0", 10),
-              manage_inventory: true,
+              manage_inventory: form.stock !== "",
               allow_backorder: false,
             },
           ],
@@ -175,6 +209,9 @@ const QuickProduct = () => {
       if (!res.ok) {
         throw new Error(data.message ?? (productId ? "Erreur lors de la mise à jour" : "Erreur lors de la création du produit"))
       }
+      if (form.stock !== "") {
+        await saveStock(data.product.id, parseInt(form.stock, 10))
+      }
       setSaved(true)
       if (!productId) {
         setForm({
@@ -182,7 +219,7 @@ const QuickProduct = () => {
           description: "",
           price: "",
           stock: "",
-          currency: "eur",
+          currency: currencies[0],
           imageUrl: "",
           status: "published",
           shortDescription: "",
@@ -261,7 +298,7 @@ const QuickProduct = () => {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
           <div>
             <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-              Prix (€)
+              Prix ({form.currency.toUpperCase()})
             </label>
             <input
               name="price"
@@ -299,9 +336,11 @@ const QuickProduct = () => {
               onChange={handleChange}
               style={inputStyle}
             >
-              <option value="eur">EUR</option>
-              <option value="usd">USD</option>
-              <option value="gbp">GBP</option>
+              {currencies.map((code) => (
+                <option key={code} value={code}>
+                  {code.toUpperCase()}
+                </option>
+              ))}
             </select>
           </div>
           <div>

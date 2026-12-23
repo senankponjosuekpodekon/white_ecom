@@ -89,6 +89,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         enabled: process.env.WHATSAPP_ENABLED === "true",
         number: process.env.WHATSAPP_NUMBER ?? "",
       },
+    shipCountries: (fileConfig.shipCountries as string[]) ?? null,
     design: resolvedDesign,
     content,
   })

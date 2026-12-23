@@ -11,6 +11,7 @@ import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import { assignClientProductsWorkflow } from "../../../../../workflows/assign-client-products"
 import { cloneClientProductsWorkflow } from "../../../../../workflows/clone-client-products"
 import { addVercelDomain, vercelConfigured } from "../../../../../utils/vercel"
+import { inviteMerchant } from "../../../../../utils/invite"
 import { generateClientContentWorkflow } from "../../../../../workflows/generate-client-content"
 
 const deliverSchema = z.object({
@@ -221,6 +222,20 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       } catch (error) {
         steps["member"] = { error: (error as Error).message }
       }
+    }
+  }
+
+  // The merchant gets their access by email; no password changes hands.
+  if (!member && client.contact_email) {
+    try {
+      const users = req.scope.resolve(Modules.USER) as any
+      const [existing] = await users.listUsers({ email: client.contact_email })
+      steps["access"] =
+        existing && !existing.metadata?.activation
+          ? "already active"
+          : await inviteMerchant(req.scope, client, client.contact_email)
+    } catch (error) {
+      steps["access"] = { error: (error as Error).message }
     }
   }
 

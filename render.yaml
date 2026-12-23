@@ -44,6 +44,12 @@ services:
         value: "fr,en"
       - key: DESIGN_PRESET
         value: "modern"
+      - key: PLATFORM_BACKEND_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MANUAL_PAYMENT_ENABLED
+        sync: false
       - key: STRIPE_API_KEY
         sync: false
       - key: STRIPE_WEBHOOK_SECRET

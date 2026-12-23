@@ -1,5 +1,6 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
+import { backendUrl } from "../utils/invite"
 
 export default async function passwordResetHandler({
   event: { data },
@@ -9,7 +10,25 @@ export default async function passwordResetHandler({
   actor_type?: string
   token?: string
 }>) {
-  if (data.actor_type !== "customer" || !data.entity_id || !data.token) {
+  if (!data.entity_id || !data.token) {
+    return
+  }
+
+  // Merchants and platform admins reset from the admin dashboard.
+  if (data.actor_type === "user") {
+    const notifications = container.resolve(Modules.NOTIFICATION) as any
+    await notifications.createNotifications({
+      to: data.entity_id,
+      channel: "email",
+      template: "admin-password-reset",
+      data: {
+        locale: process.env.DEFAULT_LANGUAGE ?? "fr",
+        reset_url: `${backendUrl()}/app/reset-password?token=${encodeURIComponent(data.token)}`,
+      },
+    })
+    return
+  }
+  if (data.actor_type !== "customer") {
     return
   }
 

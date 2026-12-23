@@ -9,6 +9,9 @@ import {
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
+import { ensureMarket } from "../utils/market"
+import { signupContent } from "../utils/store-content"
+import { deepMerge } from "../utils/merge"
 import {
   createVercelProject,
   deleteVercelProject,
@@ -250,6 +253,62 @@ const linkLocationToChannelStep = createStep(
   }
 )
 
+// Without a region, delivery zone and price, no order can be placed.
+const setupMarketStep = createStep(
+  "setup-market",
+  async (
+    input: { clientId: string; slug: string; stockLocationId: string },
+    { container }
+  ) => {
+    const service = clientService(container)
+    const [client] = (await service.listClients(
+      { id: input.clientId },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (client.config ?? {}) as Record<string, any>
+    const market = await ensureMarket(container, {
+      slug: input.slug,
+      stockLocationId: input.stockLocationId,
+      country: String(config.defaultCountry ?? "fr").toLowerCase(),
+      currency: String(config.defaultCurrency ?? "eur").toLowerCase(),
+      deliveryFee: Number(config.deliveryFee ?? 0),
+      international: config.international === true,
+      shippingOptionId: config.shipping_option_id,
+    })
+    const locale = String(config.defaultLanguage ?? config.defaultLocale ?? "fr")
+    const typed = (client.content ?? {}) as Record<string, any>
+    const starter = signupContent(
+      {
+        name: client.name,
+        description: typed.description,
+        email: client.contact_email,
+        phone: config.phone,
+        address: config.address,
+        legalName: config.legalName,
+        registrationNumber: config.registrationNumber,
+      },
+      locale
+    )
+    await service.updateClients({
+      id: client.id,
+      config: {
+        ...config,
+        name: config.name ?? client.name,
+        defaultCountry: market.country.toUpperCase(),
+        defaultCurrency: market.currency,
+        currencies: [market.currency],
+        defaultLanguage: locale,
+        supportedLanguages: config.supportedLanguages ?? [locale],
+        shipCountries: market.shipCountries,
+        shipping_option_id: market.shippingOptionId,
+      },
+      // Texts already written for this language are left alone.
+      content: { ...typed, [locale]: deepMerge(starter, typed[locale] ?? {}) },
+    })
+    return new StepResponse(market)
+  }
+)
+
 const provisionVercelStep = createStep(
   "provision-vercel",
   async (input: { slug: string; publishableKey: string }) => {
@@ -386,6 +445,13 @@ export const provisionClientWorkflow = createWorkflow(
         locationCreated: location.created,
       }))
     )
+    const market = setupMarketStep(
+      transform({ upserted, location }, ({ upserted, location }) => ({
+        clientId: upserted.id,
+        slug: upserted.slug,
+        stockLocationId: location.id,
+      }))
+    )
     const vercel = provisionVercelStep(
       transform({ upserted, key }, ({ upserted, key }) => ({
         slug: upserted.slug,
@@ -394,7 +460,7 @@ export const provisionClientWorkflow = createWorkflow(
     )
     const activated = activateClientStep(
       transform(
-        { upserted, channel, key, vercel, location },
+        { upserted, channel, key, vercel, location, market },
         ({ upserted, channel, key, vercel, location }) => ({
           clientId: upserted.id,
           channelId: channel.id,

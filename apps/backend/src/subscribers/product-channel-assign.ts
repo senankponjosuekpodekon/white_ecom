@@ -17,8 +17,16 @@ import type { ClientRecord } from "../utils/client-resolver"
 export default async function productChannelAssignHandler({
   event: { data },
   container,
-}: SubscriberArgs<{ id: string; sales_channels?: { id: string }[] }>) {
-  if (data.sales_channels?.length) {
+}: SubscriberArgs<{ id: string }>) {
+  // The event only carries the id, so read the links: a product that already
+  // has a channel must not also appear in a tenant's store.
+  const query = container.resolve(ContainerRegistrationKeys.QUERY) as any
+  const { data: products } = await query.graph({
+    entity: "product",
+    fields: ["sales_channels.id"],
+    filters: { id: data.id },
+  })
+  if (products[0]?.sales_channels?.length) {
     return
   }
 

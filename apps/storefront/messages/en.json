@@ -6,7 +6,8 @@
     "register": "Register",
     "account": "Account",
     "wishlist": "Wishlist",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "menu": "Menu"
   },
   "wishlist": {
     "title": "My wishlist",
@@ -272,7 +273,19 @@
       "mixed": "Mixed"
     },
     "description": "Describe your project (optional)",
-    "descriptionPlaceholder": "A few words about your shop, products, target audience…"
+    "descriptionPlaceholder": "A few words about your shop, products, target audience…",
+    "country": "Store country",
+    "countryPlaceholder": "Choose a country",
+    "currency": "Currency",
+    "deliveryFee": "Delivery fee",
+    "international": "I also ship to other countries in my currency area",
+    "phone": "Phone (optional)",
+    "logo": "Logo link (optional, https)",
+    "color": "Main colour",
+    "legal": "Legal details (optional)",
+    "legalName": "Company or seller name",
+    "address": "Address",
+    "registration": "Registration number"
   },
   "landing": {
     "hero": {
@@ -363,23 +376,7 @@
     },
     "testimonials": {
       "title": "They launched their store",
-      "items": [
-        {
-          "quote": "My store was live in 3 days. I only had to add my product photos.",
-          "name": "Awa D.",
-          "role": "Fashion, Cotonou"
-        },
-        {
-          "quote": "I know nothing about the web. Everything was done: copy, design, payments. I just manage orders.",
-          "name": "Karim B.",
-          "role": "Cosmetics, Abidjan"
-        },
-        {
-          "quote": "It looks pro, my customers take me seriously. Best investment of the year.",
-          "name": "Sarah M.",
-          "role": "Accessories, Paris"
-        }
-      ]
+      "items": []
     },
     "faq": {
       "title": "Frequently asked questions",

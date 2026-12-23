@@ -5,6 +5,7 @@ import { getCart } from "@/lib/cart";
 import { getStoreConfig } from "@/lib/get-store-config";
 import { initiatePaymentSession, getShippingOptions } from "@/lib/payment";
 import { formatPrice } from "@/lib/format";
+import { countryOptions } from "@/lib/countries";
 import type { AnalyticsItem } from "@/lib/analytics";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 import { CheckoutForm } from "@/components/CheckoutForm";
@@ -19,9 +20,10 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const COUNTRIES = [
+// Used when the store has no shipping zone configured yet.
+const FALLBACK_COUNTRIES = [
   "fr", "be", "ch", "lu", "de", "es", "it", "pt", "nl", "ie", "gb", "us",
-] as const;
+];
 
 type Step = "address" | "shipping" | "payment";
 
@@ -91,6 +93,10 @@ export default async function CheckoutPage({
   }
 
   const addr = cart.shipping_address;
+  const countries = countryOptions(
+    config.shipCountries?.length ? config.shipCountries : FALLBACK_COUNTRIES,
+    locale
+  );
 
   return (
     <main className="min-h-screen p-8 section-gradient">
@@ -178,7 +184,6 @@ export default async function CheckoutPage({
                     <input
                       id="postal_code"
                       name="postal_code"
-                      required
                       defaultValue={addr?.postal_code ?? ""}
                       className={inputCls}
                     />
@@ -206,9 +211,9 @@ export default async function CheckoutPage({
                     ).toLowerCase()}
                     className={inputCls}
                   >
-                    {COUNTRIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c.toUpperCase()}
+                    {countries.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
                       </option>
                     ))}
                   </select>

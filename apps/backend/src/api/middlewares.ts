@@ -4,7 +4,7 @@ import type {
   MedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createIpRateLimiter } from "../utils/rate-limit"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
@@ -152,33 +152,20 @@ async function resolveTenantContext(
     return req.tenant_context
 }
 
-// Inventory scope: an inventory item belongs to the merchant when its sku
-// matches one of the merchant's product variants (Medusa copies the variant
-// sku onto the item at creation). Reads get a forced sku filter; detail and
-// mutations are checked against the same set.
-async function tenantInventorySkus(
+// Inventory scope: an item belongs to the merchant when every variant linked to
+// it is a product of the merchant's sales channel. SKUs are not used: they are
+// optional and can be identical from one store to another.
+async function inventoryLinks(
   req: MedusaRequest,
-  tenant: TenantContext
-): Promise<Set<string>> {
-  const productModule = req.scope.resolve(Modules.PRODUCT) as {
-    listProductVariants: (
-      filters: Record<string, unknown>,
-      config?: { select?: string[] }
-    ) => Promise<{ id: string; sku?: string | null }[]>
-  }
-  const productIds = await channelProductIds(req.scope, [tenant.salesChannelId!])
-  if (!productIds.length) {
-    return new Set()
-  }
-  const variants = await productModule.listProductVariants(
-    { product_id: productIds },
-    { select: ["id", "sku"] }
-  )
-  return new Set(
-    variants
-      .map((v) => v.sku)
-      .filter((sku): sku is string => typeof sku === "string" && !!sku)
-  )
+  filters: Record<string, unknown>
+): Promise<{ inventory_item_id: string; variant_id: string }[]> {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as any
+  const { data } = await query.graph({
+    entity: "product_variant_inventory_item",
+    fields: ["inventory_item_id", "variant_id"],
+    filters,
+  })
+  return data
 }
 
 async function scopeInventoryItems(
@@ -189,30 +176,45 @@ async function scopeInventoryItems(
   id: string | null
 ) {
   try {
-    const skus = await tenantInventorySkus(req, tenant)
-    
+    const productModule = req.scope.resolve(Modules.PRODUCT) as {
+      listProductVariants: (
+        filters: Record<string, unknown>,
+        config?: { select?: string[]; take?: number | null }
+      ) => Promise<{ id: string }[]>
+    }
+    const productIds = await channelProductIds(req.scope, [tenant.salesChannelId!])
+    const own = new Set(
+      productIds.length
+        ? (
+            await productModule.listProductVariants(
+              { product_id: productIds },
+              { select: ["id"], take: null }
+            )
+          ).map((v) => v.id)
+        : []
+    )
+
     if (!id) {
-      // Collection: reads filtered by the merchant's skus; inventory items
-      // are created through products, not directly.
-      if (req.method === "GET") {
-        req.query.sku = skus.size ? [...skus] : ["__no_tenant_sku__"]
-      } else {
+      // Collection: reads limited to the merchant's items; inventory items are
+      // created through products, not directly.
+      if (req.method !== "GET") {
         res
           .status(403)
           .json({ message: "Inventory items are managed through products" })
         return
       }
+      const links = own.size
+        ? await inventoryLinks(req, { variant_id: [...own] })
+        : []
+      req.query.id = links.length
+        ? links.map((l) => l.inventory_item_id)
+        : ["__no_tenant_item__"]
       next()
       return
     }
 
-    // Detail (item, location_levels…): the item's sku must be one of the
-    // merchant's variant skus.
-    const inventoryModule = req.scope.resolve(Modules.INVENTORY) as {
-      retrieveInventoryItem: (id: string) => Promise<{ sku?: string | null }>
-    }
-    const item = await inventoryModule.retrieveInventoryItem(id)
-    if (!item.sku || !skus.has(item.sku)) {
+    const links = await inventoryLinks(req, { inventory_item_id: id })
+    if (!links.length || !links.every((l) => own.has(l.variant_id))) {
       res.status(403).json({ message: "Inventory item outside your products" })
       return
     }
@@ -318,6 +320,13 @@ async function merchantGuard(
         if (body && (!id || body.sales_channels)) {
           body.sales_channels = [{ id: channel }]
         }
+        // Without a shipping profile a product cannot be delivered.
+        const product = req.body as { shipping_profile_id?: string }
+        if (!id && product && !product.shipping_profile_id) {
+          const fulfillment = req.scope.resolve(Modules.FULFILLMENT) as any
+          const [profile] = await fulfillment.listShippingProfiles({ type: "default" })
+          if (profile) product.shipping_profile_id = profile.id
+        }
       }
       if (!id) {
         if (req.method === "GET") {
@@ -404,6 +413,12 @@ export default defineMiddlewares({
       matcher: "/auth/*",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 10, prefix: "auth" }),
+      ],
+    },
+    {
+      matcher: "/activate",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "activate" }),
       ],
     },
     {

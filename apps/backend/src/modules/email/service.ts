@@ -7,6 +7,7 @@ import type {
   ProviderSendNotificationResultsDTO,
 } from "@medusajs/framework/types"
 import type { Logger } from "@medusajs/framework/types"
+import { escapeHtml, platformEmail } from "./platform-emails"
 
 type Options = {
   apiKey?: string
@@ -56,6 +57,8 @@ function buildEmail(
   data: Record<string, unknown> | undefined,
   storeName: string
 ): { subject: string; html: string } {
+  const platform = platformEmail(template, data)
+  if (platform) return platform
   const order = (data?.order ?? {}) as { display_id?: number | string }
   switch (template) {
     case "order-placed":
@@ -105,7 +108,7 @@ function buildEmail(
       }
       const row = (label: string, value?: string) =>
         value
-          ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280">${label}</td><td>${value}</td></tr>`
+          ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280">${label}</td><td>${escapeHtml(value)}</td></tr>`
           : ""
       const adminUrl = process.env.ADMIN_URL ?? ""
       return {

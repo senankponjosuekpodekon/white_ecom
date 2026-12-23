@@ -370,7 +370,14 @@ const Clients = () => {
       if (!res.ok) {
         throw new Error(data.error ?? "Action impossible")
       }
-      setNotice(doneMessage)
+      if (data.failed?.length) {
+        const details = (data.failed as string[])
+          .map((step) => `${step} : ${data.steps?.[step]?.error ?? "échec"}`)
+          .join(" · ")
+        setError(`${client.slug} : étapes en échec. ${details}`)
+      } else {
+        setNotice(doneMessage)
+      }
       load()
     } catch (err) {
       setError((err as Error).message)
@@ -405,7 +412,7 @@ const Clients = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ generate_content: true }),
         }),
-      `${client.slug} livré : boutique provisionnée + contenu généré.`
+      `${client.slug} livrée. Les accès sont envoyés par e-mail au contact.`
     )
 
   const setStatus = (client: ClientRow, status: string, label: string) =>

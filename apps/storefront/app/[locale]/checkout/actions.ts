@@ -47,7 +47,7 @@ export async function saveAddressAction(formData: FormData) {
     !address.first_name ||
     !address.last_name ||
     (!address.address_1 && next !== "payment") ||
-    (next !== "payment" && (!address.city || !address.postal_code || !address.country_code));
+    (next !== "payment" && (!address.city || !address.country_code));
 
   if (invalid) {
     redirect(`/${locale}/checkout?step=address&error=invalid`);

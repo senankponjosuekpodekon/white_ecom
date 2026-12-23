@@ -6,7 +6,8 @@
     "register": "Registrieren",
     "account": "Konto",
     "wishlist": "Wunschliste",
-    "skipToContent": "Zum Inhalt springen"
+    "skipToContent": "Zum Inhalt springen",
+    "menu": "Menü"
   },
   "wishlist": {
     "title": "Meine Wunschliste",
@@ -272,7 +273,19 @@
       "mixed": "Gemischt"
     },
     "description": "Beschreiben Sie Ihr Projekt (optional)",
-    "descriptionPlaceholder": "Ein paar Worte zu Ihrem Shop, Ihren Produkten und Ihrer Zielgruppe…"
+    "descriptionPlaceholder": "Ein paar Worte zu Ihrem Shop, Ihren Produkten und Ihrer Zielgruppe…",
+    "country": "Land des Shops",
+    "countryPlaceholder": "Land wählen",
+    "currency": "Währung",
+    "deliveryFee": "Versandkosten",
+    "international": "Ich liefere auch in andere Länder meines Währungsraums",
+    "phone": "Telefon (optional)",
+    "logo": "Logo-Link (optional, https)",
+    "color": "Hauptfarbe",
+    "legal": "Rechtliche Angaben (optional)",
+    "legalName": "Firma oder Name des Verkäufers",
+    "address": "Adresse",
+    "registration": "Registernummer"
   },
   "landing": {
     "hero": {

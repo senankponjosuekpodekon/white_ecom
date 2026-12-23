@@ -1,12 +1,39 @@
 "use client"
 
 import { useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { medusaClient } from "@/lib/medusa-client"
+import {
+  COUNTRY_CODES,
+  CURRENCY_CODES,
+  countryOptions,
+  currencyFor,
+} from "@/lib/countries"
+
+const toSlug = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48)
 
 export function OnboardingForm() {
   const t = useTranslations("onboarding")
+  const locale = useLocale()
+  const [slugEdited, setSlugEdited] = useState(false)
   const [form, setForm] = useState({
+    country: "",
+    currency: "",
+    deliveryFee: "",
+    international: false,
+    phone: "",
+    logoUrl: "",
+    color: "",
+    legalName: "",
+    address: "",
+    registrationNumber: "",
     name: "",
     slug: "",
     email: "",
@@ -39,9 +66,18 @@ export function OnboardingForm() {
     >
   ) => {
     const { name, value } = e.target
+    if (name === "slug") setSlugEdited(value !== "")
+    const next =
+      e.target instanceof HTMLInputElement && e.target.type === "checkbox"
+        ? e.target.checked
+        : name === "slug"
+          ? value.toLowerCase()
+          : value
     setForm((prev) => ({
       ...prev,
-      [name]: name === "slug" ? value.toLowerCase() : value,
+      [name]: next,
+      ...(name === "name" && !slugEdited ? { slug: toSlug(value) } : {}),
+      ...(name === "country" ? { currency: currencyFor(value) } : {}),
     }))
   }
 
@@ -60,6 +96,18 @@ export function OnboardingForm() {
           niche: form.niche || undefined,
           business_model: form.productType || undefined,
           description: form.description || undefined,
+          locale: ["fr", "en", "de"].includes(locale) ? locale : undefined,
+          country: form.country || undefined,
+          currency: form.currency || undefined,
+          delivery_fee:
+            form.deliveryFee === "" ? undefined : Number(form.deliveryFee),
+          international: form.international,
+          phone: form.phone || undefined,
+          logo_url: form.logoUrl || undefined,
+          primary_color: form.color || undefined,
+          legal_name: form.legalName || undefined,
+          address: form.address || undefined,
+          registration_number: form.registrationNumber || undefined,
         },
       })
       setSent(true)
@@ -142,6 +190,82 @@ export function OnboardingForm() {
           />
         </div>
         <div>
+          <label htmlFor="ob-country" className={labelClass}>
+            {t("country")}
+          </label>
+          <select
+            id="ob-country"
+            name="country"
+            value={form.country}
+            onChange={handleChange}
+            required
+            className={inputClass}
+          >
+            <option value="" disabled>
+              {t("countryPlaceholder")}
+            </option>
+            {countryOptions(COUNTRY_CODES, locale).map((country) => (
+              <option
+                key={country.code}
+                value={country.code}
+                suppressHydrationWarning
+              >
+                {country.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="ob-currency" className={labelClass}>
+              {t("currency")}
+            </label>
+            <select
+              id="ob-currency"
+              name="currency"
+              value={form.currency}
+              onChange={handleChange}
+              required
+              className={inputClass}
+            >
+              <option value="" disabled>
+                —
+              </option>
+              {CURRENCY_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {code.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="ob-delivery" className={labelClass}>
+              {t("deliveryFee")}
+            </label>
+            <input
+              id="ob-delivery"
+              name="deliveryFee"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.deliveryFee}
+              onChange={handleChange}
+              required
+              className={inputClass}
+            />
+          </div>
+        </div>
+        <label className="flex items-start gap-2 text-sm text-[var(--color-foreground)]">
+          <input
+            type="checkbox"
+            name="international"
+            checked={form.international}
+            onChange={handleChange}
+            className="mt-1"
+          />
+          {t("international")}
+        </label>
+        <div>
           <label htmlFor="ob-niche" className={labelClass}>
             {t("niche")}
           </label>
@@ -212,6 +336,71 @@ export function OnboardingForm() {
             className={inputClass}
           />
         </div>
+        <div>
+          <label htmlFor="ob-phone" className={labelClass}>
+            {t("phone")}
+          </label>
+          <input
+            id="ob-phone"
+            name="phone"
+            type="tel"
+            value={form.phone}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label htmlFor="ob-logo" className={labelClass}>
+            {t("logo")}
+          </label>
+          <input
+            id="ob-logo"
+            name="logoUrl"
+            type="url"
+            pattern="https://.*"
+            value={form.logoUrl}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+        <div className="flex items-center gap-3">
+          <input
+            id="ob-color"
+            name="color"
+            type="color"
+            value={form.color || "#111827"}
+            onChange={handleChange}
+            className="h-10 w-14 rounded border border-[var(--color-border)]"
+          />
+          <label htmlFor="ob-color" className="text-sm font-medium text-[var(--color-foreground)]">
+            {t("color")}
+          </label>
+        </div>
+        <details className="space-y-4">
+          <summary className="cursor-pointer text-sm font-medium text-[var(--color-foreground)]">
+            {t("legal")}
+          </summary>
+          {(
+            [
+              ["legalName", "legalName"],
+              ["address", "address"],
+              ["registrationNumber", "registration"],
+            ] as const
+          ).map(([name, label]) => (
+            <div key={name}>
+              <label htmlFor={`ob-${name}`} className={labelClass}>
+                {t(label)}
+              </label>
+              <input
+                id={`ob-${name}`}
+                name={name}
+                value={form[name]}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </div>
+          ))}
+        </details>
         {error && <p className="text-red-600 text-sm">{error}</p>}
         <button type="submit" disabled={loading} className="w-full btn-primary">
           {loading ? t("sending") : t("submit")}

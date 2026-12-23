@@ -6,7 +6,8 @@
     "register": "Inscription",
     "account": "Compte",
     "wishlist": "Favoris",
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "menu": "Menu"
   },
   "wishlist": {
     "title": "Mes favoris",
@@ -272,7 +273,19 @@
       "mixed": "Mixte"
     },
     "description": "Décrivez votre projet (optionnel)",
-    "descriptionPlaceholder": "Quelques mots sur votre boutique, vos produits, votre cible…"
+    "descriptionPlaceholder": "Quelques mots sur votre boutique, vos produits, votre cible…",
+    "country": "Pays de la boutique",
+    "countryPlaceholder": "Choisissez un pays",
+    "currency": "Devise",
+    "deliveryFee": "Frais de livraison",
+    "international": "Je livre aussi les autres pays de ma zone monétaire",
+    "phone": "Téléphone (optionnel)",
+    "logo": "Lien du logo (optionnel, https)",
+    "color": "Couleur principale",
+    "legal": "Informations légales (optionnel)",
+    "legalName": "Raison sociale ou nom du vendeur",
+    "address": "Adresse",
+    "registration": "Numéro d'immatriculation (RCCM, SIRET…)"
   },
   "landing": {
     "hero": {
@@ -363,23 +376,7 @@
     },
     "testimonials": {
       "title": "Ils ont lancé leur boutique",
-      "items": [
-        {
-          "quote": "Ma boutique était en ligne en 3 jours. Je n'ai eu qu'à ajouter mes photos de produits.",
-          "name": "Awa D.",
-          "role": "Prêt-à-porter, Cotonou"
-        },
-        {
-          "quote": "Je ne connais rien au web. Tout était fait : textes, design, paiement. Je gère juste mes commandes.",
-          "name": "Karim B.",
-          "role": "Cosmétiques, Abidjan"
-        },
-        {
-          "quote": "Le rendu est pro, mes clients me prennent au sérieux. Meilleur investissement de l'année.",
-          "name": "Sarah M.",
-          "role": "Accessoires, Paris"
-        }
-      ]
+      "items": []
     },
     "faq": {
       "title": "Questions fréquentes",
