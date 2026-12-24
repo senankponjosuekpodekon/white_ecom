@@ -4,11 +4,17 @@ import { getMessages } from "next-intl/server";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 import { getStoreConfig } from "@/lib/get-store-config";
 import { getLocalizedContent } from "@/lib/content";
+import { notFound } from "next/navigation";
+import { getTenant, isMultiTenant } from "#tenant";
+import { SellerIdentity } from "@/components/SellerIdentity";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ConsentGate } from "@/components/ConsentGate";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+
+// The page depends on the host being visited.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -66,6 +72,8 @@ export default async function LocaleLayout({
   const { locale: raw } = await params;
   const locale = locales.includes(raw as Locale) ? (raw as Locale) : defaultLocale;
 
+  const tenant = await getTenant();
+  if (!tenant) notFound();
   const config = await getStoreConfig().catch(() => null);
   const design = config?.design;
   const localized = config
@@ -92,16 +100,22 @@ export default async function LocaleLayout({
   // Runtime public config for the browser bundle — NEXT_PUBLIC_* values are
   // inlined at build time, so per-client containers inject them here instead.
   const publicConfig = {
-    medusaBackendUrl:
-      process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
-      process.env.MEDUSA_BACKEND_URL,
-    medusaPublishableKey: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
+    medusaBackendUrl: isMultiTenant()
+      ? "/medusa"
+      : (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
+        process.env.MEDUSA_BACKEND_URL),
+    medusaPublishableKey: tenant.publishableKey,
     stripePublishableKey:
       process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_KEY,
   };
 
   return (
-    <html lang={locale} dir="ltr" style={cssVars}>
+    <html
+      lang={locale}
+      dir="ltr"
+      style={cssVars}
+      data-template={design?.template ?? "classic"}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -132,6 +146,9 @@ export default async function LocaleLayout({
           <ConsentGate gtagId={localized.ads?.gtagId} locale={locale} />
           <main id="content" className="flex-1">{children}</main>
         </NextIntlClientProvider>
+        {config?.seller && (
+          <SellerIdentity seller={config.seller} locale={locale} />
+        )}
         {design?.ux?.footerEnabled !== false && (
           <Footer
             name={config?.name ?? "White Shop"}

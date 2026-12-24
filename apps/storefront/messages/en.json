@@ -28,7 +28,8 @@
     "error": "Could not submit your review. Please try again.",
     "namePlaceholder": "Your name",
     "titlePlaceholder": "Title (optional)",
-    "contentPlaceholder": "Your review"
+    "contentPlaceholder": "Your review",
+    "verified": "Verified purchase"
   },
   "home": {
     "title": "Welcome",
@@ -278,14 +279,16 @@
     "countryPlaceholder": "Choose a country",
     "currency": "Currency",
     "deliveryFee": "Delivery fee",
-    "international": "I also ship to other countries in my currency area",
+    "international": "I also ship abroad",
     "phone": "Phone (optional)",
     "logo": "Logo link (optional, https)",
     "color": "Main colour",
     "legal": "Legal details (optional)",
     "legalName": "Company or seller name",
     "address": "Address",
-    "registration": "Registration number"
+    "registration": "Registration number",
+    "language": "Store language",
+    "internationalFee": "Delivery fee abroad"
   },
   "landing": {
     "hero": {
@@ -413,5 +416,12 @@
     "previous": "Previous slide",
     "next": "Next slide",
     "goTo": "Go to slide {number}"
+  },
+  "seller": {
+    "title": "Identified seller",
+    "name": "Seller",
+    "registration": "Registration number",
+    "address": "Address",
+    "contact": "Contact"
   }
 }

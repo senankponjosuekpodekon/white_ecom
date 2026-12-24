@@ -33,5 +33,12 @@
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
+  },
+  "imports": {
+    "#tenant": {
+      "react-server": "./lib/tenant.ts",
+      "types": "./lib/tenant.ts",
+      "default": "./lib/tenant.browser.ts"
+    }
   }
 }

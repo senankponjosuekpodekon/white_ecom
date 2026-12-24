@@ -441,6 +441,8 @@ export default defineMiddlewares({
       method: "POST",
       matcher: "/store/reviews",
       middlewares: [
+        // A signed-in buyer can get the "verified purchase" mention.
+        authenticate("customer", ["bearer"], { allowUnauthenticated: true }),
         createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "reviews" }),
       ],
     },

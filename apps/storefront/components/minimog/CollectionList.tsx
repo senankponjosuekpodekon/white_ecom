@@ -30,7 +30,7 @@ function Tile({
 }) {
   return (
     <Link
-      href={`/${locale}/minimog/collections/${category.handle}`}
+      href={`/${locale}/collections`}
       className={`group relative block overflow-hidden bg-neutral-100 ${
         size === "tall" ? "aspect-[3/4]" : "aspect-square"
       }`}

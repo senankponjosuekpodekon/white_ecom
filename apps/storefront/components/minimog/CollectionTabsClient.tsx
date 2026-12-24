@@ -79,7 +79,7 @@ export function MinimogCollectionTabsClient({
         {tab && (
           <div className="mt-10 text-center">
             <a
-              href={`/${locale}/minimog/collections/${tab.handle}`}
+              href={`/${locale}/collections`}
               className="inline-block border border-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-neutral-900 hover:text-white"
             >
               {viewAllLabel}

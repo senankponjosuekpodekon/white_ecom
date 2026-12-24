@@ -17,6 +17,14 @@ const connectOrigins = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Stores served by one deployment call the backend through their own origin,
+  // so no CORS entry is needed per domain.
+  async rewrites() {
+    return [
+      { source: "/medusa/store/:path*", destination: `${backendUrl}/store/:path*` },
+      { source: "/medusa/auth/:path*", destination: `${backendUrl}/auth/:path*` },
+    ];
+  },
   ...(process.env.VERCEL ? {} : { output: "standalone" }),
   images: {
     formats: ["image/avif", "image/webp"],

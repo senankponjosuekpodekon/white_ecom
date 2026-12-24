@@ -62,6 +62,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const siteUrl =
     (fileConfig.siteUrl as string) ??
+    client?.storefront_url ??
     SITE_URL ??
     "http://localhost:8080"
 
@@ -90,6 +91,15 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         number: process.env.WHATSAPP_NUMBER ?? "",
       },
     shipCountries: (fileConfig.shipCountries as string[]) ?? null,
+    seller: fileConfig.legalName
+      ? {
+          name: fileConfig.legalName,
+          address: fileConfig.address,
+          registrationNumber: fileConfig.registrationNumber,
+          email: client?.contact_email,
+          phone: fileConfig.phone,
+        }
+      : null,
     design: resolvedDesign,
     content,
   })

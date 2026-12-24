@@ -60,6 +60,7 @@ export type DesignUX = {
 
 export type DesignFullConfig = {
   preset: string;
+  template?: string;
   colors: DesignColorScheme;
   typography: DesignTypography;
   effects: DesignEffects;
@@ -71,6 +72,7 @@ export type DesignFullConfig = {
 
 export type DesignConfig = {
   preset?: string;
+  template?: string;
   colors?: Partial<DesignColorScheme>;
   typography?: Partial<DesignTypography>;
   effects?: Partial<DesignEffects>;

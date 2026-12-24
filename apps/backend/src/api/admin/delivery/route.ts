@@ -4,7 +4,8 @@ import { setDeliveryFee } from "../../../utils/market"
 import { updateClientWorkflow } from "../../../workflows/update-client"
 import { requireUser, tenantClient } from "../utils"
 
-const schema = z.object({ fee: z.number().min(0).max(10_000_000) })
+const amount = z.number().min(0).max(10_000_000)
+const schema = z.object({ fee: amount, international_fee: amount.optional() })
 
 async function storeDelivery(req: MedusaRequest, res: MedusaResponse) {
   const client = await tenantClient(req)
@@ -20,7 +21,13 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (!requireUser(req, res)) return
   const store = await storeDelivery(req, res)
   if (!store) return
-  res.json({ fee: store.config.deliveryFee ?? 0, currency: store.config.defaultCurrency })
+  res.json({
+    fee: store.config.deliveryFee ?? 0,
+    international_fee: store.config.international_option_id
+      ? (store.config.internationalFee ?? 0)
+      : null,
+    currency: store.config.defaultCurrency,
+  })
 }
 
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
@@ -34,8 +41,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (!store) return
   const { client, config } = store
   await setDeliveryFee(req.scope, config.shipping_option_id, config.defaultCurrency, body.data.fee)
+  const abroad = body.data.international_fee
+  if (abroad !== undefined && config.international_option_id) {
+    await setDeliveryFee(req.scope, config.international_option_id, config.defaultCurrency, abroad)
+  }
   await updateClientWorkflow(req.scope).run({
-    input: { id: client.id, config: { ...config, deliveryFee: body.data.fee } },
+    input: {
+      id: client.id,
+      config: {
+        ...config,
+        deliveryFee: body.data.fee,
+        ...(abroad !== undefined ? { internationalFee: abroad } : {}),
+      },
+    },
   })
   res.json({ success: true })
 }

@@ -7,6 +7,7 @@ import type ClientModuleService from "../../../../../modules/client/service"
 import type { ClientRecord } from "../../../../../utils/client-resolver"
 import { requireSuperAdmin } from "../../../utils"
 import { provisionClientWorkflow } from "../../../../../workflows/provision-client"
+import { storefrontProject } from "../../../../../utils/tenancy"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import { assignClientProductsWorkflow } from "../../../../../workflows/assign-client-products"
 import { cloneClientProductsWorkflow } from "../../../../../workflows/clone-client-products"
@@ -44,13 +45,6 @@ const deliverSchema = z.object({
   content: z.record(z.string(), z.unknown()).optional(),
   generate_content: z.boolean().optional(),
 })
-
-function vercelProjectName(slug: string): string {
-  return `shop-${slug}`
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .slice(0, 52)
-}
 
 // POST /admin/clients/:id/deliver
 // Turnkey boutique delivery in a single call: provisions the tenant when not
@@ -242,7 +236,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (domain) {
     try {
       if (vercelConfigured() && client.storefront_url) {
-        await addVercelDomain(vercelProjectName(client.slug), domain)
+        await addVercelDomain(storefrontProject(client.slug), domain)
       }
       const domains = Array.from(
         new Set([...(client.domains ?? []), domain])

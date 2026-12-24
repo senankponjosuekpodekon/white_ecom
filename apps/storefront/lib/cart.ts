@@ -191,6 +191,18 @@ export async function updateCartDetails(
     });
     return true;
   } catch {
-    return false;
+    // Stores shipping worldwide take addresses outside the cart's region.
+    try {
+      await medusaClient.client.fetch(`/store/carts/${cartId}/abroad-address`, {
+        method: "POST",
+        body: {
+          email: data.email,
+          shipping_address: data.shipping_address,
+        },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

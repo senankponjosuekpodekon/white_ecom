@@ -2,7 +2,27 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { medusaClientAuth } from "@/lib/medusa-client";
 import { submitReview } from "@/app/[locale]/products/[handle]/review-actions";
+
+async function submitSignedReview(productId: string, data: FormData) {
+  try {
+    await medusaClientAuth.client.fetch("/store/reviews", {
+      method: "POST",
+      body: {
+        product_id: productId,
+        rating: Number(data.get("rating")),
+        author_name: String(data.get("author_name") ?? "").trim(),
+        title: String(data.get("title") ?? "").trim() || undefined,
+        content: String(data.get("content") ?? "").trim(),
+      },
+    });
+    return { ok: true };
+  } catch {
+    // An expired session must not block the review.
+    return submitReview(productId, data);
+  }
+}
 
 const inputCls =
   "w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-foreground)]";
@@ -28,10 +48,10 @@ export function ReviewForm({ productId }: { productId: string }) {
         e.preventDefault();
         setPending(true);
         setError(false);
-        const res = await submitReview(
-          productId,
-          new FormData(e.currentTarget)
-        );
+        const data = new FormData(e.currentTarget);
+        const res = localStorage.getItem("medusa_auth_token")
+          ? await submitSignedReview(productId, data)
+          : await submitReview(productId, data);
         setPending(false);
         if (res.ok) setDone(true);
         else setError(true);

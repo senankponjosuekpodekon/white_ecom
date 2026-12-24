@@ -26,6 +26,8 @@ export function OnboardingForm() {
   const [form, setForm] = useState({
     country: "",
     currency: "",
+    language: ["fr", "en", "de", "es", "pt"].includes(locale) ? locale : "en",
+    internationalFee: "",
     deliveryFee: "",
     international: false,
     phone: "",
@@ -96,7 +98,11 @@ export function OnboardingForm() {
           niche: form.niche || undefined,
           business_model: form.productType || undefined,
           description: form.description || undefined,
-          locale: ["fr", "en", "de"].includes(locale) ? locale : undefined,
+          locale: form.language,
+          international_fee:
+            form.international && form.internationalFee !== ""
+              ? Number(form.internationalFee)
+              : undefined,
           country: form.country || undefined,
           currency: form.currency || undefined,
           delivery_fee:
@@ -265,6 +271,48 @@ export function OnboardingForm() {
           />
           {t("international")}
         </label>
+        {form.international && (
+          <div>
+            <label htmlFor="ob-delivery-abroad" className={labelClass}>
+              {t("internationalFee")}
+            </label>
+            <input
+              id="ob-delivery-abroad"
+              name="internationalFee"
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.internationalFee}
+              onChange={handleChange}
+              required
+              className={inputClass}
+            />
+          </div>
+        )}
+        <div>
+          <label htmlFor="ob-language" className={labelClass}>
+            {t("language")}
+          </label>
+          <select
+            id="ob-language"
+            name="language"
+            value={form.language}
+            onChange={handleChange}
+            className={inputClass}
+          >
+            {[
+              ["fr", "Français"],
+              ["en", "English"],
+              ["de", "Deutsch"],
+              ["es", "Español"],
+              ["pt", "Português"],
+            ].map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <label htmlFor="ob-niche" className={labelClass}>
             {t("niche")}

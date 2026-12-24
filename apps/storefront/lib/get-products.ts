@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { tenantKey } from "#tenant";
 import { medusaClient } from "./medusa-client";
 import { getStoreConfig } from "./get-store-config";
 import { getRegionId } from "./regions";
@@ -37,6 +38,16 @@ export function normalizeProductPrices(product: Product): Product {
   return product;
 }
 
+type Scope = { key: string; regionId?: string };
+
+const scopeHeaders = (key: string) => ({ "x-publishable-api-key": key });
+
+// Resolved outside the cache: both depend on the visited store.
+async function storeScope(): Promise<Scope> {
+  const key = await tenantKey();
+  return { key, regionId: await getRegionId(await getStoreConfig()) };
+}
+
 type ProductQuery = {
   limit: number;
   offset?: number;
@@ -54,12 +65,13 @@ const fetchProductsPage = unstable_cache(
     order,
     q,
     locale,
-  }: ProductQuery): Promise<{ products: Product[]; count: number }> => {
+    key,
+    regionId,
+  }: ProductQuery & Scope): Promise<{ products: Product[]; count: number }> => {
     const params = new URLSearchParams({ limit: String(limit), fields: PRODUCT_FIELDS });
     if (offset > 0) params.set("offset", String(offset));
     // calculated_price is region-scoped: without region_id the API returns
     // no usable price for region-priced catalogs.
-    const regionId = await getRegionId(await getStoreConfig());
     if (regionId) params.set("region_id", regionId);
     if (categoryId) params.append("category_id[]", categoryId);
     if (order) params.set("order", order);
@@ -68,7 +80,10 @@ const fetchProductsPage = unstable_cache(
     const data = await medusaClient.client.fetch<{
       products: Product[];
       count?: number;
-    }>(`/store/products?${params.toString()}`, { method: "GET" });
+    }>(`/store/products?${params.toString()}`, {
+      method: "GET",
+      headers: scopeHeaders(key),
+    });
     return {
       products: (data.products ?? []).map(normalizeProductPrices),
       count: data.count ?? (data.products ?? []).length,
@@ -97,7 +112,8 @@ const fetchCatalogPage = unstable_cache(
     minPrice,
     maxPrice,
     inStock,
-  }: CatalogQuery): Promise<{ products: Product[]; count: number }> => {
+    key,
+  }: CatalogQuery & Scope): Promise<{ products: Product[]; count: number }> => {
     const params = new URLSearchParams({ limit: String(limit) });
     if (offset > 0) params.set("offset", String(offset));
     if (categoryId) params.append("category_id[]", categoryId);
@@ -110,7 +126,10 @@ const fetchCatalogPage = unstable_cache(
     const data = await medusaClient.client.fetch<{
       products: Product[];
       count?: number;
-    }>(`/store/catalog?${params.toString()}`, { method: "GET" });
+    }>(`/store/catalog?${params.toString()}`, {
+      method: "GET",
+      headers: scopeHeaders(key),
+    });
     return {
       products: (data.products ?? []).map(normalizeProductPrices),
       count: data.count ?? (data.products ?? []).length,
@@ -144,7 +163,7 @@ export const getCatalogPage = async (
   query: CatalogQuery
 ): Promise<{ products: Product[]; count: number }> => {
   try {
-    return await fetchCatalogPage(query);
+    return await fetchCatalogPage({ ...query, ...(await storeScope()) });
   } catch (err) {
     console.error("[getCatalog] Failed to load products:", err);
     return { products: [], count: 0 };
@@ -155,7 +174,7 @@ export const getProductsPage = async (
   query: ProductQuery
 ): Promise<{ products: Product[]; count: number }> => {
   try {
-    return await fetchProductsPage(query);
+    return await fetchProductsPage({ ...query, ...(await storeScope()) });
   } catch (err) {
     console.error("[getProducts] Failed to load products:", err);
     return { products: [], count: 0 };

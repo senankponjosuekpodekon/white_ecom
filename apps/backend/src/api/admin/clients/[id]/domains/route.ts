@@ -4,6 +4,7 @@ import { CLIENT_MODULE } from "../../../../../modules/client"
 import type ClientModuleService from "../../../../../modules/client/service"
 import type { ClientRecord } from "../../../../../utils/client-resolver"
 import { requireSuperAdmin } from "../../../utils"
+import { storefrontProject } from "../../../../../utils/tenancy"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import {
   addVercelDomain,
@@ -17,13 +18,6 @@ const domainSchema = z.object({
     .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i, "Invalid domain")
     .transform((d) => d.toLowerCase().trim()),
 })
-
-function vercelProjectName(slug: string): string {
-  return `shop-${slug}`
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .slice(0, 52)
-}
 
 async function getClient(
   service: ClientModuleService,
@@ -61,7 +55,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   if (vercelConfigured() && client.storefront_url) {
     try {
-      await addVercelDomain(vercelProjectName(client.slug), domain)
+      await addVercelDomain(storefrontProject(client.slug), domain)
     } catch (error) {
       res
         .status(502)
@@ -110,7 +104,7 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
   }
 
   if (vercelConfigured() && client.storefront_url) {
-    await removeVercelDomain(vercelProjectName(client.slug), domain).catch(
+    await removeVercelDomain(storefrontProject(client.slug), domain).catch(
       () => undefined
     )
   }

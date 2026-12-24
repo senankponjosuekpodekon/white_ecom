@@ -1,0 +1,427 @@
+{
+  "nav": {
+    "products": "Productos",
+    "cart": "Carrito",
+    "login": "Iniciar sesión",
+    "register": "Registrarse",
+    "account": "Cuenta",
+    "wishlist": "Lista de deseos",
+    "skipToContent": "Ir al contenido",
+    "menu": "Menú"
+  },
+  "wishlist": {
+    "title": "Mi lista de deseos",
+    "empty": "Su lista de deseos está vacía.",
+    "browse": "Ver productos",
+    "add": "Añadir a la lista de deseos",
+    "remove": "Quitar de la lista de deseos",
+    "loading": "Cargando…"
+  },
+  "reviews": {
+    "title": "Opiniones de clientes",
+    "empty": "Todavía no hay opiniones.",
+    "count": "opiniones",
+    "write": "Escribir una opinión",
+    "submit": "Enviar",
+    "sending": "Enviando…",
+    "submitted": "¡Gracias! Su opinión aparecerá tras la moderación.",
+    "error": "No se pudo enviar su opinión. Inténtelo de nuevo.",
+    "namePlaceholder": "Su nombre",
+    "titlePlaceholder": "Título (opcional)",
+    "contentPlaceholder": "Su opinión",
+    "verified": "Compra verificada"
+  },
+  "home": {
+    "title": "Bienvenido",
+    "subtitle": "Descubra nuestro catálogo",
+    "viewAll": "Ver todo",
+    "heroTitle": "Encuentre lo que necesita",
+    "heroSubtitle": "Una selección cuidada, pensada para hacerle la vida más fácil.",
+    "cta": "Explorar el catálogo",
+    "featuresTitle": "Por qué elegirnos",
+    "feature1Title": "Calidad verificada",
+    "feature1Text": "Seleccionamos cada producto con cuidado.",
+    "feature2Title": "Entrega rápida",
+    "feature2Text": "Envío en 48 h para la mayoría de los pedidos.",
+    "feature3Title": "Atención al cliente",
+    "feature3Text": "Un equipo disponible para acompañarle.",
+    "valueTitle": "Una experiencia de compra moderna y confiable",
+    "valueText": "Nuestra plataforma está diseñada para ofrecer rapidez, seguridad y sencillez.",
+    "proofTitle": "Confían en nosotros",
+    "ctaTitle": "¿Listo para pedir?",
+    "ctaSubtitle": "Explore nuestro catálogo y aproveche hoy mismo nuestras ofertas.",
+    "ctaButton": "Ver productos"
+  },
+  "products": {
+    "title": "Nuestros productos",
+    "description": "Explore nuestra selección de productos.",
+    "noProducts": "No hay productos disponibles",
+    "breadcrumbHome": "Inicio",
+    "results": "productos",
+    "sortDefault": "Relevancia",
+    "sortNewest": "Novedades",
+    "sortPriceAsc": "Precio: de menor a mayor",
+    "sortPriceDesc": "Precio: de mayor a menor",
+    "sortTitleAsc": "Título A-Z",
+    "sortTitleDesc": "Título Z-A",
+    "filterCategory": "Categorías",
+    "allCategories": "Todas las categorías",
+    "filterAvailability": "Disponibilidad",
+    "filterInStock": "En stock",
+    "filterPrice": "Precio",
+    "filterMin": "Mín",
+    "filterMax": "Máx",
+    "filterApply": "OK",
+    "columnsTitle": "Columnas",
+    "loadMore": "Cargar más",
+    "searchPlaceholder": "Buscar productos...",
+    "searchButton": "Buscar"
+  },
+  "collections": {
+    "title": "Todas las categorías",
+    "description": "Explore todas nuestras categorías de productos.",
+    "noCollections": "No hay categorías disponibles",
+    "breadcrumbHome": "Inicio",
+    "productsCount": "productos",
+    "view": "Ver"
+  },
+  "product": {
+    "addToCart": "Añadir al carrito",
+    "buyNow": "Comprar ahora",
+    "quantity": "Cantidad",
+    "outOfStock": "Agotado",
+    "variants": "Variantes",
+    "breadcrumbHome": "Inicio",
+    "breadcrumbProducts": "Productos",
+    "tabsDescription": "Descripción",
+    "tabsShipping": "Envíos y devoluciones",
+    "recommendationsTitle": "También le puede interesar",
+    "shareTitle": "Compartir"
+  },
+  "cart": {
+    "title": "Su carrito",
+    "empty": "Su carrito está vacío",
+    "continueShopping": "Seguir comprando",
+    "quantity": "Cantidad",
+    "total": "Total",
+    "checkout": "Finalizar compra"
+  },
+  "policies": {
+    "shippingTitle": "Envíos",
+    "shipping": "Política de envíos por completar.",
+    "returnsTitle": "Devoluciones",
+    "returns": "Política de devoluciones por completar.",
+    "privacyTitle": "Privacidad",
+    "privacy": "Política de privacidad por completar."
+  },
+  "contact": {
+    "title": "Contacto",
+    "intro": "¿Tiene alguna pregunta? Póngase en contacto.",
+    "emailLabel": "Correo electrónico",
+    "phoneLabel": "Teléfono",
+    "addressLabel": "Dirección",
+    "hoursLabel": "Horario de atención",
+    "socialLabel": "Redes sociales"
+  },
+  "legal": {
+    "mentionsTitle": "Aviso legal",
+    "mentions": "Aviso legal por completar.",
+    "termsTitle": "Términos del servicio",
+    "terms": "Términos del servicio por completar."
+  },
+  "checkout": {
+    "title": "Finalizar compra",
+    "pay": "Pagar",
+    "stepContact": "Sus datos",
+    "stepPayment": "Pago",
+    "email": "Correo electrónico",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "address": "Dirección",
+    "city": "Ciudad",
+    "postalCode": "Código postal",
+    "country": "País",
+    "phone": "Teléfono (opcional)",
+    "continue": "Continuar",
+    "errorGeneric": "Algo salió mal. Revise sus datos e inténtelo de nuevo.",
+    "digitalCheckout": "No se requiere envío para productos y servicios digitales.",
+    "securePayment": "Pago seguro con Stripe",
+    "missingPayment": "No se pudo iniciar el pago.",
+    "missingStripeKey": "Falta la clave pública de Stripe.",
+    "paymentFailed": "El pago ha fallado. Inténtelo de nuevo.",
+    "processing": "Procesando…",
+    "payManually": "Pagar contra entrega / por transferencia bancaria",
+    "stripeDisabled": "El pago con tarjeta no está disponible. Puede pagar contra entrega o por transferencia bancaria.",
+    "total": "Total",
+    "orderNumber": "Pedido",
+    "continueShopping": "Seguir comprando",
+    "selectShipping": "Elija una opción de envío",
+    "noShipping": "No hay opciones de envío disponibles.",
+    "discount": "Descuento",
+    "promoPlaceholder": "Código promocional",
+    "applyPromo": "Aplicar",
+    "removePromo": "Quitar"
+  },
+  "consent": {
+    "text": "Utilizamos cookies para medir el tráfico y mejorar su experiencia.",
+    "learnMore": "Más información",
+    "accept": "Aceptar",
+    "reject": "Rechazar"
+  },
+  "account": {
+    "registerTitle": "Crear cuenta",
+    "loginTitle": "Iniciar sesión",
+    "accountTitle": "Mi cuenta",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "register": "Crear cuenta",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión",
+    "alreadyAccount": "¿Ya tiene una cuenta?",
+    "noAccount": "¿No tiene cuenta?",
+    "notLogged": "No ha iniciado sesión.",
+    "loading": "Cargando…",
+    "unknownError": "Se ha producido un error.",
+    "loginUnsupported": "Este método de inicio de sesión no está disponible.",
+    "ordersTitle": "Mis pedidos",
+    "noOrders": "Todavía no hay pedidos.",
+    "orderDate": "Fecha",
+    "orderStatus": "Estado",
+    "orderTotal": "Total",
+    "forgotPassword": "¿Olvidó su contraseña?",
+    "forgotTitle": "Contraseña olvidada",
+    "forgotText": "Introduzca su correo electrónico para recibir un enlace de restablecimiento.",
+    "forgotSend": "Enviar enlace de restablecimiento",
+    "forgotSent": "Si existe una cuenta con este correo electrónico, se ha enviado un enlace de restablecimiento.",
+    "backToLogin": "Volver al inicio de sesión",
+    "resetTitle": "Nueva contraseña",
+    "resetNewPassword": "Nueva contraseña",
+    "resetConfirm": "Confirmar contraseña",
+    "resetSubmit": "Restablecer contraseña",
+    "resetDone": "Contraseña actualizada. Ya puede iniciar sesión.",
+    "resetInvalid": "Enlace de restablecimiento no válido o caducado.",
+    "resetError": "El enlace no es válido o ha caducado. Reinicie el proceso.",
+    "resetMismatch": "Las contraseñas no coinciden.",
+    "resetTooShort": "La contraseña debe tener al menos 8 caracteres.",
+    "orderTitle": "Pedido",
+    "orderNotFound": "Pedido no encontrado o acceso denegado.",
+    "backToAccount": "Volver a mi cuenta",
+    "fulfillmentStatus": "Envío",
+    "paymentStatus": "Pago",
+    "shippingAddress": "Dirección de envío",
+    "orderItems": "Artículos",
+    "shippingCost": "Envío",
+    "tax": "Impuestos",
+    "addressesTitle": "Mis direcciones",
+    "noAddresses": "No hay direcciones guardadas.",
+    "addAddress": "Añadir una dirección",
+    "editAddress": "Editar",
+    "deleteAddress": "Eliminar",
+    "saveAddress": "Guardar",
+    "cancel": "Cancelar",
+    "defaultShipping": "Dirección de envío predeterminada",
+    "defaultBadge": "Predeterminada",
+    "addressLine": "Dirección",
+    "postalCode": "Código postal",
+    "city": "Ciudad",
+    "country": "País",
+    "phone": "Teléfono"
+  },
+  "whatsapp": {
+    "ariaLabel": "Chatear por WhatsApp"
+  },
+  "onboarding": {
+    "title": "Abrir mi tienda",
+    "subtitle": "Cree su tienda en línea en pocos minutos. Nuestro equipo revisa cada solicitud.",
+    "name": "Nombre de la tienda",
+    "namePlaceholder": "Mi tienda",
+    "slug": "Identificador (slug)",
+    "slugPlaceholder": "mi-tienda",
+    "slugHelp": "Solo letras minúsculas, números y guiones.",
+    "email": "Correo de contacto",
+    "emailPlaceholder": "usted@ejemplo.com",
+    "domain": "Dominio (opcional)",
+    "domainPlaceholder": "mi-tienda.com",
+    "submit": "Enviar mi solicitud",
+    "sending": "Enviando…",
+    "successTitle": "Solicitud enviada",
+    "successText": "Revisaremos su solicitud y le responderemos por correo electrónico.",
+    "errorTaken": "Este identificador ya está en uso.",
+    "error": "Algo salió mal, inténtelo de nuevo.",
+    "niche": "Nicho / sector",
+    "nichePlaceholder": "Elija su sector",
+    "niches": {
+      "fashion": "Moda y ropa",
+      "beauty": "Belleza y cosméticos",
+      "electronics": "Electrónica y tecnología",
+      "home": "Hogar y decoración",
+      "food": "Alimentación y supermercado",
+      "sports": "Deportes y fitness",
+      "kids": "Niños y bebés",
+      "jewelry": "Joyería y accesorios",
+      "art": "Arte y artesanía",
+      "other": "Otro"
+    },
+    "productType": "Tipo de productos a vender",
+    "productTypePlaceholder": "Elija el tipo de productos",
+    "productTypes": {
+      "physical": "Productos físicos",
+      "digital": "Productos digitales",
+      "services": "Servicios",
+      "dropshipping": "Dropshipping",
+      "mixed": "Mixto"
+    },
+    "description": "Describa su proyecto (opcional)",
+    "descriptionPlaceholder": "Unas palabras sobre su tienda, sus productos, su público objetivo…",
+    "country": "País de la tienda",
+    "countryPlaceholder": "Elija un país",
+    "currency": "Moneda",
+    "deliveryFee": "Gastos de envío",
+    "international": "También envío al extranjero",
+    "phone": "Teléfono (opcional)",
+    "logo": "Enlace del logotipo (opcional, https)",
+    "color": "Color principal",
+    "legal": "Datos legales (opcional)",
+    "legalName": "Razón social o nombre del vendedor",
+    "address": "Dirección",
+    "registration": "Número de registro",
+    "language": "Idioma de la tienda",
+    "internationalFee": "Gastos de envío al extranjero"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Tienda llave en mano: entregada en pocos días",
+      "title": "Su tienda en línea,",
+      "titleAccent": "lista para vender.",
+      "subtitle": "Creamos su tienda de comercio electrónico completa: diseño, productos, textos y pagos. Usted solo se encarga de sus ventas.",
+      "cta": "Lanzar mi tienda",
+      "ctaSecondary": "Ver una demo",
+      "stats": [
+        {
+          "value": "48 h",
+          "label": "Plazo de entrega"
+        },
+        {
+          "value": "100%",
+          "label": "Llave en mano"
+        },
+        {
+          "value": "0",
+          "label": "Conocimientos requeridos"
+        }
+      ]
+    },
+    "benefits": {
+      "title": "Por qué elegirnos",
+      "subtitle": "Una tienda profesional sin la complejidad técnica.",
+      "items": [
+        {
+          "title": "Entrega rápida",
+          "text": "Su tienda estará en línea en días, no en meses. Usted aprueba, nosotros la entregamos."
+        },
+        {
+          "title": "Todo incluido",
+          "text": "Diseño, catálogo, textos, pagos y dominio: todo queda configurado para usted."
+        },
+        {
+          "title": "Usted tiene el control",
+          "text": "Añada productos, cambie precios, haga seguimiento de pedidos: el panel de administración es sencillo y completo."
+        },
+        {
+          "title": "Atención personalizada",
+          "text": "Un equipo real puede gestionar su tienda por usted si prefiere delegar."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Cómo funciona",
+      "items": [
+        {
+          "title": "Describa su proyecto",
+          "text": "Complete el formulario: nombre, nicho, colores, logotipo. Con 5 minutos es suficiente."
+        },
+        {
+          "title": "Construimos su tienda",
+          "text": "Catálogo, contenidos redactados con IA, diseño y dominio: todo queda preparado y validado."
+        },
+        {
+          "title": "Usted vende",
+          "text": "Reciba sus accesos, comparta su enlace y cobre sus primeros pedidos."
+        }
+      ]
+    },
+    "included": {
+      "title": "Todo lo que su tienda necesita",
+      "subtitle": "Sin sorpresas: cada tienda entregada incluye lo esencial para vender desde el primer día.",
+      "items": [
+        "Diseño profesional con sus colores, logotipo y tipografía",
+        "Catálogo de productos precargado según su nicho",
+        "Textos de venta redactados: inicio, sobre nosotros, SEO, términos",
+        "Pagos seguros y gestión de pedidos",
+        "Dominio y alojamiento configurados",
+        "Panel de administración sencillo para gestionarlo todo",
+        "Tienda bilingüe: español / inglés",
+        "Soporte y ajustes después de la entrega"
+      ]
+    },
+    "pricing": {
+      "tag": "Oferta de lanzamiento",
+      "price": "A convenir",
+      "note": "Precio adaptado a su proyecto: hablemos.",
+      "points": [
+        "Entrega rápida garantizada",
+        "Revisiones incluidas",
+        "Sin suscripciones ocultas"
+      ],
+      "cta": "Solicitar mi tienda"
+    },
+    "testimonials": {
+      "title": "Ellos lanzaron su tienda",
+      "items": []
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "items": [
+        {
+          "q": "¿En cuánto tiempo entregan mi tienda?",
+          "a": "Unos pocos días hábiles una vez aprobada su solicitud. Le avisamos en cuanto esté en línea."
+        },
+        {
+          "q": "¿Necesito conocimientos técnicos?",
+          "a": "Ninguno. La tienda se entrega llave en mano. Añadir productos y gestionar pedidos se hace a través de una interfaz sencilla."
+        },
+        {
+          "q": "¿Puedo usar mi propio dominio?",
+          "a": "Sí. Indique su dominio en el formulario o después de la entrega: nosotros lo configuramos por usted."
+        },
+        {
+          "q": "¿Puedo editar mi tienda yo mismo?",
+          "a": "Sí, los productos, precios y contenidos se pueden editar en cualquier momento. También podemos hacerlo por usted."
+        },
+        {
+          "q": "¿Cómo se redactan los textos?",
+          "a": "Nuestro módulo de IA redacta sus contenidos a partir de su nombre y su nicho, en sus idiomas. Puede ajustarlo todo."
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "¿Listo para vender en línea?",
+      "subtitle": "Describa su proyecto en 5 minutos: nosotros nos encargamos del resto.",
+      "cta": "Crear mi tienda ahora"
+    }
+  },
+  "slider": {
+    "previous": "Diapositiva anterior",
+    "next": "Diapositiva siguiente",
+    "goTo": "Ir a la diapositiva {number}"
+  },
+  "seller": {
+    "title": "Vendedor identificado",
+    "name": "Vendedor",
+    "registration": "Número de registro",
+    "address": "Dirección",
+    "contact": "Contacto"
+  }
+}

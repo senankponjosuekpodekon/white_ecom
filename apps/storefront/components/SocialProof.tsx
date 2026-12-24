@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { medusaClient } from "@/lib/medusa-client";
 
 type Review = {
@@ -5,6 +6,7 @@ type Review = {
   author_name: string;
   rating: number;
   content: string;
+  verified_purchase?: boolean;
 };
 
 async function latestReviews(): Promise<Review[]> {
@@ -25,6 +27,7 @@ export async function SocialProof({
 }: {
   content?: { title?: string; stats?: Array<{ label: string; value: string }> };
 }) {
+  const t = await getTranslations("reviews");
   const stats = content?.stats ?? [];
   const reviews = stats.length ? [] : await latestReviews();
   if (!stats.length && !reviews.length) return null;
@@ -61,6 +64,7 @@ export async function SocialProof({
               </blockquote>
               <figcaption className="text-sm text-[var(--color-muted)]">
                 {review.author_name}
+                {review.verified_purchase && ` · ✓ ${t("verified")}`}
               </figcaption>
             </figure>
           ))}

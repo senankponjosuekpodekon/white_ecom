@@ -5,7 +5,7 @@ const envLocales = (process.env.NEXT_PUBLIC_LOCALES ?? "")
   .map((l) => l.trim())
   .filter(Boolean);
 
-export const locales: string[] = envLocales.length > 0 ? envLocales : ["fr", "en"];
+export const locales: string[] = envLocales.length > 0 ? envLocales : ["fr", "en", "de", "es", "pt"];
 export type Locale = string;
 export const defaultLocale: Locale =
   process.env.NEXT_PUBLIC_DEFAULT_LOCALE ?? locales[0] ?? "fr";

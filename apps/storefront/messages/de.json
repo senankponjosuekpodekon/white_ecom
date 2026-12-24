@@ -28,7 +28,8 @@
     "error": "Ihre Bewertung konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "namePlaceholder": "Ihr Name",
     "titlePlaceholder": "Titel (optional)",
-    "contentPlaceholder": "Ihre Bewertung"
+    "contentPlaceholder": "Ihre Bewertung",
+    "verified": "Verifizierter Kauf"
   },
   "home": {
     "title": "Willkommen",
@@ -278,14 +279,16 @@
     "countryPlaceholder": "Land wählen",
     "currency": "Währung",
     "deliveryFee": "Versandkosten",
-    "international": "Ich liefere auch in andere Länder meines Währungsraums",
+    "international": "Ich liefere auch ins Ausland",
     "phone": "Telefon (optional)",
     "logo": "Logo-Link (optional, https)",
     "color": "Hauptfarbe",
     "legal": "Rechtliche Angaben (optional)",
     "legalName": "Firma oder Name des Verkäufers",
     "address": "Adresse",
-    "registration": "Registernummer"
+    "registration": "Registernummer",
+    "language": "Sprache des Shops",
+    "internationalFee": "Versandkosten ins Ausland"
   },
   "landing": {
     "hero": {
@@ -413,5 +416,12 @@
     "previous": "Vorheriges Bild",
     "next": "Nächstes Bild",
     "goTo": "Zu Bild {number}"
+  },
+  "seller": {
+    "title": "Angaben zum Anbieter",
+    "name": "Anbieter",
+    "registration": "Registernummer",
+    "address": "Anschrift",
+    "contact": "Kontakt"
   }
 }

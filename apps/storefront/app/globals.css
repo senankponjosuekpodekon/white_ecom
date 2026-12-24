@@ -94,3 +94,28 @@ body {
     text-wrap: balance;
   }
 }
+
+/* Store templates: the same pages, a different look. */
+[data-template="beauty"] .btn-primary {
+  border-radius: 9999px;
+}
+[data-template="beauty"] h1,
+[data-template="beauty"] h2 {
+  font-family: var(--font-heading);
+}
+[data-template="fashion"] .btn-primary,
+[data-template="fashion"] .card-design {
+  border-radius: 0;
+}
+[data-template="fashion"] h1,
+[data-template="fashion"] h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+[data-template="food"] .btn-primary {
+  border-radius: 0.75rem;
+}
+[data-template="food"] h1,
+[data-template="food"] h2 {
+  font-family: var(--font-heading);
+}

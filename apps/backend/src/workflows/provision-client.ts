@@ -11,6 +11,8 @@ import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
 import { ensureMarket } from "../utils/market"
 import { signupContent } from "../utils/store-content"
+import { templateDesign, templateFor } from "../utils/templates"
+import { shopUrl } from "../utils/tenancy"
 import { deepMerge } from "../utils/merge"
 import {
   createVercelProject,
@@ -274,11 +276,18 @@ const setupMarketStep = createStep(
       deliveryFee: Number(config.deliveryFee ?? 0),
       international: config.international === true,
       shippingOptionId: config.shipping_option_id,
+      internationalFee: Number(config.internationalFee ?? config.deliveryFee ?? 0),
+      internationalOptionId: config.international_option_id,
     })
     const locale = String(config.defaultLanguage ?? config.defaultLocale ?? "fr")
     const typed = (client.content ?? {}) as Record<string, any>
+    const template = templateFor(config.design?.template ?? config.niche)
     const starter = signupContent(
       {
+        template,
+        deliveryFee: Number(config.deliveryFee ?? 0),
+        currency: market.currency,
+        cashOnDelivery: process.env.MANUAL_PAYMENT_ENABLED === "true",
         name: client.name,
         description: typed.description,
         email: client.contact_email,
@@ -300,6 +309,12 @@ const setupMarketStep = createStep(
         defaultLanguage: locale,
         supportedLanguages: config.supportedLanguages ?? [locale],
         shipCountries: market.shipCountries,
+        internationalFee: config.internationalFee ?? config.deliveryFee ?? 0,
+        international_option_id: market.internationalOptionId,
+        design: {
+          ...templateDesign(template, config.primaryColor),
+          ...(config.design ?? {}),
+        },
         shipping_option_id: market.shippingOptionId,
       },
       // Texts already written for this language are left alone.
@@ -312,6 +327,15 @@ const setupMarketStep = createStep(
 const provisionVercelStep = createStep(
   "provision-vercel",
   async (input: { slug: string; publishableKey: string }) => {
+    // Shared storefront: the store is reachable at once, nothing to deploy.
+    const shared = shopUrl(input.slug)
+    if (shared) {
+      return new StepResponse({
+        storefrontUrl: shared as string | null,
+        created: false,
+        projectName: null as string | null,
+      })
+    }
     if (!vercelConfigured()) {
       return new StepResponse({
         storefrontUrl: null as string | null,

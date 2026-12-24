@@ -12,6 +12,8 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+import { COUNTRY_CODES } from "./countries"
+
 export type MarketInput = {
   slug: string
   stockLocationId: string
@@ -20,9 +22,12 @@ export type MarketInput = {
   deliveryFee: number
   international: boolean
   shippingOptionId?: string
+  internationalFee?: number
+  internationalOptionId?: string
 }
 
 export type Market = {
+  internationalOptionId?: string
   country: string
   currency: string
   shipCountries: string[]
@@ -132,16 +137,23 @@ export async function ensureMarket(
 ): Promise<Market> {
   const region = await ensureRegion(container, input.country, input.currency)
   const currency = region.currency_code
-  const shipCountries = input.international
-    ? (region.countries ?? []).map((c) => c.iso_2)
-    : [input.country]
+  // Domestic price inside the store's own country, a second price elsewhere.
+  const abroad = input.international
+    ? COUNTRY_CODES.filter((code) => code !== input.country)
+    : []
+  const shipCountries = [input.country, ...abroad]
+  const internationalFee = input.internationalFee ?? input.deliveryFee
 
   await ensureTaxRegion(container, input.country)
   await ensureStoreCurrency(container, currency)
 
   if (input.shippingOptionId) {
     await setDeliveryFee(container, input.shippingOptionId, currency, input.deliveryFee)
+    if (input.internationalOptionId) {
+      await setDeliveryFee(container, input.internationalOptionId, currency, internationalFee)
+    }
     return {
+      internationalOptionId: input.internationalOptionId,
       country: input.country,
       currency,
       shipCountries,
@@ -160,21 +172,25 @@ export async function ensureMarket(
   })
   if (!profiles.length) throw new Error("No default shipping profile")
 
+  const zone = (name: string, countries: string[]) => ({
+    name,
+    geo_zones: countries.map((country_code) => ({
+      type: "country",
+      country_code,
+    })),
+  })
   const [set] = await fulfillment.createFulfillmentSets([
     {
       name: `delivery-${input.slug}`,
       type: "shipping",
       service_zones: [
-        {
-          name: `zone-${input.slug}`,
-          geo_zones: shipCountries.map((country_code) => ({
-            type: "country",
-            country_code,
-          })),
-        },
+        zone(`zone-${input.slug}`, [input.country]),
+        ...(abroad.length ? [zone(`abroad-${input.slug}`, abroad)] : []),
       ],
     },
   ])
+  const zoneId = (name: string) =>
+    (set.service_zones as { id: string; name: string }[]).find((z) => z.name === name)!.id
   const location = { stock_location_id: input.stockLocationId }
   await link.create({
     [Modules.STOCK_LOCATION]: location,
@@ -185,23 +201,33 @@ export async function ensureMarket(
     [Modules.FULFILLMENT]: { fulfillment_provider_id: "manual_manual" },
   })
 
+  const option = (label: string, code: string, service_zone_id: string, amount: number) => ({
+    name: label,
+    price_type: "flat" as const,
+    provider_id: "manual_manual",
+    service_zone_id,
+    shipping_profile_id: profiles[0].id,
+    type: { label, description: label, code },
+    prices: [{ currency_code: currency, amount }],
+    rules: [
+      { attribute: "enabled_in_store", value: "true", operator: "eq" as const },
+      { attribute: "is_return", value: "false", operator: "eq" as const },
+    ],
+  })
   const { result } = await createShippingOptionsWorkflow(container).run({
     input: [
-      {
-        name: "Standard",
-        price_type: "flat",
-        provider_id: "manual_manual",
-        service_zone_id: set.service_zones[0].id,
-        shipping_profile_id: profiles[0].id,
-        type: { label: "Standard", description: "Standard", code: "standard" },
-        prices: [{ currency_code: currency, amount: input.deliveryFee }],
-        rules: [
-          { attribute: "enabled_in_store", value: "true", operator: "eq" },
-          { attribute: "is_return", value: "false", operator: "eq" },
-        ],
-      },
+      option("Standard", "standard", zoneId(`zone-${input.slug}`), input.deliveryFee),
+      ...(abroad.length
+        ? [option("International", "international", zoneId(`abroad-${input.slug}`), internationalFee)]
+        : []),
     ],
   })
 
-  return { country: input.country, currency, shipCountries, shippingOptionId: result[0].id }
+  return {
+    country: input.country,
+    currency,
+    shipCountries,
+    shippingOptionId: result[0].id,
+    internationalOptionId: result[1]?.id,
+  }
 }

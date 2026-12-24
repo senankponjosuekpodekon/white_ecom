@@ -18,7 +18,7 @@ export default async function OfferPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  if (!isPlatformStorefront) {
+  if (!(await isPlatformStorefront())) {
     notFound();
   }
   const { locale: raw } = await params;

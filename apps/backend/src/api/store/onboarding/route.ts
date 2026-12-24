@@ -1,6 +1,7 @@
 import { z } from "@medusajs/framework/zod"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { RESERVED_SLUGS } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
 const requestSchema = z.object({
@@ -8,18 +9,20 @@ const requestSchema = z.object({
     .string()
     .min(3)
     .max(48)
-    .regex(/^[a-z0-9-]+$/, "slug must be lowercase letters, digits and dashes"),
+    .regex(/^[a-z0-9-]+$/, "slug must be lowercase letters, digits and dashes")
+    .refine((slug) => !RESERVED_SLUGS.includes(slug), "slug is reserved"),
   name: z.string().min(1).max(120),
   email: z.string().email(),
   domain: z
     .string()
     .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i, "Invalid domain")
     .optional(),
-  locale: z.enum(["fr", "en", "de"]).optional(),
+  locale: z.enum(["fr", "en", "de", "es", "pt"]).optional(),
   country: z.string().regex(/^[a-z]{2}$/i).optional(),
   currency: z.string().regex(/^[a-z]{3}$/i).optional(),
   delivery_fee: z.number().min(0).max(10_000_000).optional(),
   international: z.boolean().optional(),
+  international_fee: z.number().min(0).max(10_000_000).optional(),
   phone: z.string().max(40).optional(),
   legal_name: z.string().max(160).optional(),
   address: z.string().max(300).optional(),
@@ -78,6 +81,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (extra.currency) config["defaultCurrency"] = extra.currency.toLowerCase()
   if (extra.delivery_fee !== undefined) config["deliveryFee"] = extra.delivery_fee
   if (extra.international) config["international"] = true
+  if (extra.international_fee !== undefined) config["internationalFee"] = extra.international_fee
   if (extra.phone) config["phone"] = extra.phone
   if (extra.legal_name) config["legalName"] = extra.legal_name
   if (extra.address) config["address"] = extra.address

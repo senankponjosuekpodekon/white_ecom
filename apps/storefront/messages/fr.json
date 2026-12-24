@@ -28,7 +28,8 @@
     "error": "Impossible d'envoyer l'avis. Réessayez.",
     "namePlaceholder": "Votre nom",
     "titlePlaceholder": "Titre (optionnel)",
-    "contentPlaceholder": "Votre avis"
+    "contentPlaceholder": "Votre avis",
+    "verified": "Achat vérifié"
   },
   "home": {
     "title": "Bienvenue",
@@ -278,14 +279,16 @@
     "countryPlaceholder": "Choisissez un pays",
     "currency": "Devise",
     "deliveryFee": "Frais de livraison",
-    "international": "Je livre aussi les autres pays de ma zone monétaire",
+    "international": "Je livre aussi à l'étranger",
     "phone": "Téléphone (optionnel)",
     "logo": "Lien du logo (optionnel, https)",
     "color": "Couleur principale",
     "legal": "Informations légales (optionnel)",
     "legalName": "Raison sociale ou nom du vendeur",
     "address": "Adresse",
-    "registration": "Numéro d'immatriculation (RCCM, SIRET…)"
+    "registration": "Numéro d'immatriculation (RCCM, SIRET…)",
+    "language": "Langue de la boutique",
+    "internationalFee": "Frais de livraison vers l'étranger"
   },
   "landing": {
     "hero": {
@@ -413,5 +416,12 @@
     "previous": "Image précédente",
     "next": "Image suivante",
     "goTo": "Aller à l’image {number}"
+  },
+  "seller": {
+    "title": "Vendeur identifié",
+    "name": "Vendeur",
+    "registration": "Immatriculation",
+    "address": "Adresse",
+    "contact": "Contact"
   }
 }

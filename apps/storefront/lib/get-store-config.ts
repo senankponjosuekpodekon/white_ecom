@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { tenantKey } from "#tenant";
 import { medusaClient } from "./medusa-client";
 import { presets, defaultPreset, mergeDesignConfig, DesignFullConfig } from "./design";
 import type { ClientContent } from "./content";
@@ -18,6 +19,13 @@ export type StoreConfig = {
   defaultCountry: string;
   defaultRegion: string;
   shipCountries?: string[];
+  seller?: {
+    name: string;
+    address?: string;
+    registrationNumber?: string;
+    email?: string;
+    phone?: string;
+  } | null;
   whatsapp?: {
     enabled?: boolean;
     number?: string;
@@ -58,10 +66,10 @@ const defaultConfig: StoreConfig = {
 };
 
 const fetchStoreConfig = unstable_cache(
-  async (): Promise<RawConfig> => {
+  async (key: string): Promise<RawConfig> => {
     const config = await medusaClient.client.fetch<RawConfig>(
       "/store/store-config",
-      { method: "GET" }
+      { method: "GET", headers: { "x-publishable-api-key": key } }
     );
     return config;
   },
@@ -71,7 +79,7 @@ const fetchStoreConfig = unstable_cache(
 
 export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
   try {
-    const config = await fetchStoreConfig();
+    const config = await fetchStoreConfig(await tenantKey());
     const design = resolveDesign(config.design);
 
     return {
@@ -89,6 +97,7 @@ export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
       defaultCountry: config.defaultCountry ?? defaultConfig.defaultCountry,
       defaultRegion: config.defaultRegion ?? defaultConfig.defaultRegion,
       shipCountries: config.shipCountries,
+      seller: config.seller,
       whatsapp: config.whatsapp,
       design,
       content: config.content ?? defaultConfig.content,

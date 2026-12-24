@@ -6,6 +6,8 @@ const TEXT = {
   fr: { title: "Choisissez votre mot de passe", label: "Mot de passe (10 caractères minimum)", button: "Activer mon accès", done: "Votre accès est activé.", login: "Se connecter", expired: "Ce lien n'est plus valable. Demandez-en un nouveau." },
   en: { title: "Choose your password", label: "Password (at least 10 characters)", button: "Activate my account", done: "Your account is active.", login: "Sign in", expired: "This link is no longer valid. Ask for a new one." },
   de: { title: "Passwort wählen", label: "Passwort (mindestens 10 Zeichen)", button: "Zugang aktivieren", done: "Ihr Zugang ist aktiv.", login: "Anmelden", expired: "Dieser Link ist nicht mehr gültig. Fordern Sie einen neuen an." },
+  es: { title: "Elija su contraseña", label: "Contraseña (10 caracteres mínimo)", button: "Activar mi acceso", done: "Su acceso está activado.", login: "Iniciar sesión", expired: "Este enlace ya no es válido. Pida uno nuevo." },
+  pt: { title: "Escolha sua senha", label: "Senha (mínimo de 10 caracteres)", button: "Ativar meu acesso", done: "Seu acesso está ativo.", login: "Entrar", expired: "Este link não é mais válido. Peça um novo." },
 }
 
 const texts = (req: MedusaRequest) =>

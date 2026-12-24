@@ -1,5 +1,47 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { CLIENT_MODULE } from "../modules/client"
+import type ClientModuleService from "../modules/client/service"
+import type { ClientRecord } from "../utils/client-resolver"
+import { backendUrl } from "../utils/invite"
+
+// The store owner must learn about a sale without watching the admin.
+async function alertMerchant(container: SubscriberArgs["container"], orderId: string) {
+  try {
+    const query = container.resolve(ContainerRegistrationKeys.QUERY) as any
+    const { data } = await query.graph({
+      entity: "order",
+      fields: ["display_id", "total", "currency_code", "sales_channel_id"],
+      filters: { id: orderId },
+    })
+    const sale = data[0]
+    if (!sale?.sales_channel_id) return
+    const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
+    const [client] = (await service.listClients(
+      { sales_channel_id: sale.sales_channel_id },
+      {}
+    )) as unknown as ClientRecord[]
+    if (!client?.contact_email) return
+    const notifications = container.resolve(Modules.NOTIFICATION) as any
+    await notifications.createNotifications({
+      to: client.contact_email,
+      channel: "email",
+      template: "merchant-order",
+      data: {
+        locale: client.config?.defaultLanguage,
+        store: client.name,
+        number: sale.display_id,
+        total: Number(sale.total),
+        currency: sale.currency_code,
+        link: `${backendUrl()}/app/orders/${orderId}`,
+      },
+    })
+  } catch (error) {
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .warn(`[order-placed] merchant not notified: ${(error as Error).message}`)
+  }
+}
 
 export default async function orderPlacedHandler({
   event: { data },
@@ -26,6 +68,8 @@ export default async function orderPlacedHandler({
   const order = await orderModule.retrieveOrder(data.id, {
     relations: ["items"],
   })
+
+  await alertMerchant(container, data.id)
 
   if (!order?.email) {
     return

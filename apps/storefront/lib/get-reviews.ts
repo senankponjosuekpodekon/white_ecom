@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache"
+import { tenantKey } from "#tenant"
 import { medusaClient } from "./medusa-client"
 
 export type StoreReview = {
@@ -11,17 +12,20 @@ export type StoreReview = {
 }
 
 const fetchLatestReviews = unstable_cache(
-  async (limit: number) => {
+  async (limit: number, key: string) => {
     const data = await medusaClient.client.fetch<{
       reviews: StoreReview[]
       count?: number
-    }>(`/store/reviews?latest=true&limit=${limit}`, { method: "GET" })
+    }>(`/store/reviews?latest=true&limit=${limit}`, {
+      method: "GET",
+      headers: { "x-publishable-api-key": key },
+    })
     return data.reviews ?? []
   },
   ["latest-reviews"],
   { revalidate: 60, tags: ["reviews"] }
 )
 
-export function getLatestReviews(limit = 6): Promise<StoreReview[]> {
-  return fetchLatestReviews(limit)
+export async function getLatestReviews(limit = 6): Promise<StoreReview[]> {
+  return fetchLatestReviews(limit, await tenantKey())
 }

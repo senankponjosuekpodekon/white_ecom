@@ -42,6 +42,38 @@ const TEXT = {
     resetBody: "Der Link gilt 15 Minuten. Falls Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail.",
     resetButton: "Neues Passwort wählen",
   },
+  es: {
+    received: (s: string) => `Hemos recibido su solicitud para ${s}`,
+    receivedBody: "Gracias. Nuestro equipo la revisa y prepara su tienda. Recibirá sus accesos por correo.",
+    access: (s: string) => `Su tienda ${s} está lista`,
+    accessBody: (h: number) => `Elija su contraseña para abrir su panel. Este enlace vale ${h} horas y solo se usa una vez.`,
+    accessButton: "Elegir mi contraseña",
+    admin: "Su panel",
+    shop: "Su tienda",
+    reset: "Restablecer su contraseña",
+    resetBody: "Este enlace vale 15 minutos. Si no lo ha pedido, ignore este correo.",
+    resetButton: "Elegir una nueva contraseña",
+  },
+  pt: {
+    received: (s: string) => `Recebemos seu pedido para ${s}`,
+    receivedBody: "Obrigado. Nossa equipe está analisando e preparando sua loja. Você receberá seus acessos por e-mail.",
+    access: (s: string) => `Sua loja ${s} está pronta`,
+    accessBody: (h: number) => `Escolha sua senha para abrir seu painel. Este link vale por ${h} horas e só funciona uma vez.`,
+    accessButton: "Escolher minha senha",
+    admin: "Seu painel",
+    shop: "Sua loja",
+    reset: "Redefinir sua senha",
+    resetBody: "Este link vale por 15 minutos. Se você não pediu, ignore este e-mail.",
+    resetButton: "Escolher uma nova senha",
+  },
+}
+
+const ORDER = {
+  fr: { subject: (n: unknown, s: string) => `Nouvelle commande n° ${n} sur ${s}`, total: "Montant", button: "Voir la commande" },
+  en: { subject: (n: unknown, s: string) => `New order #${n} on ${s}`, total: "Total", button: "View the order" },
+  de: { subject: (n: unknown, s: string) => `Neue Bestellung Nr. ${n} bei ${s}`, total: "Betrag", button: "Bestellung ansehen" },
+  es: { subject: (n: unknown, s: string) => `Nuevo pedido n.º ${n} en ${s}`, total: "Total", button: "Ver el pedido" },
+  pt: { subject: (n: unknown, s: string) => `Novo pedido nº ${n} em ${s}`, total: "Total", button: "Ver o pedido" },
 }
 
 const layout = (title: string, body: string) =>
@@ -57,6 +89,18 @@ export function platformEmail(
   const t = TEXT[String(data.locale) as keyof typeof TEXT] ?? TEXT.en
   const store = String(data.store ?? "")
 
+  if (template === "merchant-order") {
+    const o = ORDER[String(data.locale) as keyof typeof ORDER] ?? ORDER.en
+    const subject = o.subject(data.number, store)
+    const total = new Intl.NumberFormat(String(data.locale || "en"), {
+      style: "currency",
+      currency: String(data.currency || "eur").toUpperCase(),
+    }).format(Number(data.total) || 0)
+    return {
+      subject,
+      html: layout(subject, `<p>${o.total} : ${escapeHtml(total)}</p>${button(String(data.link), o.button)}`),
+    }
+  }
   if (template === "request-received") {
     const subject = t.received(store)
     return { subject, html: layout(subject, `<p>${t.receivedBody}</p>`) }
