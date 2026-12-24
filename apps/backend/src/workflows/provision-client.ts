@@ -9,11 +9,8 @@ import {
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
-import { ensureMarket } from "../utils/market"
-import { signupContent } from "../utils/store-content"
-import { templateDesign, templateFor } from "../utils/templates"
+import { setupStoreMarket } from "../utils/store-market"
 import { shopUrl } from "../utils/tenancy"
-import { deepMerge } from "../utils/merge"
 import {
   createVercelProject,
   deleteVercelProject,
@@ -261,67 +258,7 @@ const setupMarketStep = createStep(
   async (
     input: { clientId: string; slug: string; stockLocationId: string },
     { container }
-  ) => {
-    const service = clientService(container)
-    const [client] = (await service.listClients(
-      { id: input.clientId },
-      {}
-    )) as unknown as ClientRecord[]
-    const config = (client.config ?? {}) as Record<string, any>
-    const market = await ensureMarket(container, {
-      slug: input.slug,
-      stockLocationId: input.stockLocationId,
-      country: String(config.defaultCountry ?? "fr").toLowerCase(),
-      currency: String(config.defaultCurrency ?? "eur").toLowerCase(),
-      deliveryFee: Number(config.deliveryFee ?? 0),
-      international: config.international === true,
-      shippingOptionId: config.shipping_option_id,
-      internationalFee: Number(config.internationalFee ?? config.deliveryFee ?? 0),
-      internationalOptionId: config.international_option_id,
-    })
-    const locale = String(config.defaultLanguage ?? config.defaultLocale ?? "fr")
-    const typed = (client.content ?? {}) as Record<string, any>
-    const template = templateFor(config.design?.template ?? config.niche)
-    const starter = signupContent(
-      {
-        template,
-        deliveryFee: Number(config.deliveryFee ?? 0),
-        currency: market.currency,
-        cashOnDelivery: process.env.MANUAL_PAYMENT_ENABLED === "true",
-        name: client.name,
-        description: typed.description,
-        email: client.contact_email,
-        phone: config.phone,
-        address: config.address,
-        legalName: config.legalName,
-        registrationNumber: config.registrationNumber,
-      },
-      locale
-    )
-    await service.updateClients({
-      id: client.id,
-      config: {
-        ...config,
-        name: config.name ?? client.name,
-        defaultCountry: market.country.toUpperCase(),
-        defaultCurrency: market.currency,
-        currencies: [market.currency],
-        defaultLanguage: locale,
-        supportedLanguages: config.supportedLanguages ?? [locale],
-        shipCountries: market.shipCountries,
-        internationalFee: config.internationalFee ?? config.deliveryFee ?? 0,
-        international_option_id: market.internationalOptionId,
-        design: {
-          ...templateDesign(template, config.primaryColor),
-          ...(config.design ?? {}),
-        },
-        shipping_option_id: market.shippingOptionId,
-      },
-      // Texts already written for this language are left alone.
-      content: { ...typed, [locale]: deepMerge(starter, typed[locale] ?? {}) },
-    })
-    return new StepResponse(market)
-  }
+  ) => new StepResponse(await setupStoreMarket(container, input))
 )
 
 const provisionVercelStep = createStep(

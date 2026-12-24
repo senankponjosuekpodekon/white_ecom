@@ -12,6 +12,7 @@ import {
   updateStoresWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+import { priceList, type Rates } from "./currency"
 import { COUNTRY_CODES } from "./countries"
 
 export type MarketInput = {
@@ -24,6 +25,7 @@ export type MarketInput = {
   shippingOptionId?: string
   internationalFee?: number
   internationalOptionId?: string
+  rates?: Rates
 }
 
 export type Market = {
@@ -40,38 +42,41 @@ type Region = {
   countries?: { iso_2: string }[]
 }
 
-// A country belongs to one region only: an existing one decides the currency.
+// One region per currency. A country belongs to a single region platform-wide,
+// so it is only attached when free; other addresses go through abroad-address.
 async function ensureRegion(
   container: MedusaContainer,
-  country: string,
+  country: string | undefined,
   currency: string
-): Promise<Region> {
+): Promise<void> {
   const regionModule = container.resolve(Modules.REGION) as any
   const regions = (await regionModule.listRegions(
     {},
     { relations: ["countries"], take: 200 }
   )) as Region[]
   const codes = (r: Region) => (r.countries ?? []).map((c) => c.iso_2)
-
-  const withCountry = regions.find((r) => codes(r).includes(country))
-  if (withCountry) return withCountry
-
+  const taken = country && regions.some((r) => codes(r).includes(country))
   const sameCurrency = regions.find((r) => r.currency_code === currency)
+
   if (sameCurrency) {
-    const countries = [...codes(sameCurrency), country]
-    await updateRegionsWorkflow(container).run({
-      input: { selector: { id: sameCurrency.id }, update: { countries } },
-    })
-    return { ...sameCurrency, countries: countries.map((iso_2) => ({ iso_2 })) }
+    if (country && !taken) {
+      await updateRegionsWorkflow(container).run({
+        input: {
+          selector: { id: sameCurrency.id },
+          update: { countries: [...codes(sameCurrency), country] },
+        },
+      })
+    }
+    return
   }
 
-  const { result } = await createRegionsWorkflow(container).run({
+  await createRegionsWorkflow(container).run({
     input: {
       regions: [
         {
           name: currency.toUpperCase(),
           currency_code: currency,
-          countries: [country],
+          countries: country && !taken ? [country] : [],
           payment_providers: process.env.STRIPE_API_KEY
             ? ["pp_system_default", "pp_stripe_stripe"]
             : ["pp_system_default"],
@@ -79,7 +84,6 @@ async function ensureRegion(
       ],
     },
   })
-  return { id: result[0].id, currency_code: currency, countries: [{ iso_2: country }] }
 }
 
 async function ensureTaxRegion(container: MedusaContainer, country: string) {
@@ -123,10 +127,11 @@ export async function setDeliveryFee(
   container: MedusaContainer,
   shippingOptionId: string,
   currency: string,
-  amount: number
+  amount: number,
+  rates: Rates = {}
 ) {
   await updateShippingOptionsWorkflow(container).run({
-    input: [{ id: shippingOptionId, prices: [{ currency_code: currency, amount }] }],
+    input: [{ id: shippingOptionId, prices: priceList(amount, currency, rates) }],
   })
 }
 
@@ -135,8 +140,13 @@ export async function ensureMarket(
   container: MedusaContainer,
   input: MarketInput
 ): Promise<Market> {
-  const region = await ensureRegion(container, input.country, input.currency)
-  const currency = region.currency_code
+  const currency = input.currency
+  const rates = input.rates ?? {}
+  await ensureRegion(container, input.country, currency)
+  for (const extra of Object.keys(rates)) {
+    await ensureRegion(container, undefined, extra)
+    await ensureStoreCurrency(container, extra)
+  }
   // Domestic price inside the store's own country, a second price elsewhere.
   const abroad = input.international
     ? COUNTRY_CODES.filter((code) => code !== input.country)
@@ -148,9 +158,9 @@ export async function ensureMarket(
   await ensureStoreCurrency(container, currency)
 
   if (input.shippingOptionId) {
-    await setDeliveryFee(container, input.shippingOptionId, currency, input.deliveryFee)
+    await setDeliveryFee(container, input.shippingOptionId, currency, input.deliveryFee, rates)
     if (input.internationalOptionId) {
-      await setDeliveryFee(container, input.internationalOptionId, currency, internationalFee)
+      await setDeliveryFee(container, input.internationalOptionId, currency, internationalFee, rates)
     }
     return {
       internationalOptionId: input.internationalOptionId,
@@ -179,18 +189,28 @@ export async function ensureMarket(
       country_code,
     })),
   })
-  const [set] = await fulfillment.createFulfillmentSets([
-    {
-      name: `delivery-${input.slug}`,
-      type: "shipping",
-      service_zones: [
-        zone(`zone-${input.slug}`, [input.country]),
-        ...(abroad.length ? [zone(`abroad-${input.slug}`, abroad)] : []),
-      ],
-    },
-  ])
-  const zoneId = (name: string) =>
-    (set.service_zones as { id: string; name: string }[]).find((z) => z.name === name)!.id
+  // A previous attempt may have stopped half way: reuse what it created.
+  const name = `delivery-${input.slug}`
+  const relations = ["service_zones", "service_zones.shipping_options"]
+  let [set] = await fulfillment.listFulfillmentSets({ name }, { relations })
+  if (!set) {
+    await fulfillment.createFulfillmentSets([
+      {
+        name,
+        type: "shipping",
+        service_zones: [
+          zone(`zone-${input.slug}`, [input.country]),
+          ...(abroad.length ? [zone(`abroad-${input.slug}`, abroad)] : []),
+        ],
+      },
+    ])
+    ;[set] = await fulfillment.listFulfillmentSets({ name }, { relations })
+  }
+  type Zone = { id: string; name: string; shipping_options?: { id: string }[] }
+  const findZone = (zoneName: string) =>
+    (set.service_zones as Zone[]).find((z) => z.name === zoneName)
+  const zoneId = (zoneName: string) => findZone(zoneName)!.id
+  // Linking twice is a no-op for the link service.
   const location = { stock_location_id: input.stockLocationId }
   await link.create({
     [Modules.STOCK_LOCATION]: location,
@@ -208,26 +228,37 @@ export async function ensureMarket(
     service_zone_id,
     shipping_profile_id: profiles[0].id,
     type: { label, description: label, code },
-    prices: [{ currency_code: currency, amount }],
+    prices: priceList(amount, currency, rates),
     rules: [
       { attribute: "enabled_in_store", value: "true", operator: "eq" as const },
       { attribute: "is_return", value: "false", operator: "eq" as const },
     ],
   })
-  const { result } = await createShippingOptionsWorkflow(container).run({
-    input: [
-      option("Standard", "standard", zoneId(`zone-${input.slug}`), input.deliveryFee),
-      ...(abroad.length
-        ? [option("International", "international", zoneId(`abroad-${input.slug}`), internationalFee)]
-        : []),
-    ],
-  })
+  const wanted = [
+    { zone: `zone-${input.slug}`, label: "Standard", code: "standard", amount: input.deliveryFee },
+    ...(abroad.length
+      ? [{ zone: `abroad-${input.slug}`, label: "International", code: "international", amount: internationalFee }]
+      : []),
+  ]
+  const ids: string[] = []
+  for (const item of wanted) {
+    const existing = findZone(item.zone)?.shipping_options?.[0]?.id
+    if (existing) {
+      await setDeliveryFee(container, existing, currency, item.amount, rates)
+      ids.push(existing)
+      continue
+    }
+    const { result } = await createShippingOptionsWorkflow(container).run({
+      input: [option(item.label, item.code, zoneId(item.zone), item.amount)],
+    })
+    ids.push(result[0].id)
+  }
 
   return {
     country: input.country,
     currency,
     shipCountries,
-    shippingOptionId: result[0].id,
-    internationalOptionId: result[1]?.id,
+    shippingOptionId: ids[0],
+    internationalOptionId: ids[1],
   }
 }

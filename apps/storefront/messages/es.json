@@ -39,10 +39,10 @@
     "heroSubtitle": "Una selección cuidada, pensada para hacerle la vida más fácil.",
     "cta": "Explorar el catálogo",
     "featuresTitle": "Por qué elegirnos",
-    "feature1Title": "Calidad verificada",
-    "feature1Text": "Seleccionamos cada producto con cuidado.",
-    "feature2Title": "Entrega rápida",
-    "feature2Text": "Envío en 48 h para la mayoría de los pedidos.",
+    "feature1Title": "Nuestra selección",
+    "feature1Text": "Los productos de esta tienda, con su precio.",
+    "feature2Title": "Envío",
+    "feature2Text": "Los gastos se muestran antes de confirmar.",
     "feature3Title": "Atención al cliente",
     "feature3Text": "Un equipo disponible para acompañarle.",
     "valueTitle": "Una experiencia de compra moderna y confiable",
@@ -69,8 +69,8 @@
     "filterAvailability": "Disponibilidad",
     "filterInStock": "En stock",
     "filterPrice": "Precio",
-    "filterMin": "Mín",
-    "filterMax": "Máx",
+    "filterMin": "Mín.",
+    "filterMax": "Máx.",
     "filterApply": "OK",
     "columnsTitle": "Columnas",
     "loadMore": "Cargar más",
@@ -160,7 +160,8 @@
     "discount": "Descuento",
     "promoPlaceholder": "Código promocional",
     "applyPromo": "Aplicar",
-    "removePromo": "Quitar"
+    "removePromo": "Quitar",
+    "taxIncluded": "Incluye {name} {rate} %: {amount}"
   },
   "consent": {
     "text": "Utilizamos cookies para medir el tráfico y mejorar su experiencia.",
@@ -241,7 +242,7 @@
     "slugPlaceholder": "mi-tienda",
     "slugHelp": "Solo letras minúsculas, números y guiones.",
     "email": "Correo de contacto",
-    "emailPlaceholder": "usted@ejemplo.com",
+    "emailPlaceholder": "nombre@ejemplo.com",
     "domain": "Dominio (opcional)",
     "domainPlaceholder": "mi-tienda.com",
     "submit": "Enviar mi solicitud",
@@ -288,7 +289,12 @@
     "address": "Dirección",
     "registration": "Número de registro",
     "language": "Idioma de la tienda",
-    "internationalFee": "Gastos de envío al extranjero"
+    "internationalFee": "Gastos de envío al extranjero",
+    "otherLanguages": "Otros idiomas de la tienda",
+    "otherCurrencies": "Otras monedas",
+    "taxRate": "Impuesto incluido en sus precios (%)",
+    "taxName": "Nombre del impuesto",
+    "confirmText": "Abra el correo que acabamos de enviarle y confirme: su tienda se creará enseguida."
   },
   "landing": {
     "hero": {
@@ -304,7 +310,7 @@
           "label": "Plazo de entrega"
         },
         {
-          "value": "100%",
+          "value": "100 %",
           "label": "Llave en mano"
         },
         {
@@ -340,7 +346,7 @@
       "items": [
         {
           "title": "Describa su proyecto",
-          "text": "Complete el formulario: nombre, nicho, colores, logotipo. Con 5 minutos es suficiente."
+          "text": "Complete el formulario: nombre, nicho, colores, logotipo. Bastan 5 minutos."
         },
         {
           "title": "Construimos su tienda",
@@ -348,7 +354,7 @@
         },
         {
           "title": "Usted vende",
-          "text": "Reciba sus accesos, comparta su enlace y cobre sus primeros pedidos."
+          "text": "Reciba sus datos de acceso, comparta su enlace y cobre sus primeros pedidos."
         }
       ]
     },

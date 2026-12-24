@@ -1,6 +1,12 @@
 import { z } from "@medusajs/framework/zod"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { CLIENT_MODULE } from "../../../modules/client"
+import type ClientModuleService from "../../../modules/client/service"
+import { resolveRates } from "../../../utils/currency"
+import { autoDelivery } from "../../../utils/deliver-store"
+import { backendUrl } from "../../../utils/invite"
+import { signThemeToken } from "../../../utils/theme-token"
 import { RESERVED_SLUGS } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
@@ -23,6 +29,11 @@ const requestSchema = z.object({
   delivery_fee: z.number().min(0).max(10_000_000).optional(),
   international: z.boolean().optional(),
   international_fee: z.number().min(0).max(10_000_000).optional(),
+  languages: z.array(z.enum(["fr", "en", "de", "es", "pt"])).max(5).optional(),
+  currencies: z.array(z.string().regex(/^[a-z]{3}$/i)).max(5).optional(),
+  rates: z.record(z.string(), z.number().positive().max(1_000_000)).optional(),
+  tax_rate: z.number().min(0).max(100).optional(),
+  tax_name: z.string().max(20).optional(),
   phone: z.string().max(40).optional(),
   legal_name: z.string().max(160).optional(),
   address: z.string().max(300).optional(),
@@ -86,6 +97,21 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (extra.legal_name) config["legalName"] = extra.legal_name
   if (extra.address) config["address"] = extra.address
   if (extra.registration_number) config["registrationNumber"] = extra.registration_number
+  if (extra.languages?.length) config["supportedLanguages"] = extra.languages
+  if (extra.tax_rate) config["taxRate"] = extra.tax_rate
+  if (extra.tax_name) config["taxName"] = extra.tax_name
+  if (extra.currencies?.length) {
+    const main = (extra.currency ?? "eur").toLowerCase()
+    const wanted = extra.currencies.map((c) => c.toLowerCase()).filter((c) => c !== main)
+    const rates = resolveRates(main, wanted, extra.rates)
+    const missing = wanted.filter((c) => !rates[c])
+    if (missing.length) {
+      res.status(400).json({ error: `Missing exchange rate: ${missing.join(", ")}` })
+      return
+    }
+    config["extraCurrencies"] = wanted
+    config["rates"] = rates
+  }
   if (niche) config["niche"] = niche
   const content: Record<string, unknown> = {}
   if (description) content["description"] = description
@@ -140,11 +166,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   try {
     const notifications = req.scope.resolve(Modules.NOTIFICATION) as any
+    // With automatic delivery the store is created once the email is confirmed.
+    let link: string | undefined
+    if (autoDelivery()) {
+      const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+      const [created] = await service.listClients({ slug }, {})
+      const token = signThemeToken({ kind: "confirm", owner: created.id }, 48 * 3600)
+      link = `${backendUrl()}/confirm?token=${token}`
+    }
     await notifications.createNotifications({
       to: email,
       channel: "email",
-      template: "request-received",
-      data: { locale, store: name },
+      template: link ? "confirm-request" : "request-received",
+      data: { locale, store: name, link },
     })
   } catch (notifyError) {
     req.scope.resolve(ContainerRegistrationKeys.LOGGER).warn(
@@ -152,5 +186,5 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     )
   }
 
-  res.status(201).json({ ok: true, slug })
+  res.status(201).json({ ok: true, slug, confirm: autoDelivery() })
 }

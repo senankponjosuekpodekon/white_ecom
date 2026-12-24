@@ -8,6 +8,7 @@ import type { ClientRecord } from "../../../../../utils/client-resolver"
 import { requireSuperAdmin } from "../../../utils"
 import { provisionClientWorkflow } from "../../../../../workflows/provision-client"
 import { storefrontProject } from "../../../../../utils/tenancy"
+import { setupStoreMarket } from "../../../../../utils/store-market"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import { assignClientProductsWorkflow } from "../../../../../workflows/assign-client-products"
 import { cloneClientProductsWorkflow } from "../../../../../workflows/clone-client-products"
@@ -98,7 +99,26 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-  } else if (config || content) {
+  } else {
+    const current = (client.config ?? {}) as Record<string, any>
+    if (!current.shipping_option_id && current.stock_location_id) {
+      try {
+        await setupStoreMarket(req.scope, {
+          clientId: client.id,
+          slug: client.slug,
+          stockLocationId: current.stock_location_id,
+        })
+        steps["market"] = "done"
+      } catch (error) {
+        steps["market"] = { error: (error as Error).message }
+      }
+      ;[client] = (await service.listClients(
+        { id: client.id },
+        {}
+      )) as unknown as ClientRecord[]
+    }
+  }
+  if (client.status === "active" && (config || content)) {
     await updateClientWorkflow(req.scope).run({
       input: {
         id: client.id,

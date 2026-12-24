@@ -3,7 +3,7 @@ import crypto from "crypto"
 // Short-lived signed tokens: "agent" edits one store's theme, "preview" reads
 // its draft. Neither gives any other access.
 export type ThemeToken = {
-  kind: "agent" | "preview" | "invite"
+  kind: "agent" | "preview" | "invite" | "confirm"
   owner: string
   exp: number
   publish?: boolean

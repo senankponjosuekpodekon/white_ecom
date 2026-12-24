@@ -26,6 +26,11 @@ export function OnboardingForm() {
   const [form, setForm] = useState({
     country: "",
     currency: "",
+    languages: [] as string[],
+    currencies: [] as string[],
+    rates: {} as Record<string, string>,
+    taxRate: "",
+    taxName: "",
     language: ["fr", "en", "de", "es", "pt"].includes(locale) ? locale : "en",
     internationalFee: "",
     deliveryFee: "",
@@ -45,6 +50,13 @@ export function OnboardingForm() {
     description: "",
   })
 
+  const LANGUAGES = [
+    ["fr", "Français"],
+    ["en", "English"],
+    ["de", "Deutsch"],
+    ["es", "Español"],
+    ["pt", "Português"],
+  ]
   const NICHES = [
     "fashion",
     "beauty",
@@ -61,6 +73,7 @@ export function OnboardingForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const [needsConfirm, setNeedsConfirm] = useState(false)
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -83,12 +96,26 @@ export function OnboardingForm() {
     }))
   }
 
+  const toggle = (field: "languages" | "currencies", value: string) =>
+    setForm((prev) => ({
+      ...prev,
+      [field]: prev[field].includes(value)
+        ? prev[field].filter((v) => v !== value)
+        : [...prev[field], value],
+    }))
+
+  // The CFA francs are pegged to the euro: no rate to type between them.
+  const pegged = ["eur", "xof", "xaf"]
+  const needsRate = (code: string) =>
+    !(pegged.includes(code) && pegged.includes(form.currency))
+  const extraCurrencies = form.currencies.filter((c) => c !== form.currency)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
     try {
-      await medusaClient.client.fetch("/store/onboarding", {
+      const result = await medusaClient.client.fetch<{ confirm?: boolean }>("/store/onboarding", {
         method: "POST",
         body: {
           name: form.name,
@@ -99,6 +126,15 @@ export function OnboardingForm() {
           business_model: form.productType || undefined,
           description: form.description || undefined,
           locale: form.language,
+          languages: form.languages,
+          currencies: extraCurrencies,
+          rates: Object.fromEntries(
+            extraCurrencies
+              .filter((c) => needsRate(c) && Number(form.rates[c]) > 0)
+              .map((c) => [c, Number(form.rates[c])])
+          ),
+          tax_rate: form.taxRate === "" ? undefined : Number(form.taxRate),
+          tax_name: form.taxName || undefined,
           international_fee:
             form.international && form.internationalFee !== ""
               ? Number(form.internationalFee)
@@ -116,6 +152,7 @@ export function OnboardingForm() {
           registration_number: form.registrationNumber || undefined,
         },
       })
+      setNeedsConfirm(result.confirm === true)
       setSent(true)
     } catch (err) {
       const message = err instanceof Error ? err.message : ""
@@ -131,7 +168,9 @@ export function OnboardingForm() {
         <h1 className="text-2xl font-heading font-bold mb-4 text-[var(--color-foreground)]">
           {t("successTitle")}
         </h1>
-        <p className="text-[var(--color-muted)]">{t("successText")}</p>
+        <p className="text-[var(--color-muted)]">
+          {t(needsConfirm ? "confirmText" : "successText")}
+        </p>
       </div>
     )
   }
@@ -300,18 +339,99 @@ export function OnboardingForm() {
             onChange={handleChange}
             className={inputClass}
           >
-            {[
-              ["fr", "Français"],
-              ["en", "English"],
-              ["de", "Deutsch"],
-              ["es", "Español"],
-              ["pt", "Português"],
-            ].map(([code, name]) => (
+            {LANGUAGES.map(([code, name]) => (
               <option key={code} value={code}>
                 {name}
               </option>
             ))}
           </select>
+        </div>
+        <fieldset>
+          <legend className={labelClass}>{t("otherLanguages")}</legend>
+          <div className="flex flex-wrap gap-3 text-sm text-[var(--color-foreground)]">
+            {LANGUAGES.filter(([code]) => code !== form.language).map(([code, name]) => (
+              <label key={code} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={form.languages.includes(code)}
+                  onChange={() => toggle("languages", code)}
+                />
+                {name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className={labelClass}>{t("otherCurrencies")}</legend>
+          <div className="flex flex-wrap gap-3 text-sm text-[var(--color-foreground)]">
+            {["eur", "usd", "gbp", "xof", "xaf", "cad", "chf", "ngn", "ghs", "mad"]
+              .filter((code) => CURRENCY_CODES.includes(code) && code !== form.currency)
+              .map((code) => (
+                <label key={code} className="flex items-center gap-1">
+                  <input
+                    type="checkbox"
+                    checked={form.currencies.includes(code)}
+                    disabled={!form.currencies.includes(code) && extraCurrencies.length >= 5}
+                    onChange={() => toggle("currencies", code)}
+                  />
+                  {code.toUpperCase()}
+                </label>
+              ))}
+          </div>
+        </fieldset>
+        {form.currency &&
+          extraCurrencies.filter(needsRate).map((code) => (
+            <div key={code}>
+              <label htmlFor={`ob-rate-${code}`} className={labelClass}>
+                1 {form.currency.toUpperCase()} = … {code.toUpperCase()}
+              </label>
+              <input
+                id={`ob-rate-${code}`}
+                type="number"
+                min="0"
+                step="any"
+                required
+                value={form.rates[code] ?? ""}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    rates: { ...prev.rates, [code]: e.target.value },
+                  }))
+                }
+                className={inputClass}
+              />
+            </div>
+          ))}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="ob-tax" className={labelClass}>
+              {t("taxRate")}
+            </label>
+            <input
+              id="ob-tax"
+              name="taxRate"
+              type="number"
+              min="0"
+              max="100"
+              step="any"
+              value={form.taxRate}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="ob-tax-name" className={labelClass}>
+              {t("taxName")}
+            </label>
+            <input
+              id="ob-tax-name"
+              name="taxName"
+              maxLength={20}
+              value={form.taxName}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
         </div>
         <div>
           <label htmlFor="ob-niche" className={labelClass}>

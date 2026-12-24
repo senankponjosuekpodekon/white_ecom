@@ -39,16 +39,16 @@
     "heroSubtitle": "Uma seleção cuidadosa, pensada para facilitar o seu dia a dia.",
     "cta": "Explorar o catálogo",
     "featuresTitle": "Por que nos escolher",
-    "feature1Title": "Qualidade verificada",
-    "feature1Text": "Selecionamos cada produto com cuidado.",
-    "feature2Title": "Entrega rápida",
-    "feature2Text": "Envio em até 48 h para a maioria dos pedidos.",
+    "feature1Title": "Nossa seleção",
+    "feature1Text": "Os produtos desta loja, com o preço.",
+    "feature2Title": "Entrega",
+    "feature2Text": "O frete é mostrado antes da confirmação.",
     "feature3Title": "Atendimento ao cliente",
     "feature3Text": "Uma equipe disponível para ajudar você.",
     "valueTitle": "Uma experiência de compra moderna e confiável",
     "valueText": "Nossa plataforma foi criada para oferecer rapidez, segurança e simplicidade.",
     "proofTitle": "Eles confiam em nós",
-    "ctaTitle": "Pronto para pedir?",
+    "ctaTitle": "Pronto para fazer seu pedido?",
     "ctaSubtitle": "Navegue pelo nosso catálogo e aproveite nossas ofertas hoje.",
     "ctaButton": "Ver produtos"
   },
@@ -69,8 +69,8 @@
     "filterAvailability": "Disponibilidade",
     "filterInStock": "Em estoque",
     "filterPrice": "Preço",
-    "filterMin": "Mín",
-    "filterMax": "Máx",
+    "filterMin": "Mín.",
+    "filterMax": "Máx.",
     "filterApply": "OK",
     "columnsTitle": "Colunas",
     "loadMore": "Carregar mais",
@@ -108,11 +108,11 @@
   },
   "policies": {
     "shippingTitle": "Entrega",
-    "shipping": "Política de entrega a ser concluída.",
+    "shipping": "Política de entrega em elaboração.",
     "returnsTitle": "Devoluções",
-    "returns": "Política de devoluções a ser concluída.",
+    "returns": "Política de devoluções em elaboração.",
     "privacyTitle": "Privacidade",
-    "privacy": "Política de privacidade a ser concluída."
+    "privacy": "Política de privacidade em elaboração."
   },
   "contact": {
     "title": "Contato",
@@ -125,9 +125,9 @@
   },
   "legal": {
     "mentionsTitle": "Informações legais",
-    "mentions": "Informações legais a ser concluídas.",
+    "mentions": "Informações legais em elaboração.",
     "termsTitle": "Termos de serviço",
-    "terms": "Termos de serviço a ser concluídos."
+    "terms": "Termos de serviço em elaboração."
   },
   "checkout": {
     "title": "Finalizar compra",
@@ -160,7 +160,8 @@
     "discount": "Desconto",
     "promoPlaceholder": "Cupom de desconto",
     "applyPromo": "Aplicar",
-    "removePromo": "Remover"
+    "removePromo": "Remover",
+    "taxIncluded": "Inclui {name} {rate}%: {amount}"
   },
   "consent": {
     "text": "Usamos cookies para medir o tráfego e melhorar sua experiência.",
@@ -288,7 +289,12 @@
     "address": "Endereço",
     "registration": "Número de registro",
     "language": "Idioma da loja",
-    "internationalFee": "Taxa de entrega para o exterior"
+    "internationalFee": "Taxa de entrega para o exterior",
+    "otherLanguages": "Outros idiomas da loja",
+    "otherCurrencies": "Outras moedas",
+    "taxRate": "Imposto incluído nos seus preços (%)",
+    "taxName": "Nome do imposto",
+    "confirmText": "Abra o e-mail que acabamos de enviar e confirme: sua loja será criada em seguida."
   },
   "landing": {
     "hero": {
@@ -296,11 +302,11 @@
       "title": "Sua loja online,",
       "titleAccent": "pronta para vender.",
       "subtitle": "Criamos sua loja de e-commerce completa: design, produtos, textos e pagamentos. Você só precisa cuidar das vendas.",
-      "cta": "Começar minha loja",
+      "cta": "Lançar minha loja",
       "ctaSecondary": "Ver uma demonstração",
       "stats": [
         {
-          "value": "48h",
+          "value": "48 h",
           "label": "Prazo de entrega"
         },
         {
@@ -348,12 +354,12 @@
         },
         {
           "title": "Você vende",
-          "text": "Receba seus acessos, compartilhe seu link e receba seus primeiros pedidos."
+          "text": "Receba seus dados de acesso, compartilhe seu link e receba seus primeiros pedidos."
         }
       ]
     },
     "included": {
-      "title": "Tudo o que sua loja precisa",
+      "title": "Tudo de que sua loja precisa",
       "subtitle": "Sem surpresas: cada loja entregue inclui o essencial para vender desde o primeiro dia.",
       "items": [
         "Design profissional com suas cores, logotipo e tipografia",
@@ -378,7 +384,7 @@
       "cta": "Solicitar minha loja"
     },
     "testimonials": {
-      "title": "Eles lançaram a loja deles",
+      "title": "Eles lançaram suas lojas",
       "items": []
     },
     "faq": {

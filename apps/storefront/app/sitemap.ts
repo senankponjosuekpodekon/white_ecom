@@ -27,13 +27,17 @@ export default async function sitemap() {
 
   const base = (config?.siteUrl ?? fallbackBase).replace(/\/$/, "");
 
+  const languagesOfStore = locales.filter(
+    (l) => config?.supportedLanguages.includes(l) ?? true
+  );
+
   const alternates = (path: string) => ({
     languages: Object.fromEntries(
-      locales.map((locale) => [locale, `${base}/${locale}${path}`])
+      languagesOfStore.map((locale) => [locale, `${base}/${locale}${path}`])
     ),
   });
 
-  const pages = locales.flatMap((locale) =>
+  const pages = languagesOfStore.flatMap((locale) =>
     staticPages.map((path) => ({
       url: `${base}/${locale}${path}`,
       alternates: alternates(path),
@@ -44,7 +48,7 @@ export default async function sitemap() {
   );
 
   const productPages = products.flatMap((product) =>
-    locales.map((locale) => ({
+    languagesOfStore.map((locale) => ({
       url: `${base}/${locale}/products/${product.handle}`,
       alternates: alternates(`/products/${product.handle}`),
       lastModified: new Date(),

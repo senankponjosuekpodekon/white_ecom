@@ -38,16 +38,16 @@
     "heroTitle": "Finden Sie, was Sie brauchen",
     "heroSubtitle": "Eine sorgfältige Auswahl, die Ihren Alltag leichter macht.",
     "cta": "Sortiment entdecken",
-    "featuresTitle": "Warum wir",
-    "feature1Title": "Geprüfte Qualität",
-    "feature1Text": "Wir wählen jedes Produkt sorgfältig aus.",
-    "feature2Title": "Schnelle Lieferung",
-    "feature2Text": "Die meisten Bestellungen werden innerhalb von 48 Stunden versendet.",
+    "featuresTitle": "Warum wir?",
+    "feature1Title": "Unsere Auswahl",
+    "feature1Text": "Die Produkte dieses Shops mit ihrem Preis.",
+    "feature2Title": "Lieferung",
+    "feature2Text": "Die Kosten werden vor der Bestellung angezeigt.",
     "feature3Title": "Kundenservice",
     "feature3Text": "Ein Team, das Sie unterstützt.",
     "valueTitle": "Modern und zuverlässig einkaufen",
     "valueText": "Unsere Plattform ist auf Geschwindigkeit, Sicherheit und Einfachheit ausgelegt.",
-    "proofTitle": "Sie vertrauen uns",
+    "proofTitle": "Das Vertrauen unserer Kunden",
     "ctaTitle": "Bereit zu bestellen?",
     "ctaSubtitle": "Stöbern Sie in unserem Sortiment und nutzen Sie noch heute unsere Angebote.",
     "ctaButton": "Produkte ansehen"
@@ -160,7 +160,8 @@
     "discount": "Rabatt",
     "promoPlaceholder": "Aktionscode",
     "applyPromo": "Einlösen",
-    "removePromo": "Entfernen"
+    "removePromo": "Entfernen",
+    "taxIncluded": "Enthält {rate} % {name}: {amount}"
   },
   "consent": {
     "text": "Wir verwenden Cookies, um Zugriffe zu messen und Ihr Erlebnis zu verbessern.",
@@ -194,7 +195,7 @@
     "forgotTitle": "Passwort vergessen",
     "forgotText": "Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten.",
     "forgotSend": "Link senden",
-    "forgotSent": "Falls ein Konto mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen gesendet.",
+    "forgotSent": "Falls ein Konto mit dieser E-Mail-Adresse existiert, wurde ein Link zum Zurücksetzen gesendet.",
     "backToLogin": "Zurück zur Anmeldung",
     "resetTitle": "Neues Passwort",
     "resetNewPassword": "Neues Passwort",
@@ -241,7 +242,7 @@
     "slugPlaceholder": "mein-shop",
     "slugHelp": "Nur Kleinbuchstaben, Ziffern und Bindestriche.",
     "email": "Kontakt-E-Mail",
-    "emailPlaceholder": "sie@beispiel.de",
+    "emailPlaceholder": "name@beispiel.de",
     "domain": "Domain (optional)",
     "domainPlaceholder": "mein-shop.de",
     "submit": "Anfrage senden",
@@ -288,7 +289,12 @@
     "address": "Adresse",
     "registration": "Registernummer",
     "language": "Sprache des Shops",
-    "internationalFee": "Versandkosten ins Ausland"
+    "internationalFee": "Versandkosten ins Ausland",
+    "otherLanguages": "Weitere Sprachen des Shops",
+    "otherCurrencies": "Weitere Währungen",
+    "taxRate": "In den Preisen enthaltene Steuer (%)",
+    "taxName": "Name der Steuer",
+    "confirmText": "Öffnen Sie die E-Mail, die wir Ihnen gerade gesendet haben, und bestätigen Sie: Ihr Shop wird dann sofort erstellt."
   },
   "landing": {
     "hero": {
@@ -314,7 +320,7 @@
       ]
     },
     "benefits": {
-      "title": "Warum wir",
+      "title": "Warum wir?",
       "subtitle": "Ein professioneller Shop ohne technische Hürden.",
       "items": [
         {
@@ -327,7 +333,7 @@
         },
         {
           "title": "Sie behalten die Kontrolle",
-          "text": "Produkte hinzufügen, Preise ändern, Bestellungen verfolgen: einfach und vollständig."
+          "text": "Produkte hinzufügen, Preise ändern, Bestellungen verfolgen: Die Verwaltung ist einfach und vollständig."
         },
         {
           "title": "Persönliche Betreuung",
@@ -344,7 +350,7 @@
         },
         {
           "title": "Wir bauen Ihren Shop",
-          "text": "Katalog, KI-gestützte Texte, Design und Domain: alles wird vorbereitet und geprüft."
+          "text": "Katalog, KI-gestützte Texte, Design und Domain: Alles wird vorbereitet und geprüft."
         },
         {
           "title": "Sie verkaufen",
@@ -358,7 +364,7 @@
       "items": [
         "Professionelles Design mit Ihren Farben, Ihrem Logo und Ihrer Schrift",
         "Vorausgefüllter Produktkatalog passend zu Ihrer Nische",
-        "Verkaufstexte: Startseite, Über uns, SEO",
+        "Verkaufstexte: Startseite, Über uns, SEO, AGB",
         "Sichere Zahlungen und Bestellverwaltung",
         "Eingerichtete Domain und Hosting",
         "Einfache Verwaltungsoberfläche",
@@ -378,7 +384,7 @@
       "cta": "Shop anfragen"
     },
     "testimonials": {
-      "title": "",
+      "title": "Sie haben ihren Shop gestartet",
       "items": []
     },
     "faq": {
@@ -407,9 +413,9 @@
       ]
     },
     "finalCta": {
-      "title": "Ready to sell online?",
-      "subtitle": "Describe your project in 5 minutes — we handle the rest.",
-      "cta": "Create my store now"
+      "title": "Bereit, online zu verkaufen?",
+      "subtitle": "Beschreiben Sie Ihr Projekt in 5 Minuten — wir kümmern uns um den Rest.",
+      "cta": "Jetzt meinen Shop erstellen"
     }
   },
   "slider": {

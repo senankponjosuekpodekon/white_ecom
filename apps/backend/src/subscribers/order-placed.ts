@@ -43,6 +43,28 @@ async function alertMerchant(container: SubscriberArgs["container"], orderId: st
   }
 }
 
+async function storeTax(container: SubscriberArgs["container"], orderId: string) {
+  try {
+    const query = container.resolve(ContainerRegistrationKeys.QUERY) as any
+    const { data } = await query.graph({
+      entity: "order",
+      fields: ["sales_channel_id"],
+      filters: { id: orderId },
+    })
+    const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
+    const [client] = (await service.listClients(
+      { sales_channel_id: data[0]?.sales_channel_id },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (client?.config ?? {}) as { taxRate?: number; taxName?: string }
+    return data[0]?.sales_channel_id && config.taxRate
+      ? { rate: config.taxRate, name: config.taxName || "VAT" }
+      : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export default async function orderPlacedHandler({
   event: { data },
   container,
@@ -70,6 +92,7 @@ export default async function orderPlacedHandler({
   })
 
   await alertMerchant(container, data.id)
+  const tax = await storeTax(container, data.id)
 
   if (!order?.email) {
     return
@@ -93,6 +116,7 @@ export default async function orderPlacedHandler({
         id: order.id,
         display_id: order.display_id,
         total: order.total,
+        tax,
         currency_code: order.currency_code,
         items: (order.items ?? []).map((i) => ({
           title: i.title,

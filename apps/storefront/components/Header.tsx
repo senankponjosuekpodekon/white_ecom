@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { MobileMenu } from "./MobileMenu";
+import { CurrencySwitcher } from "./CurrencySwitcher";
 import type { Locale } from "@/i18n";
 
 export async function Header({
@@ -11,7 +12,11 @@ export async function Header({
   locale,
   availableLocales,
   navItems,
+  currency,
+  currencies,
 }: {
+  currency: string;
+  currencies: string[];
   name: string;
   logoUrl?: string;
   locale: Locale;
@@ -66,6 +71,7 @@ export async function Header({
                 </Link>
               ))}
             </nav>
+            <CurrencySwitcher current={currency} currencies={currencies} />
             <LocaleSwitcher
               locale={locale}
               locales={availableLocales ?? [locale]}

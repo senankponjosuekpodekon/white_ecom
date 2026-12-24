@@ -399,6 +399,22 @@ function errorLogger(
   next()
 }
 
+// Uploaded files are served from the admin's own origin: a merchant sends
+// pictures only, never a page or a script.
+function imagesOnlyForMerchants(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const files = ((req as unknown as { files?: { mimetype: string }[] }).files ?? [])
+  const pictures = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+  if (req.tenant_context && !files.every((f) => pictures.includes(f.mimetype))) {
+    res.status(400).json({ message: "Only JPEG, PNG, WebP or GIF pictures" })
+    return
+  }
+  next()
+}
+
 export default defineMiddlewares({
   routes: [
     {
@@ -408,6 +424,11 @@ export default defineMiddlewares({
     {
       matcher: "/admin/*",
       middlewares: [authenticate("user", ["session", "bearer"]), merchantGuard],
+    },
+    {
+      method: "POST",
+      matcher: "/admin/uploads",
+      middlewares: [imagesOnlyForMerchants],
     },
     {
       matcher: "/auth/*",
@@ -450,6 +471,12 @@ export default defineMiddlewares({
       matcher: "/store/search",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "search" }),
+      ],
+    },
+    {
+      matcher: "/confirm",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "confirm" }),
       ],
     },
     {

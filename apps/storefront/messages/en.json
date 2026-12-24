@@ -39,10 +39,10 @@
     "heroSubtitle": "A curated selection designed to make your day easier.",
     "cta": "Explore catalogue",
     "featuresTitle": "Why choose us",
-    "feature1Title": "Verified quality",
-    "feature1Text": "We carefully select every product.",
-    "feature2Title": "Fast delivery",
-    "feature2Text": "Shipped within 48h for most orders.",
+    "feature1Title": "Our selection",
+    "feature1Text": "The products this shop offers, with their price.",
+    "feature2Title": "Delivery",
+    "feature2Text": "Fees are shown before you confirm.",
     "feature3Title": "Customer service",
     "feature3Text": "A team available to support you.",
     "valueTitle": "A modern and reliable shopping experience",
@@ -160,7 +160,8 @@
     "discount": "Discount",
     "promoPlaceholder": "Promo code",
     "applyPromo": "Apply",
-    "removePromo": "Remove"
+    "removePromo": "Remove",
+    "taxIncluded": "Includes {name} {rate}%: {amount}"
   },
   "consent": {
     "text": "We use cookies to measure traffic and improve your experience.",
@@ -288,7 +289,12 @@
     "address": "Address",
     "registration": "Registration number",
     "language": "Store language",
-    "internationalFee": "Delivery fee abroad"
+    "internationalFee": "Delivery fee abroad",
+    "otherLanguages": "Other store languages",
+    "otherCurrencies": "Other currencies",
+    "taxRate": "Tax included in your prices (%)",
+    "taxName": "Tax name",
+    "confirmText": "Open the email we just sent you and confirm: your store is then created right away."
   },
   "landing": {
     "hero": {

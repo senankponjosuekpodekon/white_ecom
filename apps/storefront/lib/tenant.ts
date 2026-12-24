@@ -20,7 +20,12 @@ export const getTenant = cache(async (): Promise<Tenant | null> => {
       isPlatform: process.env.NEXT_PUBLIC_IS_PLATFORM === "1",
     };
   }
-  const host = hostName((await headers()).get("host") ?? "");
+  // After a server action redirect, Next renders the target through an internal
+  // request whose Host is the server's own: the visited name is forwarded.
+  const incoming = await headers();
+  const host = hostName(
+    (incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "").split(",")[0].trim()
+  );
   const platformHosts = (process.env.PLATFORM_HOST ?? "")
     .split(",")
     .map((h) => hostName(h.trim()))

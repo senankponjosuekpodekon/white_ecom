@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { getCart } from "@/lib/cart";
 import { getStoreConfig } from "@/lib/get-store-config";
 import { initiatePaymentSession, getShippingOptions } from "@/lib/payment";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, includedTax } from "@/lib/format";
 import { countryOptions } from "@/lib/countries";
 import type { AnalyticsItem } from "@/lib/analytics";
 import { locales, defaultLocale, type Locale } from "@/i18n";
@@ -111,6 +111,15 @@ export default async function CheckoutPage({
         </h1>
         <p className="mb-6 text-[var(--color-muted)]">
           {t("total")}: {formatPrice(cart.total, cart.currency_code)}
+          {config.tax && (
+            <span className="block text-xs">
+              {t("taxIncluded", {
+                name: config.tax.name,
+                rate: config.tax.rate,
+                amount: formatPrice(includedTax(cart.total, config.tax.rate), cart.currency_code),
+              })}
+            </span>
+          )}
           {(cart.discount_total ?? 0) > 0 && (
             <span className="block text-xs">
               {t("discount")}: -{formatPrice(cart.discount_total ?? 0, cart.currency_code)}

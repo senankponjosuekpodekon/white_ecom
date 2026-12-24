@@ -44,6 +44,8 @@ services:
         value: "fr,en"
       - key: DESIGN_PRESET
         value: "modern"
+      - key: AUTO_DELIVERY
+        value: "false"
       - key: PLATFORM_BACKEND_URL
         sync: false
       - key: RESEND_API_KEY

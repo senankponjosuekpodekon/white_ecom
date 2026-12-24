@@ -34,9 +34,9 @@ const TEXT = {
     received: (s: string) => `Wir haben Ihre Anfrage für ${s} erhalten`,
     receivedBody: "Vielen Dank. Unser Team prüft sie und richtet Ihren Shop ein. Ihre Zugangsdaten erhalten Sie per E-Mail.",
     access: (s: string) => `Ihr Shop ${s} ist bereit`,
-    accessBody: (h: number) => `Wählen Sie Ihr Passwort, um Ihre Verwaltung zu öffnen. Der Link gilt ${h} Stunden und nur einmal.`,
+    accessBody: (h: number) => `Wählen Sie Ihr Passwort, um Ihren Verwaltungsbereich zu öffnen. Der Link ist ${h} Stunden gültig und kann nur einmal verwendet werden.`,
     accessButton: "Passwort wählen",
-    admin: "Ihre Verwaltung",
+    admin: "Ihr Verwaltungsbereich",
     shop: "Ihr Shop",
     reset: "Passwort zurücksetzen",
     resetBody: "Der Link gilt 15 Minuten. Falls Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail.",
@@ -44,19 +44,19 @@ const TEXT = {
   },
   es: {
     received: (s: string) => `Hemos recibido su solicitud para ${s}`,
-    receivedBody: "Gracias. Nuestro equipo la revisa y prepara su tienda. Recibirá sus accesos por correo.",
+    receivedBody: "Gracias. Nuestro equipo la está revisando y está preparando su tienda. Recibirá sus datos de acceso por correo.",
     access: (s: string) => `Su tienda ${s} está lista`,
-    accessBody: (h: number) => `Elija su contraseña para abrir su panel. Este enlace vale ${h} horas y solo se usa una vez.`,
+    accessBody: (h: number) => `Elija su contraseña para abrir su panel. Este enlace es válido durante ${h} horas y solo puede usarse una vez.`,
     accessButton: "Elegir mi contraseña",
     admin: "Su panel",
     shop: "Su tienda",
     reset: "Restablecer su contraseña",
-    resetBody: "Este enlace vale 15 minutos. Si no lo ha pedido, ignore este correo.",
+    resetBody: "Este enlace es válido durante 15 minutos. Si no lo ha solicitado, ignore este correo.",
     resetButton: "Elegir una nueva contraseña",
   },
   pt: {
     received: (s: string) => `Recebemos seu pedido para ${s}`,
-    receivedBody: "Obrigado. Nossa equipe está analisando e preparando sua loja. Você receberá seus acessos por e-mail.",
+    receivedBody: "Obrigado. Nossa equipe está analisando e preparando sua loja. Você receberá seus dados de acesso por e-mail.",
     access: (s: string) => `Sua loja ${s} está pronta`,
     accessBody: (h: number) => `Escolha sua senha para abrir seu painel. Este link vale por ${h} horas e só funciona uma vez.`,
     accessButton: "Escolher minha senha",
@@ -66,6 +66,14 @@ const TEXT = {
     resetBody: "Este link vale por 15 minutos. Se você não pediu, ignore este e-mail.",
     resetButton: "Escolher uma nova senha",
   },
+}
+
+const CONFIRM = {
+  fr: { subject: (s: string) => `Confirmez la création de ${s}`, body: "Confirmez votre adresse e-mail pour que votre boutique soit créée. Le lien est valable 48 heures. Si vous n'avez rien demandé, ignorez ce message.", button: "Confirmer" },
+  en: { subject: (s: string) => `Confirm the creation of ${s}`, body: "Confirm your email address so that your store is created. The link is valid for 48 hours. If you did not ask for it, ignore this message.", button: "Confirm" },
+  de: { subject: (s: string) => `Bestätigen Sie die Erstellung von ${s}`, body: "Bestätigen Sie Ihre E-Mail-Adresse, damit Ihr Shop erstellt wird. Der Link gilt 48 Stunden. Falls Sie nichts angefordert haben, ignorieren Sie diese Nachricht.", button: "Bestätigen" },
+  es: { subject: (s: string) => `Confirme la creación de ${s}`, body: "Confirme su correo para que se cree su tienda. El enlace es válido durante 48 horas. Si no ha solicitado nada, ignore este mensaje.", button: "Confirmar" },
+  pt: { subject: (s: string) => `Confirme a criação de ${s}`, body: "Confirme seu e-mail para que sua loja seja criada. O link vale por 48 horas. Se você não pediu nada, ignore esta mensagem.", button: "Confirmar" },
 }
 
 const ORDER = {
@@ -89,6 +97,18 @@ export function platformEmail(
   const t = TEXT[String(data.locale) as keyof typeof TEXT] ?? TEXT.en
   const store = String(data.store ?? "")
 
+  if (template === "confirm-request") {
+    const c = CONFIRM[String(data.locale) as keyof typeof CONFIRM] ?? CONFIRM.en
+    const subject = c.subject(store)
+    return {
+      subject,
+      html: layout(subject, `<p>${c.body}</p>${button(String(data.link), c.button)}`),
+    }
+  }
+  if (template === "delivery-failed") {
+    const subject = `Livraison en échec : ${store}`
+    return { subject, html: layout(subject, `<p>${escapeHtml(data.reason)}</p>`) }
+  }
   if (template === "merchant-order") {
     const o = ORDER[String(data.locale) as keyof typeof ORDER] ?? ORDER.en
     const subject = o.subject(data.number, store)

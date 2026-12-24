@@ -26,6 +26,7 @@ export type StoreConfig = {
     email?: string;
     phone?: string;
   } | null;
+  tax?: { rate: number; name: string } | null;
   whatsapp?: {
     enabled?: boolean;
     number?: string;
@@ -98,6 +99,7 @@ export const getStoreConfig = cache(async (): Promise<StoreConfig> => {
       defaultRegion: config.defaultRegion ?? defaultConfig.defaultRegion,
       shipCountries: config.shipCountries,
       seller: config.seller,
+      tax: config.tax,
       whatsapp: config.whatsapp,
       design,
       content: config.content ?? defaultConfig.content,

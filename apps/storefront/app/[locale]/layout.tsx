@@ -6,6 +6,7 @@ import { getStoreConfig } from "@/lib/get-store-config";
 import { getLocalizedContent } from "@/lib/content";
 import { notFound } from "next/navigation";
 import { getTenant, isMultiTenant } from "#tenant";
+import { visitorCurrency } from "@/lib/currency";
 import { SellerIdentity } from "@/components/SellerIdentity";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -141,6 +142,8 @@ export default async function LocaleLayout({
             locales.includes(l)
           )}
           navItems={localized.nav?.items}
+          currency={config ? await visitorCurrency(config) : "eur"}
+          currencies={config?.currencies ?? []}
         />
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ConsentGate gtagId={localized.ads?.gtagId} locale={locale} />

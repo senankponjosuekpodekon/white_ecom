@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { medusaClient } from "./medusa-client";
 import { getStoreConfig } from "./get-store-config";
 import { getRegionId } from "./regions";
+import { visitorCurrency } from "./currency";
 import type { Cart, CartAddress } from "./types";
 
 const CART_COOKIE = "cartId";
@@ -66,7 +67,7 @@ export async function createCart(): Promise<Cart> {
     {
       method: "POST",
       body: {
-        currency_code: config.defaultCurrency,
+        currency_code: await visitorCurrency(config),
         ...(regionId ? { region_id: regionId } : {}),
       },
     }

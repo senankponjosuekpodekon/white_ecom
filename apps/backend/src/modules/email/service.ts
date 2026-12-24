@@ -18,7 +18,10 @@ type Options = {
 type OrderItem = { title?: string; quantity?: number; unit_price?: number }
 
 function money(amount: number | undefined, currency: string): string {
-  return `${(amount ?? 0).toFixed(2)} ${currency.toUpperCase()}`
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: currency.toUpperCase(),
+  }).format(amount ?? 0)
 }
 
 function orderPlacedHtml(
@@ -31,6 +34,7 @@ function orderPlacedHtml(
     total?: number
     currency_code?: string
     items?: OrderItem[]
+    tax?: { rate: number; name: string }
   }
   const currency = order.currency_code ?? "eur"
   const rows = (order.items ?? [])
@@ -48,6 +52,7 @@ function orderPlacedHtml(
       <p>Commande <strong>#${order.display_id ?? ""}</strong> confirmée.</p>
       <table style="width:100%;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb">${rows}</table>
       <p style="text-align:right;font-weight:bold">Total : ${money(order.total, currency)}</p>
+      ${order.tax ? `<p style="text-align:right;font-size:13px">Dont ${escapeHtml(order.tax.name)} ${order.tax.rate} % : ${money(((order.total ?? 0) * order.tax.rate) / (100 + order.tax.rate), currency)}</p>` : ""}
       <p style="color:#6b7280;font-size:13px">Vous recevrez un nouvel email lorsque votre commande sera expédiée.</p>
     </div>`
 }

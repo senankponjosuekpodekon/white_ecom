@@ -67,10 +67,10 @@ const QuickProduct = () => {
       .then((res) => res.json())
       .then((data) => {
         const config = data.config ?? {}
-        const list: string[] = [config.defaultCurrency, ...(config.currencies ?? [])]
-          .filter(Boolean)
-          .map((code: string) => code.toLowerCase())
-        if (list.length) setCurrencies([...new Set(list)])
+        // Prices are typed in the main currency; the others follow the rates.
+        if (config.defaultCurrency) {
+          setCurrencies([config.defaultCurrency.toLowerCase()])
+        }
         if (config.defaultCurrency) {
           setForm((prev) => ({ ...prev, currency: config.defaultCurrency }))
         }
@@ -91,7 +91,10 @@ const QuickProduct = () => {
         const product = data.product
         if (!product) return
         const variant = product.variants?.[0]
-        const price = variant?.prices?.[0]
+        const price =
+          variant?.prices?.find(
+            (p: { currency_code: string }) => p.currency_code === currencies[0]
+          ) ?? variant?.prices?.[0]
         setVariantId(variant?.id ?? null)
         const meta = product.metadata ?? {}
         setForm({
@@ -108,12 +111,26 @@ const QuickProduct = () => {
         })
       })
       .catch(() => setError("Impossible de charger le produit"))
-  }, [productId])
+  }, [productId, currencies])
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  }
+
+  const uploadImage = async (file?: File) => {
+    if (!file) return
+    setError(null)
+    const body = new FormData()
+    body.append("files", file)
+    const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok || !data.files?.[0]?.url) {
+      setError(data.message ?? "Envoi de l'image refusé")
+      return
+    }
+    setForm((prev) => ({ ...prev, imageUrl: data.files[0].url }))
   }
 
   const handleTemplate = (value: string) => {
@@ -360,8 +377,14 @@ const QuickProduct = () => {
         </div>
         <div>
           <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-            URL image (optionnel)
+            Photo (fichier ou adresse)
           </label>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(e) => uploadImage(e.target.files?.[0])}
+            style={{ ...inputStyle, marginBottom: "0.5rem" }}
+          />
           <input
             name="imageUrl"
             type="url"

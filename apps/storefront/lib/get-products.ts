@@ -113,6 +113,7 @@ const fetchCatalogPage = unstable_cache(
     maxPrice,
     inStock,
     key,
+    regionId,
   }: CatalogQuery & Scope): Promise<{ products: Product[]; count: number }> => {
     const params = new URLSearchParams({ limit: String(limit) });
     if (offset > 0) params.set("offset", String(offset));
@@ -123,6 +124,7 @@ const fetchCatalogPage = unstable_cache(
     if (minPrice != null) params.set("min_price", String(minPrice));
     if (maxPrice != null) params.set("max_price", String(maxPrice));
     if (inStock) params.set("in_stock", "true");
+    if (regionId) params.set("region_id", regionId);
     const data = await medusaClient.client.fetch<{
       products: Product[];
       count?: number;

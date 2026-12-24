@@ -72,12 +72,12 @@ const TEXTS = {
     returnsPolicy: (name: string, c: string) =>
       [`Für Rücksendungen oder Reklamationen zu einer Bestellung bei ${name} wenden Sie sich an: ${c}`, `Es gelten die gesetzlichen Rechte Ihres Landes.`].join("\n\n"),
     privacyPolicy: (name: string, c: string) =>
-      [`${name} verwendet Name, Adresse, E-Mail und Telefon nur, um Bestellungen zu bearbeiten, zu liefern und zu betreuen.`, `Die Daten werden nicht verkauft. Auskunft, Berichtigung oder Löschung: ${c}`].join("\n\n"),
+      [`${name} verwendet Ihren Namen, Ihre Adresse, E-Mail-Adresse und Telefonnummer nur, um Ihre Bestellungen zu bearbeiten, zu liefern und nachzuverfolgen.`, `Die Daten werden nicht verkauft. Sie können Auskunft, Berichtigung oder Löschung verlangen: ${c}`].join("\n\n"),
     terms: (name: string, c: string) =>
-      [`Mit einer Bestellung bei ${name} werden die beim Kauf angezeigten Preise und Beschreibungen akzeptiert.`, `Es gelten die angezeigten Preise; Versandkosten werden vor Abschluss angezeigt.`, `Fragen oder Streitfälle: ${c}. Es gelten die gesetzlichen Rechte Ihres Landes.`].join("\n\n"),
+      [`Mit einer Bestellung bei ${name} akzeptieren Sie die beim Kauf angezeigten Preise und Beschreibungen.`, `Es gelten die angezeigten Preise; Versandkosten werden vor Abschluss der Bestellung angezeigt.`, `Bei Fragen oder Streitfällen wenden Sie sich an: ${c}. Es gelten die gesetzlichen Rechte Ihres Landes.`].join("\n\n"),
   },
   es: {
-    publisher: "Editor",
+    publisher: "Titular",
     address: "Dirección",
     email: "Correo",
     phone: "Teléfono",
@@ -95,14 +95,14 @@ const TEXTS = {
         .filter(Boolean)
         .join("\n\n"),
     returnsPolicy: (name: string, c: string) =>
-      [`Para una devolución o reclamación sobre un pedido de ${name}, escriba a: ${c}`, `Se aplican los derechos previstos por la ley de su país.`].join("\n\n"),
+      [`Para una devolución o reclamación sobre un pedido de ${name}, póngase en contacto: ${c}`, `Se aplican los derechos previstos por la ley de su país.`].join("\n\n"),
     privacyPolicy: (name: string, c: string) =>
-      [`${name} usa su nombre, dirección, correo y teléfono solo para tramitar, entregar y seguir sus pedidos.`, `Estos datos no se venden. Puede pedir consultarlos, corregirlos o borrarlos: ${c}`].join("\n\n"),
+      [`${name} usa su nombre, dirección, correo y teléfono solo para tramitar, entregar sus pedidos y hacer su seguimiento.`, `Estos datos no se venden. Puede pedir consultarlos, corregirlos o borrarlos: ${c}`].join("\n\n"),
     terms: (name: string, c: string) =>
-      [`Al hacer un pedido en ${name} se aceptan los precios y descripciones mostrados en el momento de la compra.`, `Los precios son los mostrados; los gastos de envío aparecen antes de confirmar.`, `Para cualquier duda o conflicto: ${c}. Se aplican los derechos previstos por la ley de su país.`].join("\n\n"),
+      [`Al hacer un pedido en ${name} se aceptan los precios y descripciones mostrados en el momento de la compra.`, `Los precios son los mostrados; los gastos de envío aparecen antes de confirmar.`, `Para cualquier duda o litigio, póngase en contacto: ${c}. Se aplican los derechos previstos por la ley de su país.`].join("\n\n"),
   },
   pt: {
-    publisher: "Editor",
+    publisher: "Responsável",
     address: "Endereço",
     email: "E-mail",
     phone: "Telefone",
@@ -122,9 +122,9 @@ const TEXTS = {
     returnsPolicy: (name: string, c: string) =>
       [`Para devolução ou reclamação sobre um pedido em ${name}, contate: ${c}`, `Aplicam-se os direitos previstos na lei do seu país.`].join("\n\n"),
     privacyPolicy: (name: string, c: string) =>
-      [`${name} usa seu nome, endereço, e-mail e telefone apenas para processar, entregar e acompanhar seus pedidos.`, `Esses dados não são vendidos. Você pode pedir para consultar, corrigir ou excluir: ${c}`].join("\n\n"),
+      [`${name} usa seu nome, endereço, e-mail e telefone apenas para processar, entregar e acompanhar seus pedidos.`, `Esses dados não são vendidos. Você pode pedir para consultá-los, corrigi-los ou excluí-los: ${c}`].join("\n\n"),
     terms: (name: string, c: string) =>
-      [`Ao fazer um pedido em ${name}, você aceita os preços e descrições exibidos no momento da compra.`, `Valem os preços exibidos; a taxa de entrega aparece antes da confirmação.`, `Dúvidas ou litígios: ${c}. Aplicam-se os direitos previstos na lei do seu país.`].join("\n\n"),
+      [`Ao fazer um pedido em ${name}, você aceita os preços e descrições exibidos no momento da compra.`, `Valem os preços exibidos; a taxa de entrega aparece antes da confirmação.`, `Em caso de dúvida ou litígio, entre em contato: ${c}. Aplicam-se os direitos previstos na lei do seu país.`].join("\n\n"),
   },
 }
 
