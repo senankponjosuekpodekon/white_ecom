@@ -10,6 +10,7 @@ const connectOrigins = [
     [
       process.env.MEDUSA_BACKEND_URL,
       process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL,
+      process.env.PUBLIC_BACKEND_ORIGIN,
       backendUrl,
     ].filter(Boolean)
   ),
@@ -20,9 +21,10 @@ const nextConfig = {
   // Stores served by one deployment call the backend through their own origin,
   // so no CORS entry is needed per domain.
   async rewrites() {
+    const target = process.env.BACKEND_PROXY_URL ?? backendUrl;
     return [
-      { source: "/medusa/store/:path*", destination: `${backendUrl}/store/:path*` },
-      { source: "/medusa/auth/:path*", destination: `${backendUrl}/auth/:path*` },
+      { source: "/medusa/store/:path*", destination: `${target}/store/:path*` },
+      { source: "/medusa/auth/:path*", destination: `${target}/auth/:path*` },
     ];
   },
   ...(process.env.VERCEL ? {} : { output: "standalone" }),
