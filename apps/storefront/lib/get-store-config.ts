@@ -26,7 +26,11 @@ export type StoreConfig = {
     email?: string;
     phone?: string;
   } | null;
-  tax?: { rate: number; name: string } | null;
+  tax?: {
+    rate: number;
+    name: string;
+    byCountry?: Record<string, number>;
+  } | null;
   whatsapp?: {
     enabled?: boolean;
     number?: string;

@@ -1,3 +1,4 @@
+import { taxFor, type TaxSettings } from "../utils/tax"
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { CLIENT_MODULE } from "../modules/client"
@@ -48,7 +49,7 @@ async function storeTax(container: SubscriberArgs["container"], orderId: string)
     const query = container.resolve(ContainerRegistrationKeys.QUERY) as any
     const { data } = await query.graph({
       entity: "order",
-      fields: ["sales_channel_id"],
+      fields: ["sales_channel_id", "shipping_address.country_code"],
       filters: { id: orderId },
     })
     const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
@@ -56,10 +57,11 @@ async function storeTax(container: SubscriberArgs["container"], orderId: string)
       { sales_channel_id: data[0]?.sales_channel_id },
       {}
     )) as unknown as ClientRecord[]
-    const config = (client?.config ?? {}) as { taxRate?: number; taxName?: string }
-    return data[0]?.sales_channel_id && config.taxRate
-      ? { rate: config.taxRate, name: config.taxName || "VAT" }
-      : undefined
+    if (!data[0]?.sales_channel_id) return undefined
+    return taxFor(
+      (client?.config ?? {}) as TaxSettings,
+      data[0].shipping_address?.country_code
+    )
   } catch {
     return undefined
   }

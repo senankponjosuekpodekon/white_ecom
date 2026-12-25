@@ -294,20 +294,21 @@
     "otherCurrencies": "Weitere Währungen",
     "taxRate": "In den Preisen enthaltene Steuer (%)",
     "taxName": "Name der Steuer",
-    "confirmText": "Öffnen Sie die E-Mail, die wir Ihnen gerade gesendet haben, und bestätigen Sie: Ihr Shop wird dann sofort erstellt."
+    "confirmText": "Öffnen Sie die E-Mail, die wir Ihnen gerade gesendet haben, und bestätigen Sie: Ihr Shop wird dann sofort erstellt.",
+    "taxRates": "Sätze je Lieferland (optional)"
   },
   "landing": {
     "hero": {
-      "badge": "Schlüsselfertiger Onlineshop — in wenigen Tagen",
+      "badge": "Schlüsselfertiger Onlineshop",
       "title": "Ihr Onlineshop,",
       "titleAccent": "bereit zum Verkaufen.",
-      "subtitle": "Wir bauen Ihren kompletten Shop: Design, Produkte, Texte und Zahlungen. Sie kümmern sich nur um den Verkauf.",
+      "subtitle": "Ihr Onlineshop entsteht aus Ihrer Anfrage: Design, Struktur und Starttexte. Fügen Sie Ihre Produkte hinzu und verkaufen Sie.",
       "cta": "Meinen Shop starten",
       "ctaSecondary": "Demo ansehen",
       "stats": [
         {
-          "value": "48 h",
-          "label": "Lieferzeit"
+          "value": "Auto",
+          "label": "Erstellung nach Bestätigung der E-Mail"
         },
         {
           "value": "100 %",
@@ -324,12 +325,12 @@
       "subtitle": "Ein professioneller Shop ohne technische Hürden.",
       "items": [
         {
-          "title": "Schnelle Lieferung",
-          "text": "Ihr Shop ist in Tagen online, nicht in Monaten. Sie geben frei, wir liefern."
+          "title": "Automatische Einrichtung",
+          "text": "Bestätigen Sie Ihre E-Mail: Der Shop wird erstellt und Sie erhalten Ihre Zugangsdaten."
         },
         {
           "title": "Alles inklusive",
-          "text": "Design, Katalog, Texte, Zahlungen, Domain: Alles wird für Sie eingerichtet."
+          "text": "Design, Starttexte, Bestellverwaltung und Shop-Adresse."
         },
         {
           "title": "Sie behalten die Kontrolle",
@@ -349,12 +350,12 @@
           "text": "Formular ausfüllen: Name, Nische, Farben, Logo. 5 Minuten genügen."
         },
         {
-          "title": "Wir bauen Ihren Shop",
-          "text": "Katalog, KI-gestützte Texte, Design und Domain: Alles wird vorbereitet und geprüft."
+          "title": "Ihr Shop wird erstellt",
+          "text": "Design, Seiten und Starttexte werden automatisch vorbereitet."
         },
         {
           "title": "Sie verkaufen",
-          "text": "Zugang erhalten, Link teilen und die ersten Bestellungen annehmen."
+          "text": "Sie erhalten Ihre Zugangsdaten, fügen Produkte hinzu und teilen Ihren Link."
         }
       ]
     },
@@ -362,14 +363,14 @@
       "title": "Alles, was Ihr Shop braucht",
       "subtitle": "Keine Überraschungen: Jeder Shop enthält das Wesentliche, um ab dem ersten Tag zu verkaufen.",
       "items": [
-        "Professionelles Design mit Ihren Farben, Ihrem Logo und Ihrer Schrift",
-        "Vorausgefüllter Produktkatalog passend zu Ihrer Nische",
-        "Verkaufstexte: Startseite, Über uns, SEO, AGB",
-        "Sichere Zahlungen und Bestellverwaltung",
-        "Eingerichtete Domain und Hosting",
-        "Einfache Verwaltungsoberfläche",
-        "Mehrsprachiger Shop",
-        "Betreuung und Anpassungen nach der Lieferung"
+        "Design mit Ihren Farben und Ihrem Logo",
+        "Ein Katalog, den Sie einfach befüllen",
+        "Starttexte: Startseite, Impressum, AGB",
+        "Bestellverwaltung",
+        "Eigene Shop-Adresse",
+        "Einfacher Verwaltungsbereich",
+        "Mehrere Sprachen und Währungen",
+        "Steuer je nach Lieferland ausgewiesen"
       ]
     },
     "pricing": {
@@ -377,7 +378,7 @@
       "price": "Auf Anfrage",
       "note": "Ein Preis passend zu Ihrem Projekt — sprechen wir darüber.",
       "points": [
-        "Schnelle Lieferung",
+        "Automatische Einrichtung",
         "Überarbeitungen inklusive",
         "Kein verstecktes Abo"
       ],
@@ -391,8 +392,8 @@
       "title": "Häufige Fragen",
       "items": [
         {
-          "q": "Wie schnell wird mein Shop geliefert?",
-          "a": "Wenige Werktage nach Freigabe Ihrer Anfrage. Wir benachrichtigen Sie, sobald er online ist."
+          "q": "Wie wird mein Shop bereitgestellt?",
+          "a": "Sie füllen das Formular aus und bestätigen Ihre E-Mail. Dann wird der Shop erstellt und Sie erhalten Ihre Zugangsdaten."
         },
         {
           "q": "Brauche ich technische Kenntnisse?",
@@ -408,7 +409,7 @@
         },
         {
           "q": "Wie entstehen die Texte?",
-          "a": "Unser KI-Modul schreibt sie anhand Ihres Namens und Ihrer Nische in Ihren Sprachen. Sie können alles anpassen."
+          "a": "Starttexte werden aus Ihren Angaben erstellt. Prüfen und passen Sie sie an, besonders die AGB."
         }
       ]
     },

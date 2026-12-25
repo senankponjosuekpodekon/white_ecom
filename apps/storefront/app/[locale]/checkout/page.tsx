@@ -98,6 +98,10 @@ export default async function CheckoutPage({
     locale
   );
 
+  // The delivery country decides the rate once the address is known.
+  const country = cart.shipping_address?.country_code?.toLowerCase() ?? "";
+  const taxRate = config.tax?.byCountry?.[country] ?? config.tax?.rate ?? 0;
+
   return (
     <main className="min-h-screen p-8 section-gradient">
       <AnalyticsBeginCheckout
@@ -111,12 +115,12 @@ export default async function CheckoutPage({
         </h1>
         <p className="mb-6 text-[var(--color-muted)]">
           {t("total")}: {formatPrice(cart.total, cart.currency_code)}
-          {config.tax && (
+          {config.tax && taxRate > 0 && (
             <span className="block text-xs">
               {t("taxIncluded", {
                 name: config.tax.name,
-                rate: config.tax.rate,
-                amount: formatPrice(includedTax(cart.total, config.tax.rate), cart.currency_code),
+                rate: taxRate,
+                amount: formatPrice(includedTax(cart.total, taxRate), cart.currency_code),
               })}
             </span>
           )}

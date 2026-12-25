@@ -31,6 +31,7 @@ export function OnboardingForm() {
     rates: {} as Record<string, string>,
     taxRate: "",
     taxName: "",
+    taxRates: "",
     language: ["fr", "en", "de", "es", "pt"].includes(locale) ? locale : "en",
     internationalFee: "",
     deliveryFee: "",
@@ -135,6 +136,7 @@ export function OnboardingForm() {
           ),
           tax_rate: form.taxRate === "" ? undefined : Number(form.taxRate),
           tax_name: form.taxName || undefined,
+          tax_rates: form.taxRates || undefined,
           international_fee:
             form.international && form.internationalFee !== ""
               ? Number(form.internationalFee)
@@ -432,6 +434,20 @@ export function OnboardingForm() {
               className={inputClass}
             />
           </div>
+        </div>
+        <div>
+          <label htmlFor="ob-tax-rates" className={labelClass}>
+            {t("taxRates")}
+          </label>
+          <input
+            id="ob-tax-rates"
+            name="taxRates"
+            placeholder="FR=20, DE=19"
+            maxLength={1000}
+            value={form.taxRates}
+            onChange={handleChange}
+            className={inputClass}
+          />
         </div>
         <div>
           <label htmlFor="ob-niche" className={labelClass}>

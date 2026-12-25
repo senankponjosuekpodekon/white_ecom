@@ -9,6 +9,7 @@ type Settings = {
   rates: Record<string, string>
   taxRate: string
   taxName: string
+  taxRates: string
 }
 
 const DeliveryPage = () => {
@@ -26,6 +27,7 @@ const DeliveryPage = () => {
         rates: Object.fromEntries(Object.entries(d.rates).map(([k, v]) => [k, String(v)])),
         taxRate: String(d.tax_rate),
         taxName: d.tax_name,
+        taxRates: d.tax_rates,
       })
     })
   }, [])
@@ -44,6 +46,7 @@ const DeliveryPage = () => {
         ),
         tax_rate: Number(form.taxRate || 0),
         tax_name: form.taxName,
+        tax_rates: form.taxRates,
       }),
     })
     if (res.ok) toast.success("Réglages enregistrés")
@@ -73,6 +76,7 @@ const DeliveryPage = () => {
           )}
           {field("tax", "Taxe incluse dans vos prix (%)", form.taxRate, (taxRate) => setForm({ ...form, taxRate }))}
           {field("taxName", "Nom de la taxe (TVA, VAT, IVA…)", form.taxName, (taxName) => setForm({ ...form, taxName }), "text")}
+          {field("taxRates", "Taux par pays de livraison (ex. FR=20, DE=19)", form.taxRates, (taxRates) => setForm({ ...form, taxRates }), "text")}
           <Button onClick={save}>Enregistrer</Button>
         </>
       )}

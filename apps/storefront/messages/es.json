@@ -294,20 +294,21 @@
     "otherCurrencies": "Otras monedas",
     "taxRate": "Impuesto incluido en sus precios (%)",
     "taxName": "Nombre del impuesto",
-    "confirmText": "Abra el correo que acabamos de enviarle y confirme: su tienda se creará enseguida."
+    "confirmText": "Abra el correo que acabamos de enviarle y confirme: su tienda se creará enseguida.",
+    "taxRates": "Tipos por país de entrega (opcional)"
   },
   "landing": {
     "hero": {
-      "badge": "Tienda llave en mano: entregada en pocos días",
+      "badge": "Tienda online llave en mano",
       "title": "Su tienda en línea,",
       "titleAccent": "lista para vender.",
-      "subtitle": "Creamos su tienda de comercio electrónico completa: diseño, productos, textos y pagos. Usted solo se encarga de sus ventas.",
+      "subtitle": "Su tienda online se crea a partir de su solicitud: diseño, estructura y textos iniciales. Añada sus productos y venda.",
       "cta": "Lanzar mi tienda",
       "ctaSecondary": "Ver una demo",
       "stats": [
         {
-          "value": "48 h",
-          "label": "Plazo de entrega"
+          "value": "Auto",
+          "label": "Creada al confirmar su correo"
         },
         {
           "value": "100 %",
@@ -324,12 +325,12 @@
       "subtitle": "Una tienda profesional sin la complejidad técnica.",
       "items": [
         {
-          "title": "Entrega rápida",
-          "text": "Su tienda estará en línea en días, no en meses. Usted aprueba, nosotros la entregamos."
+          "title": "Creación automática",
+          "text": "Confirme su correo: se crea la tienda y recibe sus datos de acceso."
         },
         {
           "title": "Todo incluido",
-          "text": "Diseño, catálogo, textos, pagos y dominio: todo queda configurado para usted."
+          "text": "Diseño, textos iniciales, gestión de pedidos y dirección de tienda."
         },
         {
           "title": "Usted tiene el control",
@@ -349,12 +350,12 @@
           "text": "Complete el formulario: nombre, nicho, colores, logotipo. Bastan 5 minutos."
         },
         {
-          "title": "Construimos su tienda",
-          "text": "Catálogo, contenidos redactados con IA, diseño y dominio: todo queda preparado y validado."
+          "title": "Su tienda se crea",
+          "text": "El diseño, las páginas y los textos iniciales se preparan automáticamente."
         },
         {
           "title": "Usted vende",
-          "text": "Reciba sus datos de acceso, comparta su enlace y cobre sus primeros pedidos."
+          "text": "Reciba sus accesos, añada productos y comparta su enlace."
         }
       ]
     },
@@ -362,14 +363,14 @@
       "title": "Todo lo que su tienda necesita",
       "subtitle": "Sin sorpresas: cada tienda entregada incluye lo esencial para vender desde el primer día.",
       "items": [
-        "Diseño profesional con sus colores, logotipo y tipografía",
-        "Catálogo de productos precargado según su nicho",
-        "Textos de venta redactados: inicio, sobre nosotros, SEO, términos",
-        "Pagos seguros y gestión de pedidos",
-        "Dominio y alojamiento configurados",
-        "Panel de administración sencillo para gestionarlo todo",
-        "Tienda bilingüe: español / inglés",
-        "Soporte y ajustes después de la entrega"
+        "Diseño con sus colores y su logo",
+        "Un catálogo fácil de completar",
+        "Textos iniciales: inicio, aviso legal, condiciones",
+        "Gestión de pedidos",
+        "Dirección de tienda propia",
+        "Panel de administración sencillo",
+        "Varios idiomas y monedas",
+        "Impuesto mostrado según el país de entrega"
       ]
     },
     "pricing": {
@@ -377,7 +378,7 @@
       "price": "A convenir",
       "note": "Precio adaptado a su proyecto: hablemos.",
       "points": [
-        "Entrega rápida garantizada",
+        "Creación automática",
         "Revisiones incluidas",
         "Sin suscripciones ocultas"
       ],
@@ -391,8 +392,8 @@
       "title": "Preguntas frecuentes",
       "items": [
         {
-          "q": "¿En cuánto tiempo entregan mi tienda?",
-          "a": "Unos pocos días hábiles una vez aprobada su solicitud. Le avisamos en cuanto esté en línea."
+          "q": "¿Cómo se entrega mi tienda?",
+          "a": "Rellene el formulario y confirme su correo. Entonces se crea la tienda y recibe sus datos de acceso."
         },
         {
           "q": "¿Necesito conocimientos técnicos?",
@@ -408,7 +409,7 @@
         },
         {
           "q": "¿Cómo se redactan los textos?",
-          "a": "Nuestro módulo de IA redacta sus contenidos a partir de su nombre y su nicho, en sus idiomas. Puede ajustarlo todo."
+          "a": "Se preparan textos iniciales con sus datos. Revíselos y adáptelos, sobre todo las condiciones."
         }
       ]
     },

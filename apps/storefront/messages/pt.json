@@ -294,20 +294,21 @@
     "otherCurrencies": "Outras moedas",
     "taxRate": "Imposto incluído nos seus preços (%)",
     "taxName": "Nome do imposto",
-    "confirmText": "Abra o e-mail que acabamos de enviar e confirme: sua loja será criada em seguida."
+    "confirmText": "Abra o e-mail que acabamos de enviar e confirme: sua loja será criada em seguida.",
+    "taxRates": "Taxas por país de entrega (opcional)"
   },
   "landing": {
     "hero": {
-      "badge": "Loja pronta para usar — entregue em poucos dias",
+      "badge": "Loja virtual pronta",
       "title": "Sua loja online,",
       "titleAccent": "pronta para vender.",
-      "subtitle": "Criamos sua loja de e-commerce completa: design, produtos, textos e pagamentos. Você só precisa cuidar das vendas.",
+      "subtitle": "Sua loja virtual é criada a partir do seu pedido: design, estrutura e textos iniciais. Adicione seus produtos e venda.",
       "cta": "Lançar minha loja",
       "ctaSecondary": "Ver uma demonstração",
       "stats": [
         {
-          "value": "48 h",
-          "label": "Prazo de entrega"
+          "value": "Auto",
+          "label": "Criada após a confirmação do e-mail"
         },
         {
           "value": "100%",
@@ -324,12 +325,12 @@
       "subtitle": "Uma loja profissional sem a complexidade técnica.",
       "items": [
         {
-          "title": "Entrega rápida",
-          "text": "Sua loja estará no ar em dias, não em meses. Você aprova, nós entregamos."
+          "title": "Criação automática",
+          "text": "Confirme seu e-mail: a loja é criada e você recebe seus dados de acesso."
         },
         {
           "title": "Tudo incluído",
-          "text": "Design, catálogo, textos, pagamentos e domínio: tudo é configurado para você."
+          "text": "Design, textos iniciais, gestão de pedidos e endereço da loja."
         },
         {
           "title": "Você mantém o controle",
@@ -349,12 +350,12 @@
           "text": "Preencha o formulário: nome, nicho, cores, logotipo. Leva 5 minutos."
         },
         {
-          "title": "Construímos sua loja",
-          "text": "Catálogo, conteúdos escritos por IA, design e domínio: tudo é preparado e validado."
+          "title": "Sua loja é criada",
+          "text": "Design, páginas e textos iniciais são preparados automaticamente."
         },
         {
           "title": "Você vende",
-          "text": "Receba seus dados de acesso, compartilhe seu link e receba seus primeiros pedidos."
+          "text": "Receba o acesso, adicione produtos e compartilhe seu link."
         }
       ]
     },
@@ -362,14 +363,14 @@
       "title": "Tudo de que sua loja precisa",
       "subtitle": "Sem surpresas: cada loja entregue inclui o essencial para vender desde o primeiro dia.",
       "items": [
-        "Design profissional com suas cores, logotipo e tipografia",
-        "Catálogo de produtos pré-preenchido de acordo com seu nicho",
-        "Textos de venda escritos: início, sobre, SEO, termos",
-        "Pagamentos seguros e gestão de pedidos",
-        "Domínio e hospedagem configurados",
-        "Painel administrativo simples para gerenciar tudo",
-        "Loja bilíngue: português / inglês",
-        "Suporte e ajustes após a entrega"
+        "Design com suas cores e seu logo",
+        "Um catálogo fácil de preencher",
+        "Textos iniciais: início, informações legais, condições",
+        "Gestão de pedidos",
+        "Endereço próprio da loja",
+        "Painel de administração simples",
+        "Vários idiomas e moedas",
+        "Imposto exibido conforme o país de entrega"
       ]
     },
     "pricing": {
@@ -377,7 +378,7 @@
       "price": "Sob consulta",
       "note": "Preço adaptado ao seu projeto — vamos conversar.",
       "points": [
-        "Entrega rápida garantida",
+        "Criação automática",
         "Revisões incluídas",
         "Sem assinatura oculta"
       ],
@@ -391,8 +392,8 @@
       "title": "Perguntas frequentes",
       "items": [
         {
-          "q": "Em quanto tempo minha loja é entregue?",
-          "a": "Alguns dias úteis após a aprovação da sua solicitação. Avisamos assim que estiver no ar."
+          "q": "Como minha loja é entregue?",
+          "a": "Preencha o formulário e confirme seu e-mail. A loja é criada e você recebe seus dados de acesso."
         },
         {
           "q": "Preciso ter conhecimentos técnicos?",
@@ -408,7 +409,7 @@
         },
         {
           "q": "Como os textos são escritos?",
-          "a": "Nosso módulo de IA escreve seus conteúdos a partir do seu nome e nicho, nos seus idiomas. Você pode ajustar tudo."
+          "a": "Textos iniciais são preparados com os seus dados. Revise e adapte, principalmente as condições."
         }
       ]
     },

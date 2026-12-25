@@ -100,9 +100,14 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
           phone: fileConfig.phone,
         }
       : null,
-    tax: fileConfig.taxRate
-      ? { rate: Number(fileConfig.taxRate), name: (fileConfig.taxName as string) || "VAT" }
-      : null,
+    tax:
+      fileConfig.taxRate || fileConfig.taxRates
+        ? {
+            rate: Number(fileConfig.taxRate ?? 0),
+            name: (fileConfig.taxName as string) || "VAT",
+            byCountry: (fileConfig.taxRates as Record<string, number>) ?? {},
+          }
+        : null,
     design: resolvedDesign,
     content,
   })

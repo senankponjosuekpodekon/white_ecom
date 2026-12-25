@@ -6,6 +6,7 @@ import type ClientModuleService from "../../../modules/client/service"
 import { resolveRates } from "../../../utils/currency"
 import { autoDelivery } from "../../../utils/deliver-store"
 import { backendUrl } from "../../../utils/invite"
+import { parseTaxRates } from "../../../utils/tax"
 import { signThemeToken } from "../../../utils/theme-token"
 import { RESERVED_SLUGS } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
@@ -34,6 +35,7 @@ const requestSchema = z.object({
   rates: z.record(z.string(), z.number().positive().max(1_000_000)).optional(),
   tax_rate: z.number().min(0).max(100).optional(),
   tax_name: z.string().max(20).optional(),
+  tax_rates: z.string().max(1000).optional(),
   phone: z.string().max(40).optional(),
   legal_name: z.string().max(160).optional(),
   address: z.string().max(300).optional(),
@@ -100,6 +102,14 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (extra.languages?.length) config["supportedLanguages"] = extra.languages
   if (extra.tax_rate) config["taxRate"] = extra.tax_rate
   if (extra.tax_name) config["taxName"] = extra.tax_name
+  if (extra.tax_rates?.trim()) {
+    const taxRates = parseTaxRates(extra.tax_rates)
+    if (!taxRates) {
+      res.status(400).json({ error: "Invalid tax rates, expected FR=20, DE=19" })
+      return
+    }
+    config["taxRates"] = taxRates
+  }
   if (extra.currencies?.length) {
     const main = (extra.currency ?? "eur").toLowerCase()
     const wanted = extra.currencies.map((c) => c.toLowerCase()).filter((c) => c !== main)
