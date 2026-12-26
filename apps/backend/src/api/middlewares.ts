@@ -4,11 +4,18 @@ import type {
   MedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createIpRateLimiter } from "../utils/rate-limit"
+import { paymentSettings } from "../utils/shop-payments"
+import { resolveRequestClient } from "../utils/client-resolver"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
+import { classifyAdminRoute } from "../utils/merchant-access"
+import { channelProductIds } from "../utils/channel-products"
 import type { ClientRecord } from "../utils/client-resolver"
+import { REVIEW_MODULE } from "../modules/review"
+import { isValidImageUpload } from "../utils/image-upload"
+import type ReviewModuleService from "../modules/review/service"
 
 // Reject store calls whose publishable key belongs to a tenant that is no
 // longer active (suspended/rejected/failed). Keys not owned by a tenant
@@ -48,7 +55,12 @@ async function activeTenantGuard(
 // sales channel: list reads get a forced sales_channel_id filter and detail
 // reads/writes are checked against the tenant's channel.
 
-type TenantContext = { clientId: string; salesChannelId: string | null }
+type TenantContext = {
+  clientId: string
+  salesChannelId: string | null
+  // Super-admin browsing a tenant: scoped views, but no route is denied.
+  impersonated?: boolean
+}
 
 declare module "@medusajs/framework/http" {
   interface MedusaRequest {
@@ -90,8 +102,7 @@ async function resolveTenantContext(
   if (authContext?.actor_type !== "user" || !authContext.actor_id) {
     return null
   }
-  try {
-    const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+  const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
 
     // God-mode: a super-admin sends x-admin-client: <id|slug> to operate
     // inside a tenant's scope (same filters as a merchant of that tenant).
@@ -112,6 +123,7 @@ async function resolveTenantContext(
         req.tenant_context = {
           clientId: client.id,
           salesChannelId: client.sales_channel_id ?? null,
+          impersonated: true,
         }
         return req.tenant_context
       }
@@ -134,211 +146,78 @@ async function resolveTenantContext(
     )) as unknown as ClientRecord[]
     const client = clients[0]
     if (!client) {
-      return null
+      throw new Error("Merchant bound to an unknown tenant")
     }
     req.tenant_context = {
       clientId: client.id,
       salesChannelId: client.sales_channel_id ?? null,
     }
     return req.tenant_context
-  } catch {
-    return null
-  }
 }
 
-async function tenantContext(
+// Inventory scope: an item belongs to the merchant when every variant linked to
+// it is a product of the merchant's sales channel. SKUs are not used: they are
+// optional and can be identical from one store to another.
+async function inventoryLinks(
   req: MedusaRequest,
-  res: MedusaResponse,
-  next: MedusaNextFunction
-) {
-  await resolveTenantContext(req)
-  next()
-}
-
-// "/admin/products/prod_1/variants" -> "prod_1", null when the path is the
-// collection itself.
-function resourceId(req: MedusaRequest, prefix: string): string | null {
-  const rest = req.path.slice(prefix.length).split("/").filter(Boolean)
-  return rest[0] ?? null
-}
-
-async function scopeProducts(
-  req: MedusaRequest,
-  res: MedusaResponse,
-  next: MedusaNextFunction
-) {
-  const tenant = await resolveTenantContext(req)
-  if (!tenant || !tenant.salesChannelId) {
-    next()
-    return
-  }
-
-  const id = resourceId(req, "/admin/products")
-  if (!id) {
-    // Collection endpoints: force the channel filter on reads; a product a
-    // merchant creates goes straight into their channel.
-    if (req.method === "GET") {
-      req.query.sales_channel_id = tenant.salesChannelId
-    } else if (req.method === "POST") {
-      const body = req.body as { sales_channels?: { id: string }[] }
-      if (!body?.sales_channels?.length) {
-        body.sales_channels = [{ id: tenant.salesChannelId }]
-      }
-    }
-    next()
-    return
-  }
-
-  // Detail endpoints: the product must be linked to the tenant's channel.
-  try {
-    const productModule = req.scope.resolve(Modules.PRODUCT) as {
-      listProducts: (
-        filters: Record<string, unknown>,
-        config?: { select?: string[] }
-      ) => Promise<{ id: string }[]>
-    }
-    const rows = await productModule.listProducts(
-      { id, sales_channels: { id: tenant.salesChannelId } },
-      { select: ["id"] }
-    )
-    if (!rows.length) {
-      res.status(403).json({ message: "Product outside your sales channel" })
-      return
-    }
-  } catch {
-    res.status(500).json({ message: "Tenant scoping failed" })
-    return
-  }
-  next()
-}
-
-async function scopeOrders(
-  req: MedusaRequest,
-  res: MedusaResponse,
-  next: MedusaNextFunction
-) {
-  const tenant = await resolveTenantContext(req)
-  if (!tenant || !tenant.salesChannelId) {
-    next()
-    return
-  }
-
-  const id = resourceId(req, "/admin/orders")
-  if (!id) {
-    if (req.method === "GET") {
-      // AdminGetOrdersParams requires an array — a bare string fails Zod
-      // validation with a 400.
-      req.query.sales_channel_id = [tenant.salesChannelId]
-    }
-    next()
-    return
-  }
-
-  try {
-    const orderModule = req.scope.resolve(Modules.ORDER) as {
-      retrieveOrder: (id: string) => Promise<{ sales_channel_id?: string | null }>
-    }
-    const order = await orderModule.retrieveOrder(id)
-    if (order.sales_channel_id !== tenant.salesChannelId) {
-      res.status(403).json({ message: "Order outside your sales channel" })
-      return
-    }
-  } catch {
-    res.status(404).json({ message: "Order not found" })
-    return
-  }
-  next()
-}
-
-// Merchant isolation: resources Medusa cannot scope to a sales channel
-// (sales channels themselves, customers, API keys, invites, users) are
-// denied outright for tenant-bound users — reading them would leak other
-// tenants' data. /admin/users/me stays open so every user can read and
-// update their own profile. Inventory and stock locations are handled by
-// dedicated scoped middlewares instead.
-const MERCHANT_DENIED_PREFIXES = [
-  "/admin/sales-channels",
-  "/admin/customers",
-  "/admin/api-keys",
-  "/admin/publishable-api-keys",
-  "/admin/invites",
-  "/admin/users",
-]
-
-// Inventory scope: an inventory item belongs to the merchant when its sku
-// matches one of the merchant's product variants (Medusa copies the variant
-// sku onto the item at creation). Reads get a forced sku filter; detail and
-// mutations are checked against the same set.
-async function tenantInventorySkus(
-  req: MedusaRequest,
-  tenant: TenantContext
-): Promise<Set<string>> {
-  const productModule = req.scope.resolve(Modules.PRODUCT) as {
-    listProducts: (
-      filters: Record<string, unknown>,
-      config?: { select?: string[] }
-    ) => Promise<{ id: string }[]>
-    listProductVariants: (
-      filters: Record<string, unknown>,
-      config?: { select?: string[] }
-    ) => Promise<{ id: string; sku?: string | null }[]>
-  }
-  const products = await productModule.listProducts(
-    { sales_channels: { id: tenant.salesChannelId } },
-    { select: ["id"] }
-  )
-  const productIds = products.map((p) => p.id)
-  if (!productIds.length) {
-    return new Set()
-  }
-  const variants = await productModule.listProductVariants(
-    { product_id: productIds },
-    { select: ["id", "sku"] }
-  )
-  return new Set(
-    variants
-      .map((v) => v.sku)
-      .filter((sku): sku is string => typeof sku === "string" && !!sku)
-  )
+  filters: Record<string, unknown>
+): Promise<{ inventory_item_id: string; variant_id: string }[]> {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as any
+  const { data } = await query.graph({
+    entity: "product_variant_inventory_item",
+    fields: ["inventory_item_id", "variant_id"],
+    filters,
+  })
+  return data
 }
 
 async function scopeInventoryItems(
   req: MedusaRequest,
   res: MedusaResponse,
-  next: MedusaNextFunction
+  next: MedusaNextFunction,
+  tenant: TenantContext,
+  id: string | null
 ) {
-  const tenant = await resolveTenantContext(req)
-  if (!tenant || !tenant.salesChannelId) {
-    next()
-    return
-  }
-
   try {
-    const skus = await tenantInventorySkus(req, tenant)
-    const id = resourceId(req, "/admin/inventory-items")
+    const productModule = req.scope.resolve(Modules.PRODUCT) as {
+      listProductVariants: (
+        filters: Record<string, unknown>,
+        config?: { select?: string[]; take?: number | null }
+      ) => Promise<{ id: string }[]>
+    }
+    const productIds = await channelProductIds(req.scope, [tenant.salesChannelId!])
+    const own = new Set(
+      productIds.length
+        ? (
+            await productModule.listProductVariants(
+              { product_id: productIds },
+              { select: ["id"], take: null }
+            )
+          ).map((v) => v.id)
+        : []
+    )
 
     if (!id) {
-      // Collection: reads filtered by the merchant's skus; inventory items
-      // are created through products, not directly.
-      if (req.method === "GET") {
-        req.query.sku = skus.size ? [...skus] : ["__no_tenant_sku__"]
-      } else {
+      // Collection: reads limited to the merchant's items; inventory items are
+      // created through products, not directly.
+      if (req.method !== "GET") {
         res
           .status(403)
           .json({ message: "Inventory items are managed through products" })
         return
       }
+      const links = own.size
+        ? await inventoryLinks(req, { variant_id: [...own] })
+        : []
+      req.query.id = links.length
+        ? links.map((l) => l.inventory_item_id)
+        : ["__no_tenant_item__"]
       next()
       return
     }
 
-    // Detail (item, location_levels…): the item's sku must be one of the
-    // merchant's variant skus.
-    const inventoryModule = req.scope.resolve(Modules.INVENTORY) as {
-      retrieveInventoryItem: (id: string) => Promise<{ sku?: string | null }>
-    }
-    const item = await inventoryModule.retrieveInventoryItem(id)
-    if (!item.sku || !skus.has(item.sku)) {
+    const links = await inventoryLinks(req, { inventory_item_id: id })
+    if (!links.length || !links.every((l) => own.has(l.variant_id))) {
       res.status(403).json({ message: "Inventory item outside your products" })
       return
     }
@@ -354,14 +233,10 @@ async function scopeInventoryItems(
 async function scopeStockLocations(
   req: MedusaRequest,
   res: MedusaResponse,
-  next: MedusaNextFunction
-) {
-  const tenant = await resolveTenantContext(req)
-  if (!tenant) {
-    next()
-    return
-  }
-  if (req.method !== "GET") {
+  next: MedusaNextFunction,
+  tenant: TenantContext,
+  id: string | null
+) {  if (req.method !== "GET") {
     res
       .status(403)
       .json({ message: "Stock locations are managed by the platform" })
@@ -378,8 +253,7 @@ async function scopeStockLocations(
       clients[0]?.config as { stock_location_id?: string } | undefined
     )?.stock_location_id
 
-    const id = resourceId(req, "/admin/stock-locations")
-    if (!id) {
+        if (!id) {
       req.query.id = [locationId ?? "__no_tenant_location__"]
       next()
       return
@@ -394,28 +268,182 @@ async function scopeStockLocations(
   }
 }
 
-async function denyMerchantPaths(
+
+// Shipping options: a merchant needs to read the delivery choices created for
+// their own shop when fulfilling an order, never another shop's options.
+async function scopeShippingOptions(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction,
+  tenant: TenantContext,
+  id: string | null
+) {
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    res.status(403).json({ message: "Shipping options are managed by the platform" })
+    return
+  }
+
+  try {
+    const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+    const clients = (await service.listClients(
+      { id: tenant.clientId },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (clients[0]?.config ?? {}) as {
+      shipping_option_id?: string
+      international_option_id?: string
+    }
+    const own = [config.shipping_option_id, config.international_option_id].filter(
+      (value): value is string => !!value
+    )
+
+    if (!id) {
+      req.query.id = own.length ? own : ["__no_tenant_shipping_option__"]
+      next()
+      return
+    }
+    if (!own.includes(id)) {
+      res.status(403).json({ message: "Shipping option outside your store" })
+      return
+    }
+    next()
+  } catch {
+    res.status(500).json({ message: "Tenant scoping failed" })
+  }
+}
+
+const forbid = (res: MedusaResponse, message: string) => {
+  res.status(403).json({ message })
+}
+
+// Single guard for /admin/*: resolves the tenant, then applies the merchant
+// policy. Any failure denies the request.
+async function merchantGuard(
   req: MedusaRequest,
   res: MedusaResponse,
   next: MedusaNextFunction
 ) {
-  const tenant = await resolveTenantContext(req)
-  if (!tenant) {
+  try {
+    const tenant = await resolveTenantContext(req)
+    if (!tenant) {
+      next()
+      return
+    }
+
+    const { rule, id } = classifyAdminRoute(req.method, req.originalUrl)
+    if (rule === "deny") {
+      if (tenant.impersonated) {
+        next()
+        return
+      }
+      forbid(res, "Reserved for the platform administrator")
+      return
+    }
+    if (rule === "allow") {
+      const path = req.originalUrl.split("?")[0].toLowerCase()
+      if (
+        path === "/admin/users/me" &&
+        !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
+        "metadata" in ((req.body ?? {}) as Record<string, unknown>)
+      ) {
+        forbid(res, "Profile metadata is managed by the platform")
+        return
+      }
+      if (!tenant.salesChannelId && !tenant.impersonated) {
+        // Analytics and friends would otherwise be unfiltered.
+        if (req.originalUrl.toLowerCase().startsWith("/admin/analytics")) {
+          forbid(res, "No sales channel for this store")
+          return
+        }
+      }
+      next()
+      return
+    }
+    if (rule === "stock") {
+      await scopeStockLocations(req, res, next, tenant, id)
+      return
+    }
+    if (rule === "shipping-options") {
+      await scopeShippingOptions(req, res, next, tenant, id)
+      return
+    }
+    if (!tenant.salesChannelId) {
+      forbid(res, "No sales channel for this store")
+      return
+    }
+    const channel = tenant.salesChannelId
+
+    if (rule === "products") {
+      if (req.method === "POST") {
+        const body = req.body as { sales_channels?: { id: string }[] }
+        // A merchant can never publish into another store's channel.
+        if (body && (!id || body.sales_channels)) {
+          body.sales_channels = [{ id: channel }]
+        }
+        // Without a shipping profile a product cannot be delivered.
+        const product = req.body as { shipping_profile_id?: string }
+        if (!id && product && !product.shipping_profile_id) {
+          const fulfillment = req.scope.resolve(Modules.FULFILLMENT) as any
+          const [profile] = await fulfillment.listShippingProfiles({ type: "default" })
+          if (profile) product.shipping_profile_id = profile.id
+        }
+      }
+      if (!id) {
+        if (req.method === "GET") {
+          req.query.sales_channel_id = [channel]
+        }
+      } else if (!(await channelProductIds(req.scope, [channel], [id])).length) {
+        forbid(res, "Product outside your sales channel")
+        return
+      }
+    } else if (rule === "orders") {
+      if (!id) {
+        if (req.method !== "GET") {
+          forbid(res, "Reserved for the platform administrator")
+          return
+        }
+        req.query.sales_channel_id = [channel]
+      } else {
+        const orderModule = req.scope.resolve(Modules.ORDER) as {
+          retrieveOrder: (id: string) => Promise<{
+            sales_channel_id?: string | null
+            metadata?: { payment?: { paid?: unknown } } | null
+          }>
+        }
+        const order = await orderModule.retrieveOrder(id).catch(() => null)
+        if (!order || order.sales_channel_id !== channel) {
+          forbid(res, "Order outside your sales channel")
+          return
+        }
+        const parts = req.originalUrl.split("?")[0].split("/").filter(Boolean)
+        if (
+          req.method === "POST" &&
+          parts[3]?.toLowerCase() === "cancel" &&
+          order.metadata?.payment?.paid
+        ) {
+          forbid(res, "Refund the external payment before canceling this order")
+          return
+        }
+      }
+    } else if (rule === "reviews" && id) {
+      const reviews = req.scope.resolve<ReviewModuleService>(REVIEW_MODULE)
+      const [review] = await reviews.listReviews({ id }, { take: 1 })
+      if (
+        !review ||
+        !(await channelProductIds(req.scope, [channel], [review.product_id])).length
+      ) {
+        forbid(res, "Review outside your store")
+        return
+      }
+    } else if (rule === "inventory") {
+      await scopeInventoryItems(req, res, next, tenant, id)
+      return
+    }
     next()
-    return
+  } catch (error) {
+    console.error("[merchant-guard]", (error as Error).message)
+    res.status(500).json({ message: "Tenant scoping failed" })
   }
-  if (req.path === "/admin/users/me") {
-    next()
-    return
-  }
-  const denied = MERCHANT_DENIED_PREFIXES.some((prefix) =>
-    req.path.startsWith(prefix)
-  )
-  if (!denied) {
-    next()
-    return
-  }
-  res.status(403).json({ message: "Reserved for the platform administrator" })
 }
 
 // Structured error log for every 5xx — readable via docker logs / Render logs.
@@ -443,6 +471,24 @@ function errorLogger(
   next()
 }
 
+// Uploaded files are served from the admin's own origin: a merchant sends
+// pictures only, never a page or a script.
+function imagesOnlyForMerchants(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const files = ((req as unknown as { files?: { mimetype: string; buffer?: Buffer }[] }).files ?? [])
+  if (
+    req.tenant_context &&
+    !files.every(isValidImageUpload)
+  ) {
+    res.status(400).json({ message: "Only valid JPEG, PNG, WebP or GIF pictures" })
+    return
+  }
+  next()
+}
+
 export default defineMiddlewares({
   routes: [
     {
@@ -451,32 +497,29 @@ export default defineMiddlewares({
     },
     {
       matcher: "/admin/*",
-      middlewares: [authenticate("user", ["session", "bearer"]), tenantContext],
+      middlewares: [authenticate("user", ["session", "bearer"]), merchantGuard],
     },
     {
-      matcher: "/admin/products*",
-      middlewares: [scopeProducts],
-    },
-    {
-      matcher: "/admin/orders*",
-      middlewares: [scopeOrders],
-    },
-    {
-      matcher: "/admin/inventory-items*",
-      middlewares: [scopeInventoryItems],
-    },
-    {
-      matcher: "/admin/stock-locations*",
-      middlewares: [scopeStockLocations],
-    },
-    {
-      matcher: "/admin/*",
-      middlewares: [denyMerchantPaths],
+      method: "POST",
+      matcher: "/admin/uploads",
+      middlewares: [imagesOnlyForMerchants],
     },
     {
       matcher: "/auth/*",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 10, prefix: "auth" }),
+      ],
+    },
+    {
+      matcher: "/activate",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "activate" }),
+      ],
+    },
+    {
+      matcher: "/agent/*",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "agent" }),
       ],
     },
     {
@@ -490,6 +533,40 @@ export default defineMiddlewares({
       ],
     },
     {
+      method: "POST",
+      matcher: "/store/reviews",
+      middlewares: [
+        // A signed-in buyer can get the "verified purchase" mention.
+        authenticate("customer", ["bearer"], { allowUnauthenticated: true }),
+        createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "reviews" }),
+      ],
+    },
+    {
+      matcher: "/store/search",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "search" }),
+      ],
+    },
+    {
+      matcher: "/pay*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "pay" })],
+    },
+    {
+      matcher: "/shop-pay*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "shop-pay" })],
+    },
+    {
+      matcher: "/billing*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "billing" })],
+    },
+    {
+      matcher: "/confirm",
+      middlewares: [
+        createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "confirm" }),
+      ],
+    },
+    {
+      method: "POST",
       matcher: "/store/onboarding",
       middlewares: [
         createIpRateLimiter({ windowMs: 3_600_000, max: 5, prefix: "onboarding" }),
@@ -499,11 +576,17 @@ export default defineMiddlewares({
       method: "POST",
       matcher: "/store/payment-collections/*/payment-sessions",
       middlewares: [
-        (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
+        async (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
           const providerId = (req.body as { provider_id?: string })?.provider_id
+          // A store's own methods all complete the order first, then collect.
+          const client = await resolveRequestClient(req).catch(() => null)
+          const offered = client
+            ? Object.values((await paymentSettings(req.scope, client.id)).settings)
+            : []
           if (
             providerId === "pp_system_default" &&
-            process.env.MANUAL_PAYMENT_ENABLED === "false"
+            process.env.MANUAL_PAYMENT_ENABLED !== "true" &&
+            !offered.some((value) => value === true)
           ) {
             res
               .status(403)

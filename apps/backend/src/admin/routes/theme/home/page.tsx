@@ -1,23 +1,32 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
+import { pick } from "../../../lib/i18n"
+import { useStoreLang } from "../../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { loadFailed: "Impossible de charger le contenu", badJson: "Options JSON invalides :", saveFailed: "Erreur lors de la sauvegarde", title: "Page d'accueil", intro: "Configurez les sections de la page d'accueil (inspiré de Shopify).", language: "Langue :", templatesTitle: "Modèles", sections: "Sections", empty: "Aucune section. Ajoutez-en ci-dessous.", options: "Options", apply: "Appliquer les options", add: "Ajouter une section", choose: "— Choisir —", saving: "Sauvegarde...", save: "Sauvegarder", saved: "Sauvegardé !", templates: { classique: "Classique", vitrine: "Vitrine (type Pellet Salamanca)" }, types: { hero: "Bannière principale (diaporama)", marquee: "Bandeau défilant", collections: "Collections", featured_products: "Produits vedettes", features: "Avantages", value_proposition: "Proposition de valeur", social_proof: "Preuve sociale", cta: "Appel à l'action" } },
+  en: { loadFailed: "Could not load the content", badJson: "Invalid JSON options:", saveFailed: "Could not save", title: "Home page", intro: "Set up the sections of the home page (inspired by Shopify).", language: "Language:", templatesTitle: "Templates", sections: "Sections", empty: "No sections. Add some below.", options: "Options", apply: "Apply options", add: "Add a section", choose: "— Choose —", saving: "Saving...", save: "Save", saved: "Saved!", templates: { classique: "Classic", vitrine: "Showcase (Pellet Salamanca style)" }, types: { hero: "Hero (slideshow)", marquee: "Scrolling banner", collections: "Collections", featured_products: "Featured products", features: "Benefits", value_proposition: "Value proposition", social_proof: "Social proof", cta: "Call to action" } },
+  de: { loadFailed: "Inhalt konnte nicht geladen werden", badJson: "Ungültige JSON-Optionen:", saveFailed: "Fehler beim Speichern", title: "Startseite", intro: "Richten Sie die Abschnitte der Startseite ein (von Shopify inspiriert).", language: "Sprache:", templatesTitle: "Vorlagen", sections: "Abschnitte", empty: "Keine Abschnitte. Fügen Sie unten welche hinzu.", options: "Optionen", apply: "Optionen anwenden", add: "Abschnitt hinzufügen", choose: "— Auswählen —", saving: "Wird gespeichert...", save: "Speichern", saved: "Gespeichert!", templates: { classique: "Klassisch", vitrine: "Schaufenster (Stil Pellet Salamanca)" }, types: { hero: "Hero-Banner (Diashow)", marquee: "Laufband", collections: "Kollektionen", featured_products: "Ausgewählte Produkte", features: "Vorteile", value_proposition: "Nutzenversprechen", social_proof: "Kundenstimmen", cta: "Call-to-Action" } },
+  es: { loadFailed: "No se pudo cargar el contenido", badJson: "Opciones JSON no válidas:", saveFailed: "Error al guardar", title: "Página de inicio", intro: "Configure las secciones de la página de inicio (inspirado en Shopify).", language: "Idioma:", templatesTitle: "Plantillas", sections: "Secciones", empty: "No hay secciones. Añada alguna abajo.", options: "Opciones", apply: "Aplicar las opciones", add: "Añadir una sección", choose: "— Elegir —", saving: "Guardando...", save: "Guardar", saved: "¡Guardado!", templates: { classique: "Clásica", vitrine: "Escaparate (estilo Pellet Salamanca)" }, types: { hero: "Banner principal (carrusel)", marquee: "Franja deslizante", collections: "Colecciones", featured_products: "Productos destacados", features: "Ventajas", value_proposition: "Propuesta de valor", social_proof: "Prueba social", cta: "Llamada a la acción" } },
+  pt: { loadFailed: "Não foi possível carregar o conteúdo", badJson: "Opções JSON inválidas:", saveFailed: "Erro ao salvar", title: "Página inicial", intro: "Configure as seções da página inicial (inspirado no Shopify).", language: "Idioma:", templatesTitle: "Modelos", sections: "Seções", empty: "Nenhuma seção. Adicione abaixo.", options: "Opções", apply: "Aplicar as opções", add: "Adicionar uma seção", choose: "— Escolher —", saving: "Salvando...", save: "Salvar", saved: "Salvo!", templates: { classique: "Clássico", vitrine: "Vitrine (estilo Pellet Salamanca)" }, types: { hero: "Banner principal (carrossel)", marquee: "Faixa rolante", collections: "Coleções", featured_products: "Produtos em destaque", features: "Vantagens", value_proposition: "Proposta de valor", social_proof: "Prova social", cta: "Chamada para ação" } },
+}
 
 type Section = { type: string; enabled: boolean; options?: Record<string, unknown> }
 
-const CATALOG: Array<{ type: string; label: string }> = [
-  { type: "hero", label: "Hero (slideshow)" },
-  { type: "marquee", label: "Bandeau défilant" },
-  { type: "collections", label: "Collections" },
-  { type: "featured_products", label: "Produits vedettes" },
-  { type: "features", label: "Avantages" },
-  { type: "value_proposition", label: "Proposition de valeur" },
-  { type: "social_proof", label: "Preuve sociale" },
-  { type: "cta", label: "Call to action" },
-]
+const CATALOG = [
+  "hero",
+  "marquee",
+  "collections",
+  "featured_products",
+  "features",
+  "value_proposition",
+  "social_proof",
+  "cta",
+] as const
 
-const TEMPLATES: Record<string, { label: string; sections: Section[] }> = {
+const TEMPLATES: Record<"classique" | "vitrine", { sections: Section[] }> = {
   classique: {
-    label: "Classique",
     sections: [
       { type: "hero", enabled: true },
       { type: "features", enabled: true },
@@ -26,7 +35,6 @@ const TEMPLATES: Record<string, { label: string; sections: Section[] }> = {
     ],
   },
   vitrine: {
-    label: "Vitrine (type Pellet Salamanca)",
     sections: [
       { type: "hero", enabled: true },
       { type: "marquee", enabled: true },
@@ -43,6 +51,8 @@ const selectClass = "p-2 text-sm border border-gray-200 rounded-md"
 const fieldClass = "w-full p-2 text-sm border border-gray-200 rounded-md font-mono"
 
 const HomePage = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const [content, setContent] = useState<Record<string, any>>({})
   const [locale, setLocale] = useState("fr")
   const [sections, setSections] = useState<Section[]>([])
@@ -60,7 +70,7 @@ const HomePage = () => {
         setContent(c)
         setSections(c[locale]?.homePage?.sections ?? [])
       })
-      .catch(() => setError("Impossible de charger le contenu"))
+      .catch(() => setError("loadFailed"))
   }, [locale])
 
   useEffect(() => {
@@ -99,7 +109,7 @@ const HomePage = () => {
   }
 
   const applyTemplate = (key: string) => {
-    setSections(TEMPLATES[key].sections.map((s) => ({ ...s })))
+    setSections(TEMPLATES[key as keyof typeof TEMPLATES].sections.map((s) => ({ ...s })))
   }
 
   const saveOptions = () => {
@@ -110,7 +120,7 @@ const HomePage = () => {
       )
       setError(null)
     } catch (e) {
-      setError(`Options JSON invalides : ${(e as Error).message}`)
+      setError(`${t.badJson} ${(e as Error).message}`)
     }
   }
 
@@ -129,7 +139,7 @@ const HomePage = () => {
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Erreur lors de la sauvegarde")
+        throw new Error(data.error ?? t.saveFailed)
       }
       setContent(next)
       setSaved(true)
@@ -140,17 +150,17 @@ const HomePage = () => {
     }
   }
 
-  const labelOf = (type: string) => CATALOG.find((c) => c.type === type)?.label ?? type
+  const labelOf = (type: string) => t.types[type as keyof typeof t.types] ?? type
 
   return (
     <Container className="p-6" style={{ maxWidth: "900px" }}>
-      <Heading level="h1">Page d&apos;accueil</Heading>
+      <Heading level="h1">{t.title}</Heading>
       <Text className="text-ui-fg-subtle mt-1 mb-6">
-        Configurez les sections de la page d&apos;accueil (inspiré de Shopify).
+        {t.intro}
       </Text>
 
       <div className="mb-6">
-        <label className="font-medium mr-2">Langue :</label>
+        <label className="font-medium mr-2">{t.language}</label>
         <select
           value={locale}
           onChange={(e) => {
@@ -166,12 +176,12 @@ const HomePage = () => {
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Templates
+          {t.templatesTitle}
         </Heading>
         <div className="flex gap-2 flex-wrap">
-          {Object.entries(TEMPLATES).map(([key, tpl]) => (
+          {(Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[]).map((key) => (
             <Button key={key} variant="secondary" onClick={() => applyTemplate(key)}>
-              {tpl.label}
+              {t.templates[key]}
             </Button>
           ))}
         </div>
@@ -179,10 +189,10 @@ const HomePage = () => {
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Sections
+          {t.sections}
         </Heading>
         {sections.length === 0 ? (
-          <Text>Aucune section. Ajoutez-en ci-dessous.</Text>
+          <Text>{t.empty}</Text>
         ) : (
           <ul className="space-y-2">
             {sections.map((section, index) => (
@@ -232,7 +242,7 @@ const HomePage = () => {
       {selected >= 0 && sections[selected] && (
         <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
           <Heading level="h2" className="text-base mb-3">
-            Options ({labelOf(sections[selected].type)})
+            {t.options} ({labelOf(sections[selected].type)})
           </Heading>
           <textarea
             value={optionsJson}
@@ -245,14 +255,14 @@ const HomePage = () => {
             className="mt-2"
             onClick={saveOptions}
           >
-            Appliquer les options
+            {t.apply}
           </Button>
         </Container>
       )}
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Ajouter une section
+          {t.add}
         </Heading>
         <select
           onChange={(e) => {
@@ -262,10 +272,10 @@ const HomePage = () => {
           className={selectClass}
           defaultValue=""
         >
-          <option value="">— Choisir —</option>
-          {CATALOG.map((c) => (
-            <option key={c.type} value={c.type}>
-              {c.label}
+          <option value="">{t.choose}</option>
+          {CATALOG.map((type) => (
+            <option key={type} value={type}>
+              {t.types[type]}
             </option>
           ))}
         </select>
@@ -277,17 +287,17 @@ const HomePage = () => {
           isLoading={loading}
           onClick={handleSave}
         >
-          {loading ? "Sauvegarde..." : "Sauvegarder"}
+          {loading ? t.saving : t.save}
         </Button>
-        {saved && <Text className="text-emerald-600">Sauvegardé !</Text>}
-        {error && <Text className="text-red-600">{error}</Text>}
+        {saved && <Text className="text-emerald-600">{t.saved}</Text>}
+        {error && <Text className="text-red-600">{error === "loadFailed" ? t.loadFailed : error}</Text>}
       </div>
     </Container>
   )
 }
 
 export const config = defineRouteConfig({
-  label: "Page d'accueil",
+  label: "Page d'accueil / Home page",
   rank: 2,
 })
 

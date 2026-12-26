@@ -1,10 +1,10 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { reindexAllProducts } from "../../../../utils/reindex-embeddings"
 import { embeddingProvider } from "../../../../utils/embeddings"
-import { requireUser } from "../../utils"
+import { requireSuperAdmin } from "../../utils"
 
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
-  if (!requireUser(req, res)) return
+  if (!(await requireSuperAdmin(req, res))) return
 
   if (!embeddingProvider()) {
     res.status(503).json({

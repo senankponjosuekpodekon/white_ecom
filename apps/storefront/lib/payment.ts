@@ -78,7 +78,10 @@ export async function initiatePaymentSession(
   cartId: string,
   providerId: string = "pp_stripe_stripe"
 ): Promise<string | null> {
-  const stripeKey = process.env.NEXT_PUBLIC_STRIPE_KEY;
+  const stripeKey = [
+    process.env.STRIPE_PUBLISHABLE_KEY,
+    process.env.NEXT_PUBLIC_STRIPE_KEY,
+  ].find((value) => value?.trim())?.trim();
   if (!stripeKey || stripeKey.includes("placeholder")) {
     return null;
   }
@@ -111,8 +114,8 @@ export async function initiatePaymentSession(
 
 export function isManualPaymentEnabled(): boolean {
   // Manual payment (cash on delivery / "pay later") lets a customer place an
-  // order without paying online. Disable with MANUAL_PAYMENT_ENABLED=false.
-  return process.env.MANUAL_PAYMENT_ENABLED !== "false";
+  // order without paying online. Enable with MANUAL_PAYMENT_ENABLED=true.
+  return process.env.MANUAL_PAYMENT_ENABLED === "true";
 }
 
 export async function completeManualPayment(
@@ -132,6 +135,11 @@ export async function completeManualPayment(
     if (!ok) return null;
   }
 
+  return createOrder(cartId);
+}
+
+/** Turns the cart into an order whose payment is collected afterwards. */
+export async function createOrder(cartId: string): Promise<string | null> {
   const paymentCollectionId = await refreshPaymentCollectionId(cartId);
   if (!paymentCollectionId) {
     return null;

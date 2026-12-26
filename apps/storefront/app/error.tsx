@@ -23,13 +23,17 @@ export default function GlobalError({
   }, [error])
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold mb-4">Une erreur est survenue</h1>
-        <button onClick={reset} className="btn-primary">
-          Réessayer
-        </button>
-      </div>
-    </div>
+    <html lang="fr">
+      <body>
+        <div className="min-h-screen flex items-center justify-center p-8">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold mb-4">Une erreur est survenue</h1>
+            <button onClick={reset} className="btn-primary">
+              Réessayer
+            </button>
+          </div>
+        </div>
+      </body>
+    </html>
   )
 }

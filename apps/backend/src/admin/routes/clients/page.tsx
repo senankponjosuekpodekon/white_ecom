@@ -2,6 +2,9 @@ import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 
 type ClientRow = {
+  config?: {
+    delivery?: { paidAt?: string; refundedAt?: string; paymentMethod?: string }
+  } | null
   id: string
   slug: string
   name: string
@@ -370,7 +373,14 @@ const Clients = () => {
       if (!res.ok) {
         throw new Error(data.error ?? "Action impossible")
       }
-      setNotice(doneMessage)
+      if (data.failed?.length) {
+        const details = (data.failed as string[])
+          .map((step) => `${step} : ${data.steps?.[step]?.error ?? "échec"}`)
+          .join(" · ")
+        setError(`${client.slug} : étapes en échec. ${details}`)
+      } else {
+        setNotice(doneMessage)
+      }
       load()
     } catch (err) {
       setError((err as Error).message)
@@ -405,8 +415,51 @@ const Clients = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ generate_content: true }),
         }),
-      `${client.slug} livré : boutique provisionnée + contenu généré.`
+      `${client.slug} livrée. Les accès sont envoyés par e-mail au contact.`
     )
+
+  const markPaid = (client: ClientRow) =>
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/mark-paid`, { method: "POST" }),
+      `${client.slug} : virement enregistré, la livraison démarre.`
+    )
+
+  const refreshTexts = (client: ClientRow) => {
+    if (!window.confirm(`Remplacer les conditions et politiques de ${client.slug} par les textes actuels ?`)) return
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/refresh-texts`, { method: "POST" }),
+      `${client.slug} : textes juridiques actualisés.`
+    )
+  }
+
+  const refund = (client: ClientRow) => {
+    const byApi = client.config?.delivery?.paymentMethod === "kkiapay"
+    const question = byApi
+      ? `Rembourser les frais de ${client.slug} via KKiaPay ?`
+      : `Avez-vous déjà remboursé ${client.slug} depuis FedaPay ou votre banque ? Confirmer l'enregistre.`
+    if (!window.confirm(question)) return
+    call(
+      client,
+      () =>
+        fetch(`/admin/clients/${client.id}/refund`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ manual: !byApi }),
+        }),
+      `${client.slug} : remboursement enregistré.`
+    )
+  }
+
+  const subscriptionPaid = (client: ClientRow) => {
+    if (!window.confirm(`Un mois d'abonnement reçu de ${client.slug} ?`)) return
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/subscription`, { method: "POST" }),
+      `${client.slug} : mois d'abonnement enregistré.`
+    )
+  }
 
   const setStatus = (client: ClientRow, status: string, label: string) =>
     call(
@@ -553,6 +606,22 @@ const Clients = () => {
                   <button
                     style={btn()}
                     disabled={busyId === client.id}
+                    onClick={() => markPaid(client)}
+                  >
+                    Virement reçu
+                  </button>
+                  {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
+                    <button
+                      style={btn()}
+                      disabled={busyId === client.id}
+                      onClick={() => refund(client)}
+                    >
+                      Rembourser
+                    </button>
+                  )}
+                  <button
+                    style={btn()}
+                    disabled={busyId === client.id}
                     onClick={() => setStatus(client, "rejected", "rejetée")}
                   >
                     Rejeter
@@ -599,6 +668,9 @@ const Clients = () => {
                   busy={busyId === client.id}
                   onProvision={() => provision(client)}
                   onDeliver={() => deliver(client)}
+                  onRefreshTexts={() => refreshTexts(client)}
+                  onRefund={() => refund(client)}
+                  onSubscriptionPaid={() => subscriptionPaid(client)}
                   onSuspend={() => setStatus(client, "suspended", "suspendu")}
                   onReactivate={() => setStatus(client, "active", "réactivé")}
                   collections={collections}
@@ -710,6 +782,9 @@ type FragmentRowProps = {
   busy: boolean
   onProvision: () => void
   onDeliver: () => void
+  onRefreshTexts: () => void
+  onRefund: () => void
+  onSubscriptionPaid: () => void
   onSuspend: () => void
   onReactivate: () => void
   collections: Option[]
@@ -725,6 +800,9 @@ const FragmentRow = ({
   busy,
   onProvision,
   onDeliver,
+  onRefreshTexts,
+  onRefund,
+  onSubscriptionPaid,
   onSuspend,
   onReactivate,
   collections,
@@ -795,6 +873,21 @@ const FragmentRow = ({
           {client.status === "active" && (
             <button style={btn()} disabled={busy} onClick={onSuspend}>
               Suspendre
+            </button>
+          )}
+          {client.status === "active" && (
+            <button style={btn()} disabled={busy} onClick={onRefreshTexts}>
+              Textes juridiques
+            </button>
+          )}
+          {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
+            <button style={btn()} disabled={busy} onClick={onRefund}>
+              Rembourser
+            </button>
+          )}
+          {(client.status === "active" || client.status === "suspended") && (
+            <button style={btn()} disabled={busy} onClick={onSubscriptionPaid}>
+              Mois reçu
             </button>
           )}
           {client.status === "suspended" && (

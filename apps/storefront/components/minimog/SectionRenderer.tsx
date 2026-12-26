@@ -12,15 +12,7 @@ export function MinimogSectionRenderer({ sections, registry }: MinimogSectionRen
         .filter((s) => s.enabled !== false)
         .map((section) => {
           const Component = registry[section.type]
-          if (!Component) {
-            return (
-              <section key={section.id} id={section.id} className="py-8 border-y border-dashed border-gray-300">
-                <div className="container mx-auto px-4">
-                  <p className="text-sm text-red-500">Type inconnu : {section.type}</p>
-                </div>
-              </section>
-            )
-          }
+          if (!Component) return null
           const AsyncComponent = Component as unknown as React.ComponentType<MinimogSectionProps>
           const props: MinimogSectionProps = {
             id: section.id,

@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { pick } from "../../lib/i18n"
+import { useStoreLang } from "../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { loadFailed: "Impossible de charger le contenu", badSlug: "Slug invalide (minuscules, chiffres, tirets)", saveFailed: "Sauvegarde impossible", saved: "Contenu sauvegardé.", title: "Pages", intro: "Constructeur de pages : composez des pages par blocs, servies sous", locale: "Langue du contenu", saving: "Sauvegarde…", save: "Sauvegarder", newSlug: "Nouveau slug", slugExample: "a-propos", select: "Sélectionnez ou créez une page.", pageTitle: "Titre de la page", sections: "Sections", up: "Monter", down: "Descendre", del: "Supprimer", heading: "Titre", subtitle: "Sous-titre", text: "Texte", imageUrl: "URL image", ctaLabel: "Libellé CTA", ctaHref: "Lien CTA", category: "Handle de catégorie (optionnel)", limit: "Limite", add: "Ajouter :", type: "— type —", deletePage: "Supprimer la page", types: { hero: "Bannière principale", text: "Texte", image: "Image", cta: "Appel à l'action", products: "Produits" } },
+  en: { loadFailed: "Could not load the content", badSlug: "Invalid slug (lowercase letters, digits, hyphens)", saveFailed: "Could not save", saved: "Content saved.", title: "Pages", intro: "Page builder: build pages from blocks, served at", locale: "Content language", saving: "Saving…", save: "Save", newSlug: "New slug", slugExample: "about-us", select: "Select or create a page.", pageTitle: "Page title", sections: "Sections", up: "Move up", down: "Move down", del: "Delete", heading: "Title", subtitle: "Subtitle", text: "Text", imageUrl: "Image URL", ctaLabel: "Button label", ctaHref: "Button link", category: "Category handle (optional)", limit: "Limit", add: "Add:", type: "— type —", deletePage: "Delete page", types: { hero: "Hero", text: "Text", image: "Image", cta: "Call to action", products: "Products" } },
+  de: { loadFailed: "Inhalt konnte nicht geladen werden", badSlug: "Ungültiger Slug (Kleinbuchstaben, Ziffern, Bindestriche)", saveFailed: "Speichern nicht möglich", saved: "Inhalt gespeichert.", title: "Seiten", intro: "Seitenbaukasten: Stellen Sie Seiten aus Blöcken zusammen, erreichbar unter", locale: "Sprache des Inhalts", saving: "Wird gespeichert…", save: "Speichern", newSlug: "Neuer Slug", slugExample: "ueber-uns", select: "Wählen oder erstellen Sie eine Seite.", pageTitle: "Seitentitel", sections: "Abschnitte", up: "Nach oben", down: "Nach unten", del: "Löschen", heading: "Titel", subtitle: "Untertitel", text: "Text", imageUrl: "Bild-URL", ctaLabel: "Button-Text", ctaHref: "Button-Link", category: "Kategorie-Handle (optional)", limit: "Anzahl", add: "Hinzufügen:", type: "— Typ —", deletePage: "Seite löschen", types: { hero: "Hero-Banner", text: "Text", image: "Bild", cta: "Call-to-Action", products: "Produkte" } },
+  es: { loadFailed: "No se pudo cargar el contenido", badSlug: "Slug no válido (minúsculas, cifras, guiones)", saveFailed: "No se pudo guardar", saved: "Contenido guardado.", title: "Páginas", intro: "Constructor de páginas: componga páginas por bloques, publicadas en", locale: "Idioma del contenido", saving: "Guardando…", save: "Guardar", newSlug: "Nuevo slug", slugExample: "quienes-somos", select: "Seleccione o cree una página.", pageTitle: "Título de la página", sections: "Secciones", up: "Subir", down: "Bajar", del: "Eliminar", heading: "Título", subtitle: "Subtítulo", text: "Texto", imageUrl: "URL de la imagen", ctaLabel: "Texto del botón", ctaHref: "Enlace del botón", category: "Handle de categoría (opcional)", limit: "Límite", add: "Añadir:", type: "— tipo —", deletePage: "Eliminar la página", types: { hero: "Banner principal", text: "Texto", image: "Imagen", cta: "Llamada a la acción", products: "Productos" } },
+  pt: { loadFailed: "Não foi possível carregar o conteúdo", badSlug: "Slug inválido (minúsculas, números, hifens)", saveFailed: "Não foi possível salvar", saved: "Conteúdo salvo.", title: "Páginas", intro: "Construtor de páginas: monte páginas com blocos, publicadas em", locale: "Idioma do conteúdo", saving: "Salvando…", save: "Salvar", newSlug: "Novo slug", slugExample: "quem-somos", select: "Selecione ou crie uma página.", pageTitle: "Título da página", sections: "Seções", up: "Mover para cima", down: "Mover para baixo", del: "Excluir", heading: "Título", subtitle: "Subtítulo", text: "Texto", imageUrl: "URL da imagem", ctaLabel: "Texto do botão", ctaHref: "Link do botão", category: "Handle da categoria (opcional)", limit: "Limite", add: "Adicionar:", type: "— tipo —", deletePage: "Excluir a página", types: { hero: "Banner principal", text: "Texto", image: "Imagem", cta: "Chamada para ação", products: "Produtos" } },
+}
 
 type Section = {
   type: string
@@ -28,6 +38,8 @@ const inputStyle: React.CSSProperties = {
 }
 
 const Pages = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const [content, setContent] = useState<Content>({})
   const [locale, setLocale] = useState("fr")
   const [selected, setSelected] = useState<string | null>(null)
@@ -40,7 +52,7 @@ const Pages = () => {
     fetch("/admin/content")
       .then((res) => res.json())
       .then((data) => setContent(data.content ?? {}))
-      .catch(() => setError("Impossible de charger le contenu"))
+      .catch(() => setError("loadFailed"))
   }
 
   useEffect(() => {
@@ -72,7 +84,7 @@ const Pages = () => {
   const addPage = () => {
     const slug = newSlug.trim().toLowerCase()
     if (!/^[a-z0-9-]+$/.test(slug)) {
-      setError("Slug invalide (minuscules, chiffres, tirets)")
+      setError(t.badSlug)
       return
     }
     setPage(slug, { title: slug, sections: [] })
@@ -110,8 +122,8 @@ const Pages = () => {
         body: JSON.stringify({ content }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? "Sauvegarde impossible")
-      setNotice("Contenu sauvegardé.")
+      if (!res.ok) throw new Error(data.error ?? t.saveFailed)
+      setNotice(t.saved)
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -148,14 +160,14 @@ const Pages = () => {
 
   return (
     <div style={{ padding: "2rem", maxWidth: "900px" }}>
-      <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Pages</h1>
+      <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{t.title}</h1>
       <p style={{ marginBottom: "1.5rem", color: "#666" }}>
-        Page builder : composez des pages par blocs, servies sous{" "}
+        {t.intro}{" "}
         <code>/&lt;locale&gt;/p/&lt;slug&gt;</code>.
       </p>
 
       <div style={{ display: "flex", gap: "1rem", marginBottom: "1rem", alignItems: "center" }}>
-        <label htmlFor="pages-locale">Locale</label>
+        <label htmlFor="pages-locale">{t.locale}</label>
         <select
           id="pages-locale"
           value={locale}
@@ -183,15 +195,15 @@ const Pages = () => {
             cursor: "pointer",
           }}
         >
-          {saving ? "Sauvegarde…" : "Sauvegarder"}
+          {saving ? t.saving : t.save}
         </button>
         {notice && <span style={{ color: "#16a34a" }}>{notice}</span>}
-        {error && <span style={{ color: "#dc2626" }}>{error}</span>}
+        {error && <span style={{ color: "#dc2626" }}>{error === "loadFailed" ? t.loadFailed : error}</span>}
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: "1.5rem" }}>
         <div>
-          <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>Pages ({locale})</h2>
+          <h2 style={{ fontSize: "1rem", marginBottom: "0.5rem" }}>{t.title} ({locale})</h2>
           <ul style={{ listStyle: "none", padding: 0 }}>
             {Object.keys(pages).map((slug) => (
               <li key={slug} style={{ marginBottom: "0.25rem" }}>
@@ -211,10 +223,10 @@ const Pages = () => {
           </ul>
           <div style={{ display: "flex", gap: "0.25rem", marginTop: "0.75rem" }}>
             <input
-              aria-label="Nouveau slug"
+              aria-label={t.newSlug}
               value={newSlug}
               onChange={(e) => setNewSlug(e.target.value)}
-              placeholder="a-propos"
+              placeholder={t.slugExample}
               style={{ ...inputStyle, flex: 1 }}
             />
             <button onClick={addPage} style={{ ...inputStyle, cursor: "pointer" }}>
@@ -225,16 +237,16 @@ const Pages = () => {
 
         <div>
           {!page || !selected ? (
-            <p style={{ color: "#6b7280" }}>Sélectionnez ou créez une page.</p>
+            <p style={{ color: "#6b7280" }}>{t.select}</p>
           ) : (
             <div>
               {field(
-                "Titre de la page",
+                t.pageTitle,
                 page.title,
                 (v) => setPage(selected, { ...page, title: v })
               )}
               <h3 style={{ fontSize: "1rem", margin: "1rem 0 0.5rem" }}>
-                Sections ({page.sections.length})
+                {t.sections} ({page.sections.length})
               </h3>
               {page.sections.map((section, i) => (
                 <div
@@ -254,16 +266,16 @@ const Pages = () => {
                       marginBottom: "0.5rem",
                     }}
                   >
-                    <strong>{section.type}</strong>
+                    <strong>{t.types[section.type as keyof typeof t.types] ?? section.type}</strong>
                     <span style={{ display: "flex", gap: "0.25rem" }}>
-                      <button onClick={() => moveSection(i, -1)} aria-label="Monter" style={{ cursor: "pointer" }}>
+                      <button onClick={() => moveSection(i, -1)} aria-label={t.up} style={{ cursor: "pointer" }}>
                         ↑
                       </button>
-                      <button onClick={() => moveSection(i, 1)} aria-label="Descendre" style={{ cursor: "pointer" }}>
+                      <button onClick={() => moveSection(i, 1)} aria-label={t.down} style={{ cursor: "pointer" }}>
                         ↓
                       </button>
                       <button
-                        aria-label="Supprimer"
+                        aria-label={t.del}
                         onClick={() =>
                           setPage(selected, {
                             ...page,
@@ -276,31 +288,31 @@ const Pages = () => {
                       </button>
                     </span>
                   </div>
-                  {field("Titre", section.title, (v) => updateSection(i, { title: v }))}
+                  {field(t.heading, section.title, (v) => updateSection(i, { title: v }))}
                   {(section.type === "hero" || section.type === "cta") &&
-                    field("Sous-titre", section.subtitle, (v) =>
+                    field(t.subtitle, section.subtitle, (v) =>
                       updateSection(i, { subtitle: v })
                     )}
                   {section.type === "text" &&
-                    field("Texte", section.text, (v) => updateSection(i, { text: v }), true)}
+                    field(t.text, section.text, (v) => updateSection(i, { text: v }), true)}
                   {section.type === "image" &&
-                    field("URL image", section.image, (v) => updateSection(i, { image: v }))}
+                    field(t.imageUrl, section.image, (v) => updateSection(i, { image: v }))}
                   {(section.type === "hero" || section.type === "cta") && (
                     <>
-                      {field("Libellé CTA", section.ctaLabel, (v) =>
+                      {field(t.ctaLabel, section.ctaLabel, (v) =>
                         updateSection(i, { ctaLabel: v })
                       )}
-                      {field("Lien CTA", section.ctaHref, (v) =>
+                      {field(t.ctaHref, section.ctaHref, (v) =>
                         updateSection(i, { ctaHref: v })
                       )}
                     </>
                   )}
                   {section.type === "products" && (
                     <>
-                      {field("Handle de catégorie (optionnel)", section.categoryHandle, (v) =>
+                      {field(t.category, section.categoryHandle, (v) =>
                         updateSection(i, { categoryHandle: v })
                       )}
-                      {field("Limite", String(section.limit ?? ""), (v) =>
+                      {field(t.limit, String(section.limit ?? ""), (v) =>
                         updateSection(i, { limit: Number(v) || undefined })
                       )}
                     </>
@@ -308,7 +320,7 @@ const Pages = () => {
                 </div>
               ))}
               <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                <label htmlFor="new-section-type">Ajouter :</label>
+                <label htmlFor="new-section-type">{t.add}</label>
                 <select
                   id="new-section-type"
                   defaultValue=""
@@ -323,10 +335,10 @@ const Pages = () => {
                   }}
                   style={{ ...inputStyle, width: "auto" }}
                 >
-                  <option value="">— type —</option>
+                  <option value="">{t.type}</option>
                   {SECTION_TYPES.map((type) => (
                     <option key={type} value={type}>
-                      {type}
+                      {t.types[type]}
                     </option>
                   ))}
                 </select>
@@ -334,7 +346,7 @@ const Pages = () => {
                   onClick={() => setPage(selected, null)}
                   style={{ ...inputStyle, width: "auto", color: "#b91c1c", cursor: "pointer" }}
                 >
-                  Supprimer la page
+                  {t.deletePage}
                 </button>
               </div>
             </div>

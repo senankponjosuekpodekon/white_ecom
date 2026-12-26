@@ -3,12 +3,24 @@ import { useNavigate } from "react-router-dom"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button, Input, Label } from "@medusajs/ui"
 import { defaultContent } from "../../../../utils/default-content"
+import { pick } from "../../../lib/i18n"
+import { useStoreLang } from "../../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { loadFailed: "Impossible de charger le contenu", saveFailed: "Enregistrement impossible", loading: "Chargement…", title: "Navigation", intro: "Liens du menu principal de la boutique. Si la liste est vide, le lien Catalogue par défaut est affiché. Panier, compte et connexion restent toujours visibles.", label: "Libellé", link: "Lien", catalog: "Catalogue", add: "Ajouter un lien", saved: "Enregistré.", save: "Enregistrer", content: "Contenu & Pages" },
+  en: { loadFailed: "Could not load the content", saveFailed: "Could not save", loading: "Loading…", title: "Navigation", intro: "Links in the store's main menu. If the list is empty, the default Catalog link is shown. Cart, account and sign-in always stay visible.", label: "Label", link: "Link", catalog: "Catalog", add: "Add a link", saved: "Saved.", save: "Save", content: "Content & Pages" },
+  de: { loadFailed: "Inhalt konnte nicht geladen werden", saveFailed: "Speichern nicht möglich", loading: "Wird geladen…", title: "Navigation", intro: "Links im Hauptmenü des Shops. Ist die Liste leer, wird der Standardlink „Katalog“ angezeigt. Warenkorb, Konto und Anmeldung bleiben immer sichtbar.", label: "Bezeichnung", link: "Link", catalog: "Katalog", add: "Link hinzufügen", saved: "Gespeichert.", save: "Speichern", content: "Inhalte & Seiten" },
+  es: { loadFailed: "No se pudo cargar el contenido", saveFailed: "No se pudo guardar", loading: "Cargando…", title: "Navegación", intro: "Enlaces del menú principal de la tienda. Si la lista está vacía, se muestra el enlace Catálogo por defecto. Carrito, cuenta e inicio de sesión siempre quedan visibles.", label: "Texto", link: "Enlace", catalog: "Catálogo", add: "Añadir un enlace", saved: "Guardado.", save: "Guardar", content: "Contenido y páginas" },
+  pt: { loadFailed: "Não foi possível carregar o conteúdo", saveFailed: "Não foi possível salvar", loading: "Carregando…", title: "Navegação", intro: "Links do menu principal da loja. Se a lista estiver vazia, o link padrão Catálogo é exibido. Carrinho, conta e login continuam sempre visíveis.", label: "Rótulo", link: "Link", catalog: "Catálogo", add: "Adicionar um link", saved: "Salvo.", save: "Salvar", content: "Conteúdo e páginas" },
+}
 
 const locales = ["fr", "en"] as const
 
 type NavItem = { label: string; href: string }
 
 const NavigationSettings = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const navigate = useNavigate()
   const [content, setContent] = useState<Record<string, any>>(defaultContent as Record<string, any>)
   const [locale, setLocale] = useState<string>("fr")
@@ -26,7 +38,7 @@ const NavigationSettings = () => {
         setContent(c)
         setItems(c[locale]?.nav?.items ?? [])
       })
-      .catch(() => setError("Impossible de charger le contenu"))
+      .catch(() => setError("loadFailed"))
       .finally(() => setLoading(false))
   }, [])
 
@@ -73,7 +85,7 @@ const NavigationSettings = () => {
       setContent(next)
       setSaved(true)
     } catch {
-      setError("Enregistrement impossible")
+      setError("saveFailed")
     } finally {
       setSaving(false)
     }
@@ -82,18 +94,16 @@ const NavigationSettings = () => {
   if (loading) {
     return (
       <Container className="p-6" style={{ maxWidth: "700px" }}>
-        <Text className="text-ui-fg-subtle">Chargement…</Text>
+        <Text className="text-ui-fg-subtle">{t.loading}</Text>
       </Container>
     )
   }
 
   return (
     <Container className="p-6" style={{ maxWidth: "700px" }}>
-      <Heading level="h1">Navigation</Heading>
+      <Heading level="h1">{t.title}</Heading>
       <Text className="text-ui-fg-subtle mt-2">
-        Liens du menu principal du storefront. Si la liste est vide, le lien
-        Catalogue par défaut est affiché. Panier, compte et connexion restent
-        toujours visibles.
+        {t.intro}
       </Text>
 
       <div className="mt-6 flex gap-2">
@@ -115,15 +125,15 @@ const NavigationSettings = () => {
             className="flex items-end gap-2 border border-ui-border-base rounded-lg p-3"
           >
             <div className="flex-1">
-              <Label>Libellé</Label>
+              <Label>{t.label}</Label>
               <Input
                 value={item.label}
                 onChange={(e) => updateItem(i, { label: e.target.value })}
-                placeholder="Catalogue"
+                placeholder={t.catalog}
               />
             </div>
             <div className="flex-1">
-              <Label>Lien</Label>
+              <Label>{t.link}</Label>
               <Input
                 value={item.href}
                 onChange={(e) => updateItem(i, { href: e.target.value })}
@@ -151,21 +161,25 @@ const NavigationSettings = () => {
           variant="secondary"
           onClick={() => setItems((prev) => [...prev, { label: "", href: "" }])}
         >
-          Ajouter un lien
+          {t.add}
         </Button>
       </div>
 
-      {error && <Text className="text-ui-fg-error mt-4">{error}</Text>}
+      {error && (
+        <Text className="text-ui-fg-error mt-4">
+          {t[error as "loadFailed" | "saveFailed"]}
+        </Text>
+      )}
       {saved && (
-        <Text className="text-ui-fg-subtle mt-4">Enregistré.</Text>
+        <Text className="text-ui-fg-subtle mt-4">{t.saved}</Text>
       )}
 
       <div className="mt-6 flex gap-2">
         <Button variant="primary" isLoading={saving} onClick={save}>
-          Enregistrer
+          {t.save}
         </Button>
         <Button variant="secondary" onClick={() => navigate("/theme/content")}>
-          Contenu & Pages
+          {t.content}
         </Button>
       </div>
     </Container>

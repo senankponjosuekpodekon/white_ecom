@@ -5,7 +5,9 @@
     "login": "Login",
     "register": "Register",
     "account": "Account",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "skipToContent": "Skip to content",
+    "menu": "Menu"
   },
   "wishlist": {
     "title": "My wishlist",
@@ -26,7 +28,8 @@
     "error": "Could not submit your review. Please try again.",
     "namePlaceholder": "Your name",
     "titlePlaceholder": "Title (optional)",
-    "contentPlaceholder": "Your review"
+    "contentPlaceholder": "Your review",
+    "verified": "Verified purchase"
   },
   "home": {
     "title": "Welcome",
@@ -36,10 +39,10 @@
     "heroSubtitle": "A curated selection designed to make your day easier.",
     "cta": "Explore catalogue",
     "featuresTitle": "Why choose us",
-    "feature1Title": "Verified quality",
-    "feature1Text": "We carefully select every product.",
-    "feature2Title": "Fast delivery",
-    "feature2Text": "Shipped within 48h for most orders.",
+    "feature1Title": "Our selection",
+    "feature1Text": "The products this shop offers, with their price.",
+    "feature2Title": "Delivery",
+    "feature2Text": "Fees are shown before you confirm.",
     "feature3Title": "Customer service",
     "feature3Text": "A team available to support you.",
     "valueTitle": "A modern and reliable shopping experience",
@@ -157,7 +160,22 @@
     "discount": "Discount",
     "promoPlaceholder": "Promo code",
     "applyPromo": "Apply",
-    "removePromo": "Remove"
+    "removePromo": "Remove",
+    "taxIncluded": "Includes {name} {rate}%: {amount}",
+    "choosePayment": "Choose how to pay",
+    "placeOrder": "Place order",
+    "method_stripe": "Card (Stripe)",
+    "method_paypal": "PayPal",
+    "method_paystack": "Card or mobile money (Paystack)",
+    "method_fedapay": "Card or mobile money (FedaPay)",
+    "method_kkiapay": "Card or mobile money (KKiaPay)",
+    "method_transfer": "Bank transfer or mobile money",
+    "method_cod": "Cash on delivery",
+    "paidThanks": "Payment received. Thank you!",
+    "awaitingPayment": "Your order is registered. Awaiting payment.",
+    "payNow": "Pay now",
+    "paymentInstructions": "Payment instructions",
+    "paymentError": "The payment could not start. Choose another method or try again."
   },
   "consent": {
     "text": "We use cookies to measure traffic and improve your experience.",
@@ -271,20 +289,43 @@
       "mixed": "Mixed"
     },
     "description": "Describe your project (optional)",
-    "descriptionPlaceholder": "A few words about your shop, products, target audience…"
+    "descriptionPlaceholder": "A few words about your shop, products, target audience…",
+    "country": "Store country",
+    "countryPlaceholder": "Choose a country",
+    "currency": "Currency",
+    "deliveryFee": "Delivery fee",
+    "international": "I also ship abroad",
+    "phone": "Phone (optional)",
+    "logo": "Logo link (optional, https)",
+    "color": "Main colour",
+    "legal": "Legal details (optional)",
+    "legalName": "Company or seller name",
+    "address": "Address",
+    "registration": "Registration number",
+    "language": "Store language",
+    "internationalFee": "Delivery fee abroad",
+    "otherLanguages": "Other store languages",
+    "otherCurrencies": "Other currencies",
+    "taxRate": "Tax included in your prices (%)",
+    "taxName": "Tax name",
+    "confirmText": "Open the email we just sent you and confirm: your store is then created right away.",
+    "taxRates": "Rates by delivery country (optional)",
+    "subscriptionFee": "Subscription: {amount} per month after the trial. Unpaid stores are suspended.",
+    "setupFee": "Store setup fee: {amount}, paid after you confirm your email.",
+    "confirmPayText": "Open the email we just sent you and confirm, then pay the fee: your store is then created."
   },
   "landing": {
     "hero": {
-      "badge": "Turnkey online store — delivered in days",
+      "badge": "Turnkey online store",
       "title": "Your online store,",
       "titleAccent": "ready to sell.",
-      "subtitle": "We build your complete e-commerce store: design, products, copy and payments. You just run your sales.",
+      "subtitle": "Your online store is created from your request: design, structure and starter texts. Add your products and sell.",
       "cta": "Start my store",
       "ctaSecondary": "See a demo",
       "stats": [
         {
-          "value": "48h",
-          "label": "Delivery time"
+          "value": "Auto",
+          "label": "Created once your email is confirmed"
         },
         {
           "value": "100%",
@@ -301,12 +342,12 @@
       "subtitle": "A professional store without the technical complexity.",
       "items": [
         {
-          "title": "Fast delivery",
-          "text": "Your store is live in days, not months. You approve, we ship."
+          "title": "Automatic setup",
+          "text": "Confirm your email: the store is created and your access is sent to you."
         },
         {
           "title": "All inclusive",
-          "text": "Design, catalog, written copy, payments, domain: everything is set up for you."
+          "text": "Design, starter texts, order management and a store address."
         },
         {
           "title": "You stay in control",
@@ -326,12 +367,12 @@
           "text": "Fill the form: name, niche, colors, logo. 5 minutes is enough."
         },
         {
-          "title": "We build your store",
-          "text": "Catalog, AI-written content, design and domain: everything is prepared and validated."
+          "title": "Your store is created",
+          "text": "Design, pages and starter texts are prepared automatically."
         },
         {
           "title": "You sell",
-          "text": "Get your access, share your link and collect your first orders."
+          "text": "Get your access, add your products and share your link."
         }
       ]
     },
@@ -339,14 +380,14 @@
       "title": "Everything your store needs",
       "subtitle": "No surprises: every delivered store includes the essentials to sell from day one.",
       "items": [
-        "Professional design with your colors, logo and typography",
-        "Pre-filled product catalog matching your niche",
-        "Written sales copy: home, about, SEO, terms",
-        "Secure payments and order management",
-        "Domain name and hosting configured",
-        "Simple admin panel to manage everything",
-        "Bilingual store: French / English",
-        "Support and adjustments after delivery"
+        "Design with your colors and logo",
+        "A catalog you fill in easily",
+        "Starter texts: home, legal notice, terms",
+        "Order management",
+        "A dedicated store address",
+        "Simple admin panel",
+        "Several languages and currencies",
+        "Tax shown according to the delivery country"
       ]
     },
     "pricing": {
@@ -354,7 +395,7 @@
       "price": "On quote",
       "note": "Pricing tailored to your project — let's talk.",
       "points": [
-        "Fast delivery guaranteed",
+        "Automatic setup",
         "Revisions included",
         "No hidden subscription"
       ],
@@ -362,30 +403,14 @@
     },
     "testimonials": {
       "title": "They launched their store",
-      "items": [
-        {
-          "quote": "My store was live in 3 days. I only had to add my product photos.",
-          "name": "Awa D.",
-          "role": "Fashion, Cotonou"
-        },
-        {
-          "quote": "I know nothing about the web. Everything was done: copy, design, payments. I just manage orders.",
-          "name": "Karim B.",
-          "role": "Cosmetics, Abidjan"
-        },
-        {
-          "quote": "It looks pro, my customers take me seriously. Best investment of the year.",
-          "name": "Sarah M.",
-          "role": "Accessories, Paris"
-        }
-      ]
+      "items": []
     },
     "faq": {
       "title": "Frequently asked questions",
       "items": [
         {
-          "q": "How fast is my store delivered?",
-          "a": "A few business days once your request is approved. We notify you as soon as it's live."
+          "q": "How is my store delivered?",
+          "a": "Fill in the form and confirm your email. The store is then created and your access is sent to you."
         },
         {
           "q": "Do I need technical skills?",
@@ -401,7 +426,7 @@
         },
         {
           "q": "How is the copy written?",
-          "a": "Our AI module writes your content from your name and niche, in your languages. You can adjust everything."
+          "a": "Starter texts are prepared from your details. Read and adapt them, especially the terms."
         }
       ]
     },
@@ -410,5 +435,17 @@
       "subtitle": "Describe your project in 5 minutes — we handle the rest.",
       "cta": "Create my store now"
     }
+  },
+  "slider": {
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "goTo": "Go to slide {number}"
+  },
+  "seller": {
+    "title": "Identified seller",
+    "name": "Seller",
+    "registration": "Registration number",
+    "address": "Address",
+    "contact": "Contact"
   }
 }

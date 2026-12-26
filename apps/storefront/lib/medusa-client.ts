@@ -1,4 +1,5 @@
 import Medusa from "@medusajs/js-sdk";
+import { isMultiTenant, tenantKey } from "#tenant";
 
 // Runtime config injected by the server layout (window.__PUBLIC_CONFIG__).
 // Lets the browser bundle use the per-deployment env even though
@@ -8,14 +9,17 @@ declare global {
     __PUBLIC_CONFIG__?: {
       medusaBackendUrl?: string;
       medusaPublishableKey?: string;
+      stripePublishableKey?: string;
     };
   }
 }
 
 function getBaseUrl(): string {
   if (typeof window !== "undefined") {
+    const configured = window.__PUBLIC_CONFIG__?.medusaBackendUrl;
+    if (configured?.startsWith("/")) return window.location.origin + configured;
     return (
-      window.__PUBLIC_CONFIG__?.medusaBackendUrl ??
+      configured ??
       process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
       "http://localhost:9000"
     );
@@ -55,3 +59,31 @@ export const medusaClientAuth = new Medusa({
     jwtTokenStorageMethod: "local",
   },
 });
+
+// Server calls carry the key of the store being visited. The timeout keeps a
+// misconfigured upstream from holding the streaming page open indefinitely.
+const SERVER_FETCH_TIMEOUT = 10_000;
+const serverFetch = medusaClient.client.fetch.bind(medusaClient.client);
+const timedServerFetch: typeof medusaClient.client.fetch = (input, init) => {
+  if (typeof window !== "undefined" || init?.signal) {
+    return serverFetch(input, init);
+  }
+  return serverFetch(input, {
+    ...init,
+    signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT),
+  });
+};
+medusaClient.client.fetch = (async (input, init) => {
+  const headers = (init?.headers ?? {}) as Record<string, string>;
+  if (
+    typeof window !== "undefined" ||
+    !isMultiTenant() ||
+    headers["x-publishable-api-key"]
+  ) {
+    return timedServerFetch(input, init);
+  }
+  return timedServerFetch(input, {
+    ...init,
+    headers: { ...headers, "x-publishable-api-key": await tenantKey() },
+  });
+}) as typeof medusaClient.client.fetch;

@@ -30,12 +30,12 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ["/app/entrypoint.sh"]
+    command: ["./entrypoint.sh"]
     volumes:
-      - ./clients/${CLIENT_NAME}:/app/clients/${CLIENT_NAME}:ro
+      - ./clients/${CLIENT_NAME}:/app/apps/backend/clients/${CLIENT_NAME}:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.${CLIENT_NAME}-backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`)"
+      - "traefik.http.routers.${CLIENT_NAME}-backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`,`/app`,`/hooks`,`/agent`)"
       - "traefik.http.routers.${CLIENT_NAME}-backend.tls.certresolver=letsencrypt"
       - "traefik.http.services.${CLIENT_NAME}-backend.loadbalancer.server.port=9000"
 

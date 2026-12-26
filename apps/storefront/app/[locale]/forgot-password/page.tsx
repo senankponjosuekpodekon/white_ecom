@@ -22,6 +22,7 @@ export default function ForgotPasswordPage() {
     try {
       await medusaClientAuth.auth.resetPassword("customer", "emailpass", {
         identifier: email,
+        metadata: { locale, site: window.location.origin },
       });
       setSent(true);
     } catch {

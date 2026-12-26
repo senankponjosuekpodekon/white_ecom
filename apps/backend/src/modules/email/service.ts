@@ -7,6 +7,8 @@ import type {
   ProviderSendNotificationResultsDTO,
 } from "@medusajs/framework/types"
 import type { Logger } from "@medusajs/framework/types"
+import { orderText } from "./order-emails"
+import { escapeHtml, platformEmail } from "./platform-emails"
 
 type Options = {
   apiKey?: string
@@ -16,8 +18,11 @@ type Options = {
 
 type OrderItem = { title?: string; quantity?: number; unit_price?: number }
 
-function money(amount: number | undefined, currency: string): string {
-  return `${(amount ?? 0).toFixed(2)} ${currency.toUpperCase()}`
+function money(amount: number | undefined, currency: string, locale = "fr"): string {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: currency.toUpperCase(),
+  }).format(amount ?? 0)
 }
 
 function orderPlacedHtml(
@@ -30,24 +35,31 @@ function orderPlacedHtml(
     total?: number
     currency_code?: string
     items?: OrderItem[]
+    tax?: { rate: number; name: string }
+    url?: string
+    locale?: string
   }
+  const t = orderText(order.locale)
+  const locale = order.locale ?? "fr"
   const currency = order.currency_code ?? "eur"
   const rows = (order.items ?? [])
     .map(
       (i) =>
-        `<tr><td style="padding:6px 0">${i.title ?? ""} × ${i.quantity ?? 1}</td>` +
-        `<td style="padding:6px 0;text-align:right">${money(i.unit_price, currency)}</td></tr>`
+        `<tr><td style="padding:6px 0">${escapeHtml(i.title ?? "")} × ${i.quantity ?? 1}</td>` +
+        `<td style="padding:6px 0;text-align:right">${money(i.unit_price, currency, locale)}</td></tr>`
     )
     .join("")
 
   return `
     <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">
       <h2 style="margin-bottom:4px">${storeName}</h2>
-      <h3>Merci pour votre commande !</h3>
-      <p>Commande <strong>#${order.display_id ?? ""}</strong> confirmée.</p>
+      <h3>${t.thanks}</h3>
+      <p>${t.order} <strong>#${order.display_id ?? ""}</strong> ${t.confirmed}</p>
       <table style="width:100%;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb">${rows}</table>
-      <p style="text-align:right;font-weight:bold">Total : ${money(order.total, currency)}</p>
-      <p style="color:#6b7280;font-size:13px">Vous recevrez un nouvel email lorsque votre commande sera expédiée.</p>
+      <p style="text-align:right;font-weight:bold">${t.total} : ${money(order.total, currency, locale)}</p>
+      ${order.tax ? `<p style="text-align:right;font-size:13px">${t.includes} ${escapeHtml(order.tax.name)} ${order.tax.rate} % : ${money(((order.total ?? 0) * order.tax.rate) / (100 + order.tax.rate), currency, locale)}</p>` : ""}
+      ${order.url ? `<p><a href="${escapeHtml(order.url)}">${t.view}</a></p>` : ""}
+      <p style="color:#6b7280;font-size:13px">${t.next}</p>
     </div>`
 }
 
@@ -56,22 +68,25 @@ function buildEmail(
   data: Record<string, unknown> | undefined,
   storeName: string
 ): { subject: string; html: string } {
-  const order = (data?.order ?? {}) as { display_id?: number | string }
+  const platform = platformEmail(template, data)
+  if (platform) return platform
+  const order = (data?.order ?? {}) as { display_id?: number | string; locale?: string }
+  const t = orderText(order.locale ?? data?.locale)
   switch (template) {
     case "order-placed":
       return {
-        subject: `${storeName} — Confirmation de commande #${order.display_id ?? ""}`.trim(),
+        subject: `${storeName} — ${t.subject} #${order.display_id ?? ""}`.trim(),
         html: orderPlacedHtml(data, storeName),
       }
     case "password-reset": {
       const resetUrl = (data?.reset_url as string | undefined) ?? ""
       return {
-        subject: `${storeName} — Réinitialisation du mot de passe`.trim(),
+        subject: `${storeName} — ${t.reset}`.trim(),
         html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">
           <h2 style="margin-bottom:4px">${storeName}</h2>
-          <p>Une demande de réinitialisation de mot de passe a été effectuée pour votre compte.</p>
-          <p><a href="${resetUrl}" style="display:inline-block;padding:10px 20px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Réinitialiser mon mot de passe</a></p>
-          <p style="color:#6b7280;font-size:13px">Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.</p>
+          <p>${t.asked}</p>
+          <p><a href="${escapeHtml(resetUrl)}" style="display:inline-block;padding:10px 20px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">${t.choose}</a></p>
+          <p style="color:#6b7280;font-size:13px">${t.ignore}</p>
         </div>`,
       }
     }
@@ -79,17 +94,15 @@ function buildEmail(
       const trackingNumber = data?.tracking as string | undefined
       const trackingUrl = data?.tracking_url as string | undefined
       const trackingHtml = trackingNumber
-        ? `<p>Numéro de suivi : <strong>${trackingNumber}</strong>${
-            trackingUrl
-              ? ` — <a href="${trackingUrl}">Suivre le colis</a>`
-              : ""
+        ? `<p>${t.tracking} : <strong>${escapeHtml(trackingNumber)}</strong>${
+            trackingUrl ? ` — <a href="${escapeHtml(trackingUrl)}">${t.follow}</a>` : ""
           }</p>`
         : ""
       return {
-        subject: `${storeName} — Commande #${order.display_id ?? ""} expédiée`.trim(),
+        subject: `${storeName} — ${t.order} #${order.display_id ?? ""} ${t.shipped}`.trim(),
         html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto">
           <h2 style="margin-bottom:4px">${storeName}</h2>
-          <p>Bonne nouvelle ! Votre commande <strong>#${order.display_id ?? ""}</strong> a été expédiée.</p>
+          <p>${t.good} (#${order.display_id ?? ""})</p>
           ${trackingHtml}
         </div>`,
       }
@@ -105,7 +118,7 @@ function buildEmail(
       }
       const row = (label: string, value?: string) =>
         value
-          ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280">${label}</td><td>${value}</td></tr>`
+          ? `<tr><td style="padding:4px 12px 4px 0;color:#6b7280">${label}</td><td>${escapeHtml(value)}</td></tr>`
           : ""
       const adminUrl = process.env.ADMIN_URL ?? ""
       return {

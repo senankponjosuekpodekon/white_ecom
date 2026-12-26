@@ -1,12 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { GoogleTag } from "./GoogleTag";
 import type { Locale } from "@/i18n";
 
 const CONSENT_KEY = "cookie-consent";
+const CONSENT_EVENT = "cookie-consent-changed";
+
+const subscribeConsent = (onChange: () => void) => {
+  window.addEventListener(CONSENT_EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(CONSENT_EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+};
+
+const subscribeHydration = () => () => {};
 
 export function ConsentGate({
   gtagId,
@@ -16,17 +28,20 @@ export function ConsentGate({
   locale: Locale;
 }) {
   const t = useTranslations("consent");
-  const [consent, setConsent] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setConsent(localStorage.getItem(CONSENT_KEY));
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false
+  );
+  const consent = useSyncExternalStore(
+    subscribeConsent,
+    () => localStorage.getItem(CONSENT_KEY),
+    () => null
+  );
 
   const decide = (value: "accepted" | "rejected") => {
     localStorage.setItem(CONSENT_KEY, value);
-    setConsent(value);
+    window.dispatchEvent(new Event(CONSENT_EVENT));
   };
 
   return (

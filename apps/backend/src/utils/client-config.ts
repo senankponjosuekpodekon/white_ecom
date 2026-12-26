@@ -63,7 +63,10 @@ export async function resolveClientConfig(
 ): Promise<Record<string, unknown>> {
   if (client) {
     return deepMerge(
-      client.slug === process.env.CLIENT_NAME ? loadClientConfig() : {},
+      {
+        name: client.name,
+        ...(client.slug === process.env.CLIENT_NAME ? loadClientConfig() : {}),
+      },
       (client.config ?? {}) as Record<string, unknown>
     )
   }

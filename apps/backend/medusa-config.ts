@@ -81,6 +81,26 @@ if (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY_ID && process.env.S3_SECR
       ],
     },
   })
+} else {
+  // Without object storage, files are kept on the server's disk.
+  const configured = (value?: string) => value?.trim() || undefined
+  const publicUrl = (
+    configured(process.env.PLATFORM_BACKEND_URL) ??
+    configured(process.env.MEDUSA_BACKEND_URL) ??
+    "http://localhost:9000"
+  ).replace(/\/$/, "")
+  modules.push({
+    resolve: "@medusajs/medusa/file",
+    options: {
+      providers: [
+        {
+          resolve: "@medusajs/medusa/file-local",
+          id: "local",
+          options: { backend_url: `${publicUrl}/static` },
+        },
+      ],
+    },
+  })
 }
 
 if (redisUrl) {
@@ -140,7 +160,6 @@ module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
     redisUrl,
-    redisOptions,
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,

@@ -73,16 +73,16 @@ export async function tenantClient(
   if (!clientId) {
     return undefined
   }
-  try {
-    const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
-    const clients = (await service.listClients(
-      { id: clientId },
-      {}
-    )) as unknown as ClientRecord[]
-    return clients[0]
-  } catch {
-    return undefined
+  const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+  const clients = (await service.listClients(
+    { id: clientId },
+    {}
+  )) as unknown as ClientRecord[]
+  // An unknown tenant must not silently become "platform scope".
+  if (!clients[0]) {
+    throw new Error("Unknown tenant")
   }
+  return clients[0]
 }
 
 export function isValidClientName(name: string): boolean {

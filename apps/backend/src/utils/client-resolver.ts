@@ -2,6 +2,7 @@ import type { MedusaRequest } from "@medusajs/framework/http"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
+import { matchesHost } from "./tenancy"
 
 export type ClientRecord = {
   id: string
@@ -61,12 +62,15 @@ export async function resolveRequestClient(
 
   const host = requestHost(req)
   if (host) {
-    const byDomain = clients.find(
-      (c) =>
-        !IGNORED_STATUSES.has(c.status) &&
-        Array.isArray(c.domains) &&
-        c.domains.some((d) => d.toLowerCase() === host)
-    )
+    const byDomain = clients.find((c) => {
+      if (IGNORED_STATUSES.has(c.status)) return false
+      if (matchesHost(c, host)) return true
+      try {
+        return c.storefront_url && new URL(c.storefront_url).host.toLowerCase() === host
+      } catch {
+        return false
+      }
+    })
     if (byDomain) {
       return byDomain
     }

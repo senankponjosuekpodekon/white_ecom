@@ -5,7 +5,9 @@
     "login": "Connexion",
     "register": "Inscription",
     "account": "Compte",
-    "wishlist": "Favoris"
+    "wishlist": "Favoris",
+    "skipToContent": "Aller au contenu",
+    "menu": "Menu"
   },
   "wishlist": {
     "title": "Mes favoris",
@@ -26,7 +28,8 @@
     "error": "Impossible d'envoyer l'avis. Réessayez.",
     "namePlaceholder": "Votre nom",
     "titlePlaceholder": "Titre (optionnel)",
-    "contentPlaceholder": "Votre avis"
+    "contentPlaceholder": "Votre avis",
+    "verified": "Achat vérifié"
   },
   "home": {
     "title": "Bienvenue",
@@ -36,10 +39,10 @@
     "heroSubtitle": "Une sélection soignée, pensée pour vous simplifier le quotidien.",
     "cta": "Explorer le catalogue",
     "featuresTitle": "Pourquoi nous choisir",
-    "feature1Title": "Qualité vérifiée",
-    "feature1Text": "Nous sélectionnons chaque produit avec soin.",
-    "feature2Title": "Livraison rapide",
-    "feature2Text": "Expédition sous 48h pour la plupart des commandes.",
+    "feature1Title": "Notre sélection",
+    "feature1Text": "Les produits proposés par la boutique, avec leur prix.",
+    "feature2Title": "Livraison",
+    "feature2Text": "Les frais sont affichés avant la validation.",
     "feature3Title": "Service client",
     "feature3Text": "Une équipe disponible pour vous accompagner.",
     "valueTitle": "Une expérience d'achat moderne et fiable",
@@ -157,7 +160,22 @@
     "discount": "Réduction",
     "promoPlaceholder": "Code promo",
     "applyPromo": "Appliquer",
-    "removePromo": "Retirer"
+    "removePromo": "Retirer",
+    "taxIncluded": "Dont {name} {rate} % : {amount}",
+    "choosePayment": "Choisissez votre moyen de paiement",
+    "placeOrder": "Commander",
+    "method_stripe": "Carte bancaire (Stripe)",
+    "method_paypal": "PayPal",
+    "method_paystack": "Carte ou mobile money (Paystack)",
+    "method_fedapay": "Carte ou mobile money (FedaPay)",
+    "method_kkiapay": "Carte ou mobile money (KKiaPay)",
+    "method_transfer": "Virement ou mobile money",
+    "method_cod": "Paiement à la livraison",
+    "paidThanks": "Paiement reçu. Merci !",
+    "awaitingPayment": "Votre commande est enregistrée. Paiement en attente.",
+    "payNow": "Payer maintenant",
+    "paymentInstructions": "Instructions de paiement",
+    "paymentError": "Le paiement n'a pas pu démarrer. Choisissez un autre moyen ou réessayez."
   },
   "consent": {
     "text": "Nous utilisons des cookies pour mesurer l'audience et améliorer votre expérience.",
@@ -271,20 +289,43 @@
       "mixed": "Mixte"
     },
     "description": "Décrivez votre projet (optionnel)",
-    "descriptionPlaceholder": "Quelques mots sur votre boutique, vos produits, votre cible…"
+    "descriptionPlaceholder": "Quelques mots sur votre boutique, vos produits, votre cible…",
+    "country": "Pays de la boutique",
+    "countryPlaceholder": "Choisissez un pays",
+    "currency": "Devise",
+    "deliveryFee": "Frais de livraison",
+    "international": "Je livre aussi à l'étranger",
+    "phone": "Téléphone (optionnel)",
+    "logo": "Lien du logo (optionnel, https)",
+    "color": "Couleur principale",
+    "legal": "Informations légales (optionnel)",
+    "legalName": "Raison sociale ou nom du vendeur",
+    "address": "Adresse",
+    "registration": "Numéro d'immatriculation (RCCM, SIRET…)",
+    "language": "Langue de la boutique",
+    "internationalFee": "Frais de livraison vers l'étranger",
+    "otherLanguages": "Autres langues de la boutique",
+    "otherCurrencies": "Autres devises proposées",
+    "taxRate": "Taxe incluse dans vos prix (%)",
+    "taxName": "Nom de la taxe",
+    "confirmText": "Ouvrez l'e-mail que nous venons de vous envoyer et confirmez : votre boutique sera créée aussitôt.",
+    "taxRates": "Taux par pays de livraison (facultatif)",
+    "subscriptionFee": "Abonnement : {amount} par mois, après la période d'essai. Sans paiement, la boutique est suspendue.",
+    "setupFee": "Frais de création de la boutique : {amount}, à régler après confirmation de votre e-mail.",
+    "confirmPayText": "Ouvrez l'e-mail que nous venons de vous envoyer et confirmez, puis réglez les frais : votre boutique sera alors créée."
   },
   "landing": {
     "hero": {
-      "badge": "Boutique clé en main — livrée en quelques jours",
+      "badge": "Boutique clé en main",
       "title": "Votre boutique en ligne,",
       "titleAccent": "prête à vendre.",
-      "subtitle": "Nous créons votre boutique e-commerce complète : design, produits, textes et paiement. Vous n'avez qu'à gérer vos ventes.",
+      "subtitle": "Votre boutique e-commerce est créée à partir de votre demande : design, structure et textes de départ. Ajoutez vos produits et vendez.",
       "cta": "Lancer ma boutique",
       "ctaSecondary": "Voir une démo",
       "stats": [
         {
-          "value": "48h",
-          "label": "Délai de livraison"
+          "value": "Auto",
+          "label": "Création après confirmation de l'e-mail"
         },
         {
           "value": "100%",
@@ -301,12 +342,12 @@
       "subtitle": "Une boutique professionnelle sans la complexité technique.",
       "items": [
         {
-          "title": "Livraison express",
-          "text": "Votre boutique est en ligne en quelques jours, pas en quelques mois. Vous validez, on livre."
+          "title": "Création automatique",
+          "text": "Confirmez votre e-mail : la boutique est créée, puis vos accès vous sont envoyés."
         },
         {
           "title": "Tout inclus",
-          "text": "Design, catalogue, textes rédigés, paiement, domaine : tout est configuré pour vous."
+          "text": "Design, textes de départ, gestion des commandes et adresse de boutique."
         },
         {
           "title": "Vous gardez la main",
@@ -326,12 +367,12 @@
           "text": "Remplissez le formulaire : nom, niche, couleurs, logo. 5 minutes suffisent."
         },
         {
-          "title": "On construit votre boutique",
-          "text": "Catalogue, contenus rédigés par IA, design et domaine : tout est préparé et validé."
+          "title": "Votre boutique est créée",
+          "text": "Design, pages et textes de départ sont préparés automatiquement."
         },
         {
           "title": "Vous vendez",
-          "text": "Recevez vos accès, partagez votre lien et encaissez vos premières commandes."
+          "text": "Recevez vos accès, ajoutez vos produits et partagez votre lien."
         }
       ]
     },
@@ -339,14 +380,14 @@
       "title": "Tout ce dont votre boutique a besoin",
       "subtitle": "Pas de mauvaise surprise : chaque boutique livrée comprend l'essentiel pour vendre dès le premier jour.",
       "items": [
-        "Design professionnel à vos couleurs, logo et typographie",
-        "Catalogue produits pré-rempli selon votre niche",
-        "Textes de vente rédigés : accueil, à propos, SEO, CGV",
-        "Paiement sécurisé et gestion des commandes",
-        "Nom de domaine et hébergement configurés",
-        "Interface d'administration simple pour tout gérer",
-        "Boutique bilingue français / anglais",
-        "Support et ajustements après livraison"
+        "Design à vos couleurs et votre logo",
+        "Catalogue que vous remplissez simplement",
+        "Textes de départ : accueil, mentions, conditions",
+        "Gestion des commandes",
+        "Adresse de boutique dédiée",
+        "Interface d'administration simple",
+        "Plusieurs langues et devises",
+        "Taxe affichée selon le pays de livraison"
       ]
     },
     "pricing": {
@@ -354,7 +395,7 @@
       "price": "Sur devis",
       "note": "Prix adapté à votre projet — discutons-en.",
       "points": [
-        "Livraison rapide garantie",
+        "Création automatique",
         "Révisions incluses",
         "Aucun abonnement caché"
       ],
@@ -362,30 +403,14 @@
     },
     "testimonials": {
       "title": "Ils ont lancé leur boutique",
-      "items": [
-        {
-          "quote": "Ma boutique était en ligne en 3 jours. Je n'ai eu qu'à ajouter mes photos de produits.",
-          "name": "Awa D.",
-          "role": "Prêt-à-porter, Cotonou"
-        },
-        {
-          "quote": "Je ne connais rien au web. Tout était fait : textes, design, paiement. Je gère juste mes commandes.",
-          "name": "Karim B.",
-          "role": "Cosmétiques, Abidjan"
-        },
-        {
-          "quote": "Le rendu est pro, mes clients me prennent au sérieux. Meilleur investissement de l'année.",
-          "name": "Sarah M.",
-          "role": "Accessoires, Paris"
-        }
-      ]
+      "items": []
     },
     "faq": {
       "title": "Questions fréquentes",
       "items": [
         {
-          "q": "En combien de temps ma boutique est-elle livrée ?",
-          "a": "Comptez quelques jours ouvrés une fois votre demande validée. Nous vous prévenons dès qu'elle est en ligne."
+          "q": "Comment ma boutique est-elle livrée ?",
+          "a": "Vous remplissez le formulaire et confirmez votre e-mail. La boutique est alors créée et vos accès vous sont envoyés."
         },
         {
           "q": "Dois-je avoir des compétences techniques ?",
@@ -401,7 +426,7 @@
         },
         {
           "q": "Comment sont rédigés les textes ?",
-          "a": "Notre module IA rédige vos contenus à partir de votre nom et de votre niche, dans vos langues. Vous pouvez tout ajuster."
+          "a": "Des textes de départ sont préparés à partir de vos informations. Relisez-les et adaptez-les, en particulier les conditions."
         }
       ]
     },
@@ -410,5 +435,17 @@
       "subtitle": "Décrivez votre projet en 5 minutes — nous nous occupons du reste.",
       "cta": "Créer ma boutique maintenant"
     }
+  },
+  "slider": {
+    "previous": "Image précédente",
+    "next": "Image suivante",
+    "goTo": "Aller à l’image {number}"
+  },
+  "seller": {
+    "title": "Vendeur identifié",
+    "name": "Vendeur",
+    "registration": "Immatriculation",
+    "address": "Adresse",
+    "contact": "Contact"
   }
 }

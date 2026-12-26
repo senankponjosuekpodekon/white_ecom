@@ -9,6 +9,8 @@ import {
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
+import { setupStoreMarket } from "../utils/store-market"
+import { shopUrl } from "../utils/tenancy"
 import {
   createVercelProject,
   deleteVercelProject,
@@ -250,9 +252,27 @@ const linkLocationToChannelStep = createStep(
   }
 )
 
+// Without a region, delivery zone and price, no order can be placed.
+const setupMarketStep = createStep(
+  "setup-market",
+  async (
+    input: { clientId: string; slug: string; stockLocationId: string },
+    { container }
+  ) => new StepResponse(await setupStoreMarket(container, input))
+)
+
 const provisionVercelStep = createStep(
   "provision-vercel",
-  async (input: { slug: string; publishableKey: string }) => {
+  async (input: { slug: string; publishableKey: string }, { container }) => {
+    // Shared storefront: the store is reachable at once, nothing to deploy.
+    const shared = shopUrl(input.slug)
+    if (shared) {
+      return new StepResponse({
+        storefrontUrl: shared as string | null,
+        created: false,
+        projectName: null as string | null,
+      })
+    }
     if (!vercelConfigured()) {
       return new StepResponse({
         storefrontUrl: null as string | null,
@@ -299,6 +319,31 @@ const provisionVercelStep = createStep(
       "NEXT_PUBLIC_MINIMOG_ENABLED",
       "true"
     )
+    // Dedicated storefronts are built for the shop's own language set. Shared
+    // storefronts cannot receive per-shop build variables.
+    const service = clientService(container)
+    const [client] = (await service.listClients(
+      { slug: input.slug },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (client?.config ?? {}) as {
+      defaultLanguage?: unknown
+      defaultLocale?: unknown
+      supportedLanguages?: unknown
+    }
+    const language = String(config.defaultLanguage ?? config.defaultLocale ?? "fr")
+    const languages = Array.isArray(config.supportedLanguages) && config.supportedLanguages.length
+      ? [...new Set([language, ...config.supportedLanguages.map(String)])]
+      : [language]
+    await upsertVercelEnv(project.id, "NEXT_PUBLIC_DEFAULT_LOCALE", language)
+    await upsertVercelEnv(project.id, "NEXT_PUBLIC_LOCALES", languages.join(","))
+    // Payment settings shared by the platform's shops.
+    for (const name of ["STRIPE_PUBLISHABLE_KEY", "MANUAL_PAYMENT_ENABLED"]) {
+      const value = process.env[name]
+      if (value) {
+        await upsertVercelEnv(project.id, name, value)
+      }
+    }
     await triggerVercelDeploy(project)
     // Canonical project URL — stable across redeploys, unlike the
     // per-deployment <random>-vercel.app alias returned by the API.
@@ -306,7 +351,8 @@ const provisionVercelStep = createStep(
 
     return new StepResponse({
       storefrontUrl,
-      created: true,
+      // Compensation must never delete a project that already existed.
+      created: createdNow,
       projectName: project.name,
     })
   },
@@ -378,6 +424,13 @@ export const provisionClientWorkflow = createWorkflow(
         locationCreated: location.created,
       }))
     )
+    const market = setupMarketStep(
+      transform({ upserted, location }, ({ upserted, location }) => ({
+        clientId: upserted.id,
+        slug: upserted.slug,
+        stockLocationId: location.id,
+      }))
+    )
     const vercel = provisionVercelStep(
       transform({ upserted, key }, ({ upserted, key }) => ({
         slug: upserted.slug,
@@ -386,7 +439,7 @@ export const provisionClientWorkflow = createWorkflow(
     )
     const activated = activateClientStep(
       transform(
-        { upserted, channel, key, vercel, location },
+        { upserted, channel, key, vercel, location, market },
         ({ upserted, channel, key, vercel, location }) => ({
           clientId: upserted.id,
           channelId: channel.id,

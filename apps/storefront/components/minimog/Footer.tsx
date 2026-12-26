@@ -120,9 +120,9 @@ export async function MinimogFooter({ id, settings, blocks, blockOrder, locale }
       type: "menu",
       title: "Boutique",
       links: [
-        { label: "Catalogue", href: "/minimog/products" },
-        { label: "Collections", href: "/minimog/collections" },
-        { label: "Panier", href: "/minimog/cart" },
+        { label: "Catalogue", href: "/products" },
+        { label: "Collections", href: "/collections" },
+        { label: "Panier", href: "/cart" },
       ],
     },
     { type: "menu", title: "Politiques", links: policyLinks },

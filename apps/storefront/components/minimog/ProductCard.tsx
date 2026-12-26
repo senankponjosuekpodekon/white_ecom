@@ -78,7 +78,7 @@ export function MinimogProductCard({
     <div className="m-product-card group relative flex flex-col bg-white">
       <div className="m-product-card__media relative overflow-hidden bg-neutral-100">
         <Link
-          href={`/${locale}/minimog/products/${product.handle}`}
+          href={`/${locale}/products/${product.handle}`}
           aria-label={product.title}
           className="block aspect-square"
         >
@@ -157,7 +157,7 @@ export function MinimogProductCard({
 
       <div className="m-product-card__content flex flex-1 flex-col gap-1 px-1 pt-4 text-left">
         <h3 className="text-sm font-medium leading-snug">
-          <Link href={`/${locale}/minimog/products/${product.handle}`} className="hover:underline">
+          <Link href={`/${locale}/products/${product.handle}`} className="hover:underline">
             {product.title}
           </Link>
         </h3>

@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { getCart } from "@/lib/cart";
 import { getStoreConfig } from "@/lib/get-store-config";
 import { initiatePaymentSession, getShippingOptions } from "@/lib/payment";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, includedTax } from "@/lib/format";
+import { countryOptions } from "@/lib/countries";
 import type { AnalyticsItem } from "@/lib/analytics";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 import { CheckoutForm } from "@/components/CheckoutForm";
@@ -15,13 +16,16 @@ import {
   applyPromoAction,
   removePromoAction,
   completeManualPaymentAction,
+  placeOrderAction,
 } from "./actions";
+import { getPaymentMethods } from "@/lib/shop-payment";
 
 export const dynamic = "force-dynamic";
 
-const COUNTRIES = [
+// Used when the store has no shipping zone configured yet.
+const FALLBACK_COUNTRIES = [
   "fr", "be", "ch", "lu", "de", "es", "it", "pt", "nl", "ie", "gb", "us",
-] as const;
+];
 
 type Step = "address" | "shipping" | "payment";
 
@@ -81,16 +85,26 @@ export default async function CheckoutPage({
 
   let clientSecret: string | null = null;
   let shippingOptions: Awaited<ReturnType<typeof getShippingOptions>> = [];
+  let methods: string[] | null = null;
   if (step === "payment") {
-    [clientSecret, shippingOptions] = await Promise.all([
-      initiatePaymentSession(cart.id, "pp_stripe_stripe"),
-      Promise.resolve([]),
-    ]);
+    methods = await getPaymentMethods(cart.currency_code);
+    // A store with its own accounts never charges through the platform's.
+    if (!methods) {
+      clientSecret = await initiatePaymentSession(cart.id, "pp_stripe_stripe");
+    }
   } else if (step === "shipping") {
     shippingOptions = await getShippingOptions(cart.id);
   }
 
   const addr = cart.shipping_address;
+  const countries = countryOptions(
+    config.shipCountries?.length ? config.shipCountries : FALLBACK_COUNTRIES,
+    locale
+  );
+
+  // The delivery country decides the rate once the address is known.
+  const country = cart.shipping_address?.country_code?.toLowerCase() ?? "";
+  const taxRate = config.tax?.byCountry?.[country] ?? config.tax?.rate ?? 0;
 
   return (
     <main className="min-h-screen p-8 section-gradient">
@@ -105,6 +119,15 @@ export default async function CheckoutPage({
         </h1>
         <p className="mb-6 text-[var(--color-muted)]">
           {t("total")}: {formatPrice(cart.total, cart.currency_code)}
+          {config.tax && taxRate > 0 && (
+            <span className="block text-xs">
+              {t("taxIncluded", {
+                name: config.tax.name,
+                rate: taxRate,
+                amount: formatPrice(includedTax(cart.total, taxRate), cart.currency_code),
+              })}
+            </span>
+          )}
           {(cart.discount_total ?? 0) > 0 && (
             <span className="block text-xs">
               {t("discount")}: -{formatPrice(cart.discount_total ?? 0, cart.currency_code)}
@@ -178,7 +201,6 @@ export default async function CheckoutPage({
                     <input
                       id="postal_code"
                       name="postal_code"
-                      required
                       defaultValue={addr?.postal_code ?? ""}
                       className={inputCls}
                     />
@@ -206,9 +228,9 @@ export default async function CheckoutPage({
                     ).toLowerCase()}
                     className={inputCls}
                   >
-                    {COUNTRIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c.toUpperCase()}
+                    {countries.map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {country.name}
                       </option>
                     ))}
                   </select>
@@ -283,6 +305,7 @@ export default async function CheckoutPage({
                 <input
                   type="text"
                   name="promo_code"
+                  aria-label={t("promoPlaceholder")}
                   placeholder={t("promoPlaceholder")}
                   className={`${inputCls} flex-1`}
                 />
@@ -317,6 +340,39 @@ export default async function CheckoutPage({
                 </ul>
               )}
             </div>
+            {methods ? (
+              methods.length ? (
+                <form action={placeOrderAction} className="space-y-3">
+                  <input type="hidden" name="locale" value={locale} />
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm mb-2 text-[var(--color-muted)]">
+                      {t("choosePayment")}
+                    </legend>
+                    {methods.map((method, index) => (
+                      <label
+                        key={method}
+                        className="flex items-center gap-3 p-3 border border-[var(--color-border)] rounded-lg cursor-pointer bg-white text-[var(--color-foreground)]"
+                      >
+                        <input
+                          type="radio"
+                          name="method"
+                          value={method}
+                          defaultChecked={index === 0}
+                          required
+                        />
+                        {t(`method_${method}`)}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <button type="submit" className="w-full btn-primary">
+                    {t("placeOrder")}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-sm text-red-600">{t("missingPayment")}</p>
+              )
+            ) : (
+              <>
             {clientSecret ? (
               <CheckoutForm clientSecret={clientSecret} locale={locale} />
             ) : manualEnabled ? (
@@ -334,6 +390,8 @@ export default async function CheckoutPage({
                   {t("payManually")}
                 </button>
               </form>
+            )}
+              </>
             )}
           </div>
         )}

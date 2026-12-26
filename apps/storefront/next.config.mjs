@@ -10,6 +10,7 @@ const connectOrigins = [
     [
       process.env.MEDUSA_BACKEND_URL,
       process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL,
+      process.env.PUBLIC_BACKEND_ORIGIN,
       backendUrl,
     ].filter(Boolean)
   ),
@@ -17,6 +18,15 @@ const connectOrigins = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Stores served by one deployment call the backend through their own origin,
+  // so no CORS entry is needed per domain.
+  async rewrites() {
+    const target = process.env.BACKEND_PROXY_URL ?? backendUrl;
+    return [
+      { source: "/medusa/store/:path*", destination: `${target}/store/:path*` },
+      { source: "/medusa/auth/:path*", destination: `${target}/auth/:path*` },
+    ];
+  },
   ...(process.env.VERCEL ? {} : { output: "standalone" }),
   images: {
     formats: ["image/avif", "image/webp"],
@@ -51,7 +61,7 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com",
+              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"} https://js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com`,
               "style-src 'self' 'unsafe-inline'",
               `img-src 'self' data: blob: https: http:`,
               `connect-src 'self' https://api.stripe.com https://www.google-analytics.com https://region1.google-analytics.com ${connectOrigins}`,

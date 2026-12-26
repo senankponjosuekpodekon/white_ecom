@@ -9,6 +9,14 @@ export function vercelConfigured(): boolean {
   return Boolean(process.env.VERCEL_TOKEN && process.env.VERCEL_GIT_REPO)
 }
 
+/** Custom domains can also be attached to the shared storefront project. */
+export function vercelDomainConfigured(): boolean {
+  return Boolean(
+    process.env.VERCEL_TOKEN &&
+      (process.env.VERCEL_GIT_REPO || process.env.SHOPS_VERCEL_PROJECT)
+  )
+}
+
 function teamQuery(path: string): string {
   const teamId = process.env.VERCEL_TEAM_ID
   if (!teamId) {
