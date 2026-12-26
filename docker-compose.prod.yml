@@ -85,7 +85,7 @@ services:
       - ./clients/${CLIENT_NAME:-default}:/app/apps/backend/clients/${CLIENT_NAME:-default}:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`,`/app`,`/health`,`/hooks`,`/agent`,`/activate`,`/confirm`,`/pay`,`/shop`,`/shop-pay`,`/feeds`)"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN}`) && PathPrefix(`/admin`,`/api`,`/store`,`/auth`,`/app`,`/health`,`/hooks`,`/agent`,`/activate`,`/confirm`,`/pay`,`/shop`,`/shop-pay`,`/feeds`,`/billing`)"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
       - "traefik.http.routers.backend.middlewares=securityHeaders,rateLimit"

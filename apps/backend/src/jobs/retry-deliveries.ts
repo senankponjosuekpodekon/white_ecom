@@ -5,6 +5,7 @@ import type { ClientRecord } from "../utils/client-resolver"
 import { autoDelivery, deliverStore, deliveryState, needsDelivery } from "../utils/deliver-store"
 import { settleFedapay } from "../utils/mark-paid"
 import { setupFee } from "../utils/payments"
+import { settleSetup } from "../utils/setup-online"
 
 export default async function retryDeliveries(container: MedusaContainer) {
   if (!autoDelivery()) return
@@ -17,6 +18,9 @@ export default async function retryDeliveries(container: MedusaContainer) {
   })
   for (const client of unpaid) {
     await settleFedapay(container, client).catch(() => false)
+  }
+  for (const client of clients.filter((c) => setupFee() > 0 && !deliveryState(c).paidAt)) {
+    await settleSetup(container, client).catch(() => false)
   }
   for (const client of clients.filter(needsDelivery)) {
     await deliverStore(container, client.id)

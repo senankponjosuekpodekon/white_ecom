@@ -4,6 +4,7 @@ import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "./client-resolver"
 import { deliveryState, updateDelivery } from "./deliver-store"
+import { platformCurrency } from "./platform-payments"
 import { refundKkiapay, setupFee, verifyFedapay, verifyKkiapay, type PaymentProof } from "./payments"
 
 export async function findClientById(container: MedusaContainer, id: string) {
@@ -21,8 +22,10 @@ export async function listAllClients(container: MedusaContainer) {
 export async function markPaid(
   container: MedusaContainer,
   clientId: string,
-  method: "fedapay" | "kkiapay" | "transfer",
-  reference?: string
+  method: "fedapay" | "kkiapay" | "transfer" | "stripe" | "paypal" | "paystack",
+  reference?: string,
+  amount = setupFee(),
+  currency = platformCurrency()
 ): Promise<boolean> {
   const locking = container.resolve(Modules.LOCKING) as any
   // One lock for all payments: a transaction can pay for one store only.
@@ -42,7 +45,8 @@ export async function markPaid(
     const receipt = `R-${now.slice(0, 10).replace(/-/g, "")}-${clientId.slice(-6).toUpperCase()}`
     await updateDelivery(container, clientId, {
       receipt,
-      amount: setupFee(),
+      amount,
+      currency,
       paidAt: now,
       confirmedAt: deliveryState(client).confirmedAt ?? now,
       paymentMethod: method,
@@ -50,7 +54,8 @@ export async function markPaid(
     })
     await sendReceipt(container, client, "payment-receipt", {
       receipt,
-      amount: setupFee(),
+      amount,
+      currency,
       method,
       date: now,
     })
@@ -67,10 +72,18 @@ const enough = (proof: PaymentProof | null, expected = setupFee()) =>
 /** Checks the FedaPay transactions opened for this store. */
 export async function settleFedapay(container: MedusaContainer, client: ClientRecord) {
   const state = deliveryState(client)
-  const quotes = new Map((state.fedapayAttempts ?? []).map((attempt) => [attempt.id, attempt.amount]))
+  const quotes = new Map((state.fedapayAttempts ?? []).map((attempt) => [attempt.id, attempt]))
   for (const id of state.fedapay ?? []) {
-    if (enough(await verifyFedapay(id), quotes.get(id) ?? setupFee())) {
-      return markPaid(container, client.id, "fedapay", id)
+    const quote = quotes.get(id)
+    if (enough(await verifyFedapay(id), quote?.amount ?? setupFee())) {
+      return markPaid(
+        container,
+        client.id,
+        "fedapay",
+        id,
+        quote?.amount ?? setupFee(),
+        quote?.currency ?? "xof"
+      )
     }
   }
   return false
@@ -101,7 +114,7 @@ async function sendReceipt(
   container: MedusaContainer,
   client: ClientRecord,
   template: "payment-receipt" | "payment-refunded",
-  details: { receipt?: string; amount?: number; method?: string; date: string }
+  details: { receipt?: string; amount?: number; currency?: string; method?: string; date: string }
 ) {
   const config = (client.config ?? {}) as { defaultLanguage?: string }
   try {
@@ -149,6 +162,7 @@ export async function refundSetupFee(
     await sendReceipt(container, client, "payment-refunded", {
       receipt: state.receipt,
       amount: state.amount,
+      currency: platformCurrency(),
       method: state.paymentMethod,
       date: now,
     })

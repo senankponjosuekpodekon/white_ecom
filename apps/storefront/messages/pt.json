@@ -310,6 +310,7 @@
     "taxName": "Nome do imposto",
     "confirmText": "Abra o e-mail que acabamos de enviar e confirme: sua loja será criada em seguida.",
     "taxRates": "Taxas por país de entrega (opcional)",
+    "subscriptionFee": "Assinatura: {amount} por mês após o período de teste. Sem pagamento, a loja é suspensa.",
     "setupFee": "Taxa de criação da loja: {amount}, paga após confirmar seu e-mail.",
     "confirmPayText": "Abra o e-mail que enviamos, confirme e pague a taxa: então sua loja será criada."
   },

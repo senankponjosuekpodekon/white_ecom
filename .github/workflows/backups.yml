@@ -37,10 +37,18 @@ jobs:
           fi
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
+      # pg_dump refuses a server newer than itself: take the latest client.
+      - name: Install the Postgres client
+        if: ${{ steps.check.outputs.configured == 'true' }}
+        run: |
+          sudo sh /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+
       - name: Dump Postgres
         if: ${{ steps.check.outputs.configured == 'true' }}
         run: |
           set -euo pipefail
+          export PATH="/usr/lib/postgresql/17/bin:$PATH"
           FILE="backup-$(date +%Y-%m-%d-%H%M%S).sql.gz"
           pg_dump "$BACKUP_DATABASE_URL" --no-owner --no-privileges | gzip > "$FILE"
           if [ ! -s "$FILE" ] || [ "$(stat -c%s "$FILE")" -lt 1024 ]; then
@@ -49,7 +57,6 @@ jobs:
           fi
           echo "Dump OK: $(stat -c%s "$FILE") bytes"
           echo "BACKUP_FILE=$FILE" >> "$GITHUB_ENV"
-        # pg_dump via postgres client image is unnecessary — ubuntu-latest ships it.
 
       - name: Upload to S3
         if: ${{ steps.check.outputs.configured == 'true' }}

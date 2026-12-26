@@ -20,6 +20,7 @@
     "@medusajs/dashboard": "2.25.5",
     "@medusajs/eslint-plugin": "^2.25.5",
     "@medusajs/icons": "2.25.5",
+    "@medusajs/medusa": "2.25.5",
     "@medusajs/ui": "4.3.12",
     "ajv": "^8.20.0",
     "eslint": "^9.39.4",

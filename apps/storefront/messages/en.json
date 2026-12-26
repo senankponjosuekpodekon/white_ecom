@@ -310,6 +310,7 @@
     "taxName": "Tax name",
     "confirmText": "Open the email we just sent you and confirm: your store is then created right away.",
     "taxRates": "Rates by delivery country (optional)",
+    "subscriptionFee": "Subscription: {amount} per month after the trial. Unpaid stores are suspended.",
     "setupFee": "Store setup fee: {amount}, paid after you confirm your email.",
     "confirmPayText": "Open the email we just sent you and confirm, then pay the fee: your store is then created."
   },

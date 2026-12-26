@@ -23,6 +23,7 @@ type Delivery = {
   fedapayAttempts?: { id: string; amount: number; currency: string }[]
   receipt?: string
   amount?: number
+  currency?: string
   refundedAt?: string
   waivedAt?: string
 }

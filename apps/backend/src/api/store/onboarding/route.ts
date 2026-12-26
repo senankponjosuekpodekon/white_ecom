@@ -8,7 +8,9 @@ import { autoDelivery } from "../../../utils/deliver-store"
 import { backendUrl } from "../../../utils/invite"
 import { parseTaxRates } from "../../../utils/tax"
 import { signThemeToken } from "../../../utils/theme-token"
+import { subscriptionFee } from "../../../utils/billing"
 import { setupFee } from "../../../utils/payments"
+import { platformCurrency } from "../../../utils/platform-payments"
 import { RESERVED_SLUGS, hostInUse } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
@@ -225,5 +227,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
 /** So that the price is known before the form is sent. */
 export async function GET(_req: MedusaRequest, res: MedusaResponse) {
-  res.json({ setup_fee: autoDelivery() ? setupFee() : 0, currency: "xof" })
+  res.json({
+    setup_fee: autoDelivery() ? setupFee() : 0,
+    subscription_fee: subscriptionFee(),
+    currency: platformCurrency(),
+  })
 }
