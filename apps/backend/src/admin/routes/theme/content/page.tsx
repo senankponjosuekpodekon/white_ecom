@@ -3,6 +3,57 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { defaultContent } from "../../../../utils/default-content"
 import { AiGenerateButton } from "../../../components/ai-generate-button"
+import { LANGS, type Lang } from "../../../lib/i18n"
+import { useStoreLang } from "../../../lib/use-store-lang"
+
+// Keyed by the French wording used in the definitions below.
+const WORDS: Record<string, Record<Exclude<Lang, "fr">, string>> = {
+  "Marchand": { en: "Merchant", de: "Händler", es: "Comerciante", pt: "Comerciante" },
+  "Marque / Nom de la boutique": { en: "Brand / store name", de: "Marke / Shopname", es: "Marca / nombre de la tienda", pt: "Marca / nome da loja" },
+  "Titre du site": { en: "Site title", de: "Seitentitel", es: "Título del sitio", pt: "Título do site" },
+  "Description": { en: "Description", de: "Beschreibung", es: "Descripción", pt: "Descrição" },
+  "Mots-clés": { en: "Keywords", de: "Schlüsselwörter", es: "Palabras clave", pt: "Palavras-chave" },
+  "Titre": { en: "Title", de: "Titel", es: "Título", pt: "Título" },
+  "Générer": { en: "Generate", de: "Erzeugen", es: "Generar", pt: "Gerar" },
+  "Boutique en ligne": { en: "Online store", de: "Online-Shop", es: "Tienda en línea", pt: "Loja on-line" },
+  "Sous-titre": { en: "Subtitle", de: "Untertitel", es: "Subtítulo", pt: "Subtítulo" },
+  "Texte du bouton": { en: "Button text", de: "Schaltflächentext", es: "Texto del botón", pt: "Texto do botão" },
+  "Image (URL)": { en: "Image (URL)", de: "Bild (URL)", es: "Imagen (URL)", pt: "Imagem (URL)" },
+  "Call to action": { en: "Call to action", de: "Handlungsaufforderung", es: "Llamada a la acción", pt: "Chamada para ação" },
+  "Contact": { en: "Contact", de: "Kontakt", es: "Contacto", pt: "Contato" },
+  "Email": { en: "Email", de: "E-Mail", es: "Correo", pt: "E-mail" },
+  "Téléphone": { en: "Phone", de: "Telefon", es: "Teléfono", pt: "Telefone" },
+  "Adresse": { en: "Address", de: "Adresse", es: "Dirección", pt: "Endereço" },
+  "Horaires": { en: "Opening hours", de: "Öffnungszeiten", es: "Horario", pt: "Horário" },
+  "Politiques": { en: "Policies", de: "Richtlinien", es: "Políticas", pt: "Políticas" },
+  "Livraison": { en: "Shipping", de: "Versand", es: "Envío", pt: "Entrega" },
+  "Retours": { en: "Returns", de: "Rückgaben", es: "Devoluciones", pt: "Devoluções" },
+  "Confidentialité": { en: "Privacy", de: "Datenschutz", es: "Privacidad", pt: "Privacidade" },
+  "Légal": { en: "Legal", de: "Rechtliches", es: "Legal", pt: "Jurídico" },
+  "Mentions légales": { en: "Legal notice", de: "Impressum", es: "Aviso legal", pt: "Aviso legal" },
+  "CGV": { en: "Terms of sale", de: "AGB", es: "Condiciones de venta", pt: "Termos de venda" },
+  "Politique de livraison": { en: "Shipping policy", de: "Versandrichtlinie", es: "Política de envío", pt: "Política de entrega" },
+  "Politique de retours": { en: "Return policy", de: "Rückgaberichtlinie", es: "Política de devoluciones", pt: "Política de devoluções" },
+  "Politique de confidentialité": { en: "Privacy policy", de: "Datenschutzerklärung", es: "Política de privacidad", pt: "Política de privacidade" },
+  "Informations légales": { en: "Legal information", de: "Rechtliche Angaben", es: "Información legal", pt: "Informações legais" },
+  "Conditions générales de vente": { en: "General terms of sale", de: "Allgemeine Geschäftsbedingungen", es: "Condiciones generales de venta", pt: "Condições gerais de venda" },
+  "Contenu & Pages": { en: "Content & pages", de: "Inhalte & Seiten", es: "Contenido y páginas", pt: "Conteúdo e páginas" },
+  "Éditez les textes, le SEO, les politiques et le tracking de la boutique.": { en: "Edit the store's texts, SEO, policies and tracking.", de: "Texte, SEO, Richtlinien und Tracking des Shops bearbeiten.", es: "Edite los textos, el SEO, las políticas y el seguimiento de la tienda.", pt: "Edite os textos, o SEO, as políticas e o rastreamento da loja." },
+  "Formulaire": { en: "Form", de: "Formular", es: "Formulario", pt: "Formulário" },
+  "Aperçu": { en: "Preview", de: "Vorschau", es: "Vista previa", pt: "Pré-visualização" },
+  "Langue :": { en: "Language:", de: "Sprache:", es: "Idioma:", pt: "Idioma:" },
+  "URL publique": { en: "Public URL", de: "Öffentliche URL", es: "URL pública", pt: "URL pública" },
+  "Sauvegarde...": { en: "Saving…", de: "Speichern…", es: "Guardando…", pt: "Salvando…" },
+  "Sauvegarder": { en: "Save", de: "Speichern", es: "Guardar", pt: "Salvar" },
+  "Sauvegardé !": { en: "Saved!", de: "Gespeichert!", es: "¡Guardado!", pt: "Salvo!" },
+  "Rafraîchir": { en: "Refresh", de: "Aktualisieren", es: "Actualizar", pt: "Atualizar" },
+  "Impossible de charger le content.json": { en: "Could not load the content", de: "Inhalte konnten nicht geladen werden", es: "No se pudo cargar el contenido", pt: "Não foi possível carregar o conteúdo" },
+  "Erreur lors de la sauvegarde": { en: "Saving failed", de: "Speichern fehlgeschlagen", es: "Error al guardar", pt: "Erro ao salvar" },
+}
+
+const word = (text: string, lang: Lang) => (lang === "fr" ? text : (WORDS[text]?.[lang] ?? text))
+
+const NAMES: Record<Lang, string> = { fr: "Français", en: "English", de: "Deutsch", es: "Español", pt: "Português" }
 
 const locales = ["fr", "en"] as const
 const sectionFields = [
@@ -30,7 +81,7 @@ const sectionFields = [
         ai: {
           type: "description" as const,
           label: "Générer",
-          getPrompt: (c: any, l: string) => c[l]?.merchant?.brand ?? "Boutique en ligne",
+          getPrompt: (c: any, l: string) => c[l]?.merchant?.brand ?? "Online store",
         },
       },
       {
@@ -41,7 +92,7 @@ const sectionFields = [
           type: "description" as const,
           label: "Générer",
           system: "You are an e-commerce copywriter. Write a short, engaging hero subtitle (1-2 sentences). Return only the subtitle, no commentary.",
-          getPrompt: (c: any, l: string) => c[l]?.hero?.title ?? c[l]?.merchant?.brand ?? "Boutique en ligne",
+          getPrompt: (c: any, l: string) => c[l]?.hero?.title ?? c[l]?.merchant?.brand ?? "Online store",
         },
       },
       { key: "cta", label: "Texte du bouton" },
@@ -58,7 +109,7 @@ const sectionFields = [
         ai: {
           type: "description" as const,
           label: "Générer",
-          getPrompt: (c: any, l: string) => c[l]?.hero?.title ?? c[l]?.merchant?.brand ?? "Boutique en ligne",
+          getPrompt: (c: any, l: string) => c[l]?.hero?.title ?? c[l]?.merchant?.brand ?? "Online store",
         },
       },
       {
@@ -69,7 +120,7 @@ const sectionFields = [
           type: "description" as const,
           label: "Générer",
           system: "You are an e-commerce copywriter. Write a short call-to-action paragraph (max 2 sentences). Return only the text, no commentary.",
-          getPrompt: (c: any, l: string) => c[l]?.cta?.title ?? c[l]?.merchant?.brand ?? "Boutique en ligne",
+          getPrompt: (c: any, l: string) => c[l]?.cta?.title ?? c[l]?.merchant?.brand ?? "Online store",
         },
       },
       { key: "button", label: "Texte du bouton" },
@@ -176,6 +227,8 @@ const sectionFields = [
 const fieldClass = "w-full p-2 text-sm border border-gray-200 rounded-md"
 
 const ContentEditor = () => {
+  const lang = useStoreLang()
+  const t = (text: string) => word(text, lang)
   const [content, setContent] = useState<Record<string, any>>(defaultContent as Record<string, any>)
   const [activeLocale, setActiveLocale] = useState<string>("fr")
   const [tab, setTab] = useState<"edit" | "preview">("edit")
@@ -224,7 +277,7 @@ const ContentEditor = () => {
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Erreur lors de la sauvegarde")
+        throw new Error(data.error ?? t("Erreur lors de la sauvegarde"))
       }
       setSaved(true)
     } catch (err) {
@@ -241,9 +294,9 @@ const ContentEditor = () => {
 
   return (
     <Container className="p-6" style={{ maxWidth: "1100px" }}>
-      <Heading level="h1">Contenu & Pages</Heading>
+      <Heading level="h1">{t("Contenu & Pages")}</Heading>
       <Text className="text-ui-fg-subtle mt-1 mb-6">
-        Éditez les textes, le SEO, les politiques et le tracking de la boutique.
+        {t("Éditez les textes, le SEO, les politiques et le tracking de la boutique.")}
       </Text>
 
       <div className="flex gap-2 mb-6">
@@ -251,27 +304,28 @@ const ContentEditor = () => {
           variant={tab === "edit" ? "primary" : "secondary"}
           onClick={() => setTab("edit")}
         >
-          Formulaire
+          {t("Formulaire")}
         </Button>
         <Button
           variant={tab === "preview" ? "primary" : "secondary"}
           onClick={() => setTab("preview")}
         >
-          Aperçu
+          {t("Aperçu")}
         </Button>
       </div>
 
       {tab === "edit" ? (
         <>
           <div className="mb-6">
-            <label className="font-medium mr-2">Langue :</label>
+            <label className="font-medium mr-2">{t("Langue :")}</label>
             <select
               value={activeLocale}
               onChange={(e) => setActiveLocale(e.target.value)}
               className="p-2 text-sm border border-gray-200 rounded-md"
             >
-              <option value="fr">Français</option>
-              <option value="en">English</option>
+              {LANGS.map((code) => (
+                <option key={code} value={code}>{NAMES[code]}</option>
+              ))}
             </select>
           </div>
 
@@ -282,13 +336,13 @@ const ContentEditor = () => {
                 className="p-4 bg-white border border-gray-200 rounded-lg"
               >
                 <Heading level="h2" className="text-base mb-3">
-                  {section.label}
+                  {t(section.label)}
                 </Heading>
                 <div className="flex flex-col gap-3">
                   {section.fields.map((field: any) => (
                     <div key={field.key}>
                       <label className="block text-sm mb-1">
-                        {field.label}
+                        {t(field.label)}
                       </label>
                       {field.textarea ? (
                         <textarea
@@ -315,7 +369,7 @@ const ContentEditor = () => {
                             prompt={field.ai.getPrompt?.(content, activeLocale) ?? ""}
                             context={field.ai.getContext?.(content, activeLocale)}
                             system={field.ai.system}
-                            label={field.ai.label}
+                            label={t(field.ai.label)}
                             onResult={(text) =>
                               setString(activeLocale, section.name, field.key, text)
                             }
@@ -331,7 +385,7 @@ const ContentEditor = () => {
 
             <Container className="p-4 bg-white border border-gray-200 rounded-lg">
               <Heading level="h2" className="text-base mb-3">
-                URL publique
+                {t("URL publique")}
               </Heading>
               <input
                 value={content[activeLocale]?.siteUrl ?? ""}
@@ -348,10 +402,10 @@ const ContentEditor = () => {
               isLoading={loading}
               onClick={handleSave}
             >
-              {loading ? "Sauvegarde..." : "Sauvegarder"}
+              {loading ? t("Sauvegarde...") : t("Sauvegarder")}
             </Button>
-            {saved && <Text className="text-emerald-600">Sauvegardé !</Text>}
-            {error && <Text className="text-red-600">{error}</Text>}
+            {saved && <Text className="text-emerald-600">{t("Sauvegardé !")}</Text>}
+            {error && <Text className="text-red-600">{t(error)}</Text>}
             {aiError && <Text className="text-red-600">{aiError}</Text>}
           </div>
         </>
@@ -371,7 +425,7 @@ const ContentEditor = () => {
                 if (iframe) iframe.src = iframe.src
               }}
             >
-              Rafraîchir
+              {t("Rafraîchir")}
             </Button>
           </div>
           <iframe
@@ -386,7 +440,7 @@ const ContentEditor = () => {
 }
 
 export const config = defineRouteConfig({
-  label: "Contenu & Pages",
+  label: "Contenu / Content",
   rank: 4,
 })
 

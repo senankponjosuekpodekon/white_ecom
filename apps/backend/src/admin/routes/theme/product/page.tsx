@@ -1,29 +1,38 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
+import { pick } from "../../../lib/i18n"
+import { useStoreLang } from "../../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { loadFailed: "Impossible de charger le contenu", saveFailed: "Erreur lors de la sauvegarde", title: "Page produit", intro: "Configurez les blocs affichés sur la fiche produit (inspiré de Shopify).", language: "Langue :", layout: "Disposition", split: "Divisée (média à gauche)", stacked: "Empilée (média au-dessus)", slider: "Diaporama (média pleine largeur)", templatesTitle: "Modèles", blocks: "Blocs", empty: "Aucun bloc. Ajoutez-en ci-dessous.", add: "Ajouter un bloc", choose: "— Choisir —", saving: "Sauvegarde...", save: "Sauvegarder", saved: "Sauvegardé !", templates: { classique: "Classique", venteflash: "Vente flash", premium: "Premium" }, types: { breadcrumb: "Fil d'Ariane", gallery: "Galerie", title: "Titre", price: "Prix", tabs: "Onglets (description / livraison)", buy_buttons: "Boutons d'achat", meta: "Méta (SKU / marque)", badges: "Badges", shipping_info: "Info livraison", trust_badge: "Badge de confiance", inventory_status: "Statut stock", share: "Partage social", recommendations: "Produits similaires", sticky_atc: "Bouton d'ajout au panier fixe" } },
+  en: { loadFailed: "Could not load the content", saveFailed: "Could not save", title: "Product page", intro: "Set up the blocks shown on the product page (inspired by Shopify).", language: "Language:", layout: "Layout", split: "Split (media on the left)", stacked: "Stacked (media on top)", slider: "Slider (full-width media)", templatesTitle: "Templates", blocks: "Blocks", empty: "No blocks. Add some below.", add: "Add a block", choose: "— Choose —", saving: "Saving...", save: "Save", saved: "Saved!", templates: { classique: "Classic", venteflash: "Flash sale", premium: "Premium" }, types: { breadcrumb: "Breadcrumb", gallery: "Gallery", title: "Title", price: "Price", tabs: "Tabs (description / delivery)", buy_buttons: "Buy buttons", meta: "Meta (SKU / brand)", badges: "Badges", shipping_info: "Delivery info", trust_badge: "Trust badge", inventory_status: "Stock status", share: "Social sharing", recommendations: "Related products", sticky_atc: "Sticky add to cart" } },
+  de: { loadFailed: "Inhalt konnte nicht geladen werden", saveFailed: "Fehler beim Speichern", title: "Produktseite", intro: "Richten Sie die Blöcke der Produktseite ein (von Shopify inspiriert).", language: "Sprache:", layout: "Layout", split: "Geteilt (Medien links)", stacked: "Gestapelt (Medien oben)", slider: "Slider (Medien in voller Breite)", templatesTitle: "Vorlagen", blocks: "Blöcke", empty: "Keine Blöcke. Fügen Sie unten welche hinzu.", add: "Block hinzufügen", choose: "— Auswählen —", saving: "Wird gespeichert...", save: "Speichern", saved: "Gespeichert!", templates: { classique: "Klassisch", venteflash: "Blitzangebot", premium: "Premium" }, types: { breadcrumb: "Brotkrümelnavigation", gallery: "Galerie", title: "Titel", price: "Preis", tabs: "Tabs (Beschreibung / Versand)", buy_buttons: "Kaufbuttons", meta: "Metadaten (SKU / Marke)", badges: "Badges", shipping_info: "Versandinfo", trust_badge: "Vertrauenssiegel", inventory_status: "Lagerstatus", share: "Teilen in sozialen Netzwerken", recommendations: "Ähnliche Produkte", sticky_atc: "Fixierter Warenkorb-Button" } },
+  es: { loadFailed: "No se pudo cargar el contenido", saveFailed: "Error al guardar", title: "Página de producto", intro: "Configure los bloques de la ficha de producto (inspirado en Shopify).", language: "Idioma:", layout: "Disposición", split: "Dividida (imágenes a la izquierda)", stacked: "Apilada (imágenes arriba)", slider: "Carrusel (imágenes a todo el ancho)", templatesTitle: "Plantillas", blocks: "Bloques", empty: "No hay bloques. Añada alguno abajo.", add: "Añadir un bloque", choose: "— Elegir —", saving: "Guardando...", save: "Guardar", saved: "¡Guardado!", templates: { classique: "Clásica", venteflash: "Venta flash", premium: "Premium" }, types: { breadcrumb: "Ruta de navegación", gallery: "Galería", title: "Título", price: "Precio", tabs: "Pestañas (descripción / envío)", buy_buttons: "Botones de compra", meta: "Metadatos (SKU / marca)", badges: "Insignias", shipping_info: "Información de envío", trust_badge: "Sello de confianza", inventory_status: "Estado del stock", share: "Compartir en redes", recommendations: "Productos similares", sticky_atc: "Botón de añadir al carrito fijo" } },
+  pt: { loadFailed: "Não foi possível carregar o conteúdo", saveFailed: "Erro ao salvar", title: "Página do produto", intro: "Configure os blocos exibidos na página do produto (inspirado no Shopify).", language: "Idioma:", layout: "Layout", split: "Dividido (mídia à esquerda)", stacked: "Empilhado (mídia acima)", slider: "Carrossel (mídia em largura total)", templatesTitle: "Modelos", blocks: "Blocos", empty: "Nenhum bloco. Adicione abaixo.", add: "Adicionar um bloco", choose: "— Escolher —", saving: "Salvando...", save: "Salvar", saved: "Salvo!", templates: { classique: "Clássico", venteflash: "Venda relâmpago", premium: "Premium" }, types: { breadcrumb: "Trilha de navegação", gallery: "Galeria", title: "Título", price: "Preço", tabs: "Abas (descrição / entrega)", buy_buttons: "Botões de compra", meta: "Metadados (SKU / marca)", badges: "Selos", shipping_info: "Informações de entrega", trust_badge: "Selo de confiança", inventory_status: "Status do estoque", share: "Compartilhamento social", recommendations: "Produtos semelhantes", sticky_atc: "Botão fixo de adicionar ao carrinho" } },
+}
 
 type Block = { type: string; enabled: boolean; options?: Record<string, unknown> }
 
-const CATALOG: Array<{ type: string; label: string }> = [
-  { type: "breadcrumb", label: "Fil d'Ariane" },
-  { type: "gallery", label: "Galerie" },
-  { type: "title", label: "Titre" },
-  { type: "price", label: "Prix" },
-  { type: "tabs", label: "Onglets (description / livraison)" },
-  { type: "buy_buttons", label: "Boutons d'achat" },
-  { type: "meta", label: "Méta (SKU / marque)" },
-  { type: "badges", label: "Badges" },
-  { type: "shipping_info", label: "Info livraison" },
-  { type: "trust_badge", label: "Badge de confiance" },
-  { type: "inventory_status", label: "Statut stock" },
-  { type: "share", label: "Partage social" },
-  { type: "recommendations", label: "Produits similaires" },
-  { type: "sticky_atc", label: "Sticky Add to Cart" },
-]
+const CATALOG = [
+  "breadcrumb",
+  "gallery",
+  "title",
+  "price",
+  "tabs",
+  "buy_buttons",
+  "meta",
+  "badges",
+  "shipping_info",
+  "trust_badge",
+  "inventory_status",
+  "share",
+  "recommendations",
+  "sticky_atc",
+] as const
 
-const TEMPLATES: Record<string, { label: string; blocks: Block[] }> = {
+const TEMPLATES: Record<"classique" | "venteflash" | "premium", { blocks: Block[] }> = {
   classique: {
-    label: "Classique",
     blocks: [
       { type: "gallery", enabled: true },
       { type: "title", enabled: true },
@@ -33,7 +42,6 @@ const TEMPLATES: Record<string, { label: string; blocks: Block[] }> = {
     ],
   },
   venteflash: {
-    label: "Vente flash",
     blocks: [
       { type: "gallery", enabled: true },
       { type: "title", enabled: true },
@@ -46,7 +54,6 @@ const TEMPLATES: Record<string, { label: string; blocks: Block[] }> = {
     ],
   },
   premium: {
-    label: "Premium",
     blocks: [
       { type: "gallery", enabled: true },
       { type: "title", enabled: true },
@@ -63,6 +70,8 @@ const TEMPLATES: Record<string, { label: string; blocks: Block[] }> = {
 const selectClass = "p-2 text-sm border border-gray-200 rounded-md"
 
 const ProductPage = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const [content, setContent] = useState<Record<string, any>>({})
   const [locale, setLocale] = useState("fr")
   const [layout, setLayout] = useState("split")
@@ -81,7 +90,7 @@ const ProductPage = () => {
         setLayout(pp?.layout ?? "split")
         setBlocks(pp?.blocks ?? [])
       })
-      .catch(() => setError("Impossible de charger le contenu"))
+      .catch(() => setError("loadFailed"))
   }, [locale])
 
   const move = (index: number, dir: -1 | 1) => {
@@ -111,7 +120,7 @@ const ProductPage = () => {
   }
 
   const applyTemplate = (key: string) => {
-    setBlocks(TEMPLATES[key].blocks.map((b) => ({ ...b })))
+    setBlocks(TEMPLATES[key as keyof typeof TEMPLATES].blocks.map((b) => ({ ...b })))
   }
 
   const handleSave = async () => {
@@ -129,7 +138,7 @@ const ProductPage = () => {
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Erreur lors de la sauvegarde")
+        throw new Error(data.error ?? t.saveFailed)
       }
       setContent(next)
       setSaved(true)
@@ -140,17 +149,17 @@ const ProductPage = () => {
     }
   }
 
-  const labelOf = (type: string) => CATALOG.find((c) => c.type === type)?.label ?? type
+  const labelOf = (type: string) => t.types[type as keyof typeof t.types] ?? type
 
   return (
     <Container className="p-6" style={{ maxWidth: "900px" }}>
-      <Heading level="h1">Page produit</Heading>
+      <Heading level="h1">{t.title}</Heading>
       <Text className="text-ui-fg-subtle mt-1 mb-6">
-        Configurez les blocs affichés sur la fiche produit (inspiré de Shopify).
+        {t.intro}
       </Text>
 
       <div className="mb-6">
-        <label className="font-medium mr-2">Langue :</label>
+        <label className="font-medium mr-2">{t.language}</label>
         <select value={locale} onChange={(e) => setLocale(e.target.value)} className={selectClass}>
           <option value="fr">Français</option>
           <option value="en">English</option>
@@ -159,23 +168,23 @@ const ProductPage = () => {
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Layout
+          {t.layout}
         </Heading>
         <select value={layout} onChange={(e) => setLayout(e.target.value)} className={selectClass}>
-          <option value="split">Split (média à gauche)</option>
-          <option value="stacked">Empilé (média au-dessus)</option>
-          <option value="slider">Slider (média pleine largeur)</option>
+          <option value="split">{t.split}</option>
+          <option value="stacked">{t.stacked}</option>
+          <option value="slider">{t.slider}</option>
         </select>
       </Container>
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Templates
+          {t.templatesTitle}
         </Heading>
         <div className="flex gap-2 flex-wrap">
-          {Object.entries(TEMPLATES).map(([key, tpl]) => (
+          {(Object.keys(TEMPLATES) as (keyof typeof TEMPLATES)[]).map((key) => (
             <Button key={key} variant="secondary" onClick={() => applyTemplate(key)}>
-              {tpl.label}
+              {t.templates[key]}
             </Button>
           ))}
         </div>
@@ -183,10 +192,10 @@ const ProductPage = () => {
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Blocs
+          {t.blocks}
         </Heading>
         {blocks.length === 0 ? (
-          <Text>Aucun bloc. Ajoutez-en ci-dessous.</Text>
+          <Text>{t.empty}</Text>
         ) : (
           <ul className="space-y-2">
             {blocks.map((block, index) => (
@@ -231,7 +240,7 @@ const ProductPage = () => {
 
       <Container className="p-4 bg-white border border-gray-200 rounded-lg mb-4">
         <Heading level="h2" className="text-base mb-3">
-          Ajouter un bloc
+          {t.add}
         </Heading>
         <select
           onChange={(e) => {
@@ -241,10 +250,10 @@ const ProductPage = () => {
           className={selectClass}
           defaultValue=""
         >
-          <option value="">— Choisir —</option>
-          {CATALOG.map((c) => (
-            <option key={c.type} value={c.type}>
-              {c.label}
+          <option value="">{t.choose}</option>
+          {CATALOG.map((type) => (
+            <option key={type} value={type}>
+              {t.types[type]}
             </option>
           ))}
         </select>
@@ -256,17 +265,17 @@ const ProductPage = () => {
           isLoading={loading}
           onClick={handleSave}
         >
-          {loading ? "Sauvegarde..." : "Sauvegarder"}
+          {loading ? t.saving : t.save}
         </Button>
-        {saved && <Text className="text-emerald-600">Sauvegardé !</Text>}
-        {error && <Text className="text-red-600">{error}</Text>}
+        {saved && <Text className="text-emerald-600">{t.saved}</Text>}
+        {error && <Text className="text-red-600">{error === "loadFailed" ? t.loadFailed : error}</Text>}
       </div>
     </Container>
   )
 }
 
 export const config = defineRouteConfig({
-  label: "Page produit",
+  label: "Page produit / Product page",
   rank: 3,
 })
 

@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { AiGenerateButton } from "../../components/ai-generate-button"
+import { pick } from "../../lib/i18n"
+import { useStoreLang } from "../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { refused: "Requête refusée", stockFailed: "Produit enregistré, mais le stock n'a pas pu être défini", loadFailed: "Impossible de charger le produit", uploadRefused: "Envoi de l'image refusé", required: "Titre et prix valides requis", updateFailed: "Erreur lors de la mise à jour", createFailed: "Erreur lors de la création du produit", editTitle: "Édition rapide", addTitle: "Ajout rapide de produit", editIntro: "Modifiez les informations principales du produit.", addIntro: "Créez un produit simple en quelques champs. Un handle et une variante par défaut sont générés automatiquement.", template: "Modèle (optionnel)", noTemplate: "— Aucun —", title: "Titre", description: "Description", price: "Prix", genDescription: "Générer une description", stock: "Stock", currency: "Devise", status: "Statut", published: "Publié", draft: "Brouillon", photo: "Photo (fichier ou adresse)", genMeta: "Générer meta title & description", short: "Description courte (optionnel)", summarize: "Résumer", metaTitle: "Meta title (optionnel)", metaDescription: "Meta description (optionnel)", saving: "Sauvegarde...", creating: "Création...", save: "Sauvegarder", create: "Créer le produit", created: "Produit créé !", templates: { tshirt: { title: "T-shirt", description: "T-shirt en coton premium." }, mug: { title: "Mug", description: "Mug céramique 330 ml." }, poster: { title: "Poster", description: "Poster haute qualité, formats variés." }, ebook: { title: "E-book", description: "E-book numérique (PDF)." } } },
+  en: { refused: "Request refused", stockFailed: "Product saved, but the stock could not be set", loadFailed: "Could not load the product", uploadRefused: "Image upload refused", required: "A valid title and price are required", updateFailed: "Could not update the product", createFailed: "Could not create the product", editTitle: "Quick edit", addTitle: "Quick add a product", editIntro: "Edit the main details of the product.", addIntro: "Create a simple product in a few fields. A handle and a default variant are generated automatically.", template: "Template (optional)", noTemplate: "— None —", title: "Title", description: "Description", price: "Price", genDescription: "Generate a description", stock: "Stock", currency: "Currency", status: "Status", published: "Published", draft: "Draft", photo: "Photo (file or address)", genMeta: "Generate meta title & description", short: "Short description (optional)", summarize: "Summarize", metaTitle: "Meta title (optional)", metaDescription: "Meta description (optional)", saving: "Saving...", creating: "Creating...", save: "Save", create: "Create product", created: "Product created!", templates: { tshirt: { title: "T-shirt", description: "Premium cotton T-shirt." }, mug: { title: "Mug", description: "330 ml ceramic mug." }, poster: { title: "Poster", description: "High-quality poster, various sizes." }, ebook: { title: "E-book", description: "Digital e-book (PDF)." } } },
+  de: { refused: "Anfrage abgelehnt", stockFailed: "Produkt gespeichert, aber der Bestand konnte nicht festgelegt werden", loadFailed: "Produkt konnte nicht geladen werden", uploadRefused: "Bild-Upload abgelehnt", required: "Gültiger Titel und Preis erforderlich", updateFailed: "Fehler beim Aktualisieren", createFailed: "Fehler beim Erstellen des Produkts", editTitle: "Schnellbearbeitung", addTitle: "Produkt schnell hinzufügen", editIntro: "Bearbeiten Sie die wichtigsten Produktangaben.", addIntro: "Erstellen Sie ein einfaches Produkt mit wenigen Feldern. Ein Handle und eine Standardvariante werden automatisch erzeugt.", template: "Vorlage (optional)", noTemplate: "— Keine —", title: "Titel", description: "Beschreibung", price: "Preis", genDescription: "Beschreibung erzeugen", stock: "Bestand", currency: "Währung", status: "Status", published: "Veröffentlicht", draft: "Entwurf", photo: "Foto (Datei oder Adresse)", genMeta: "Meta-Titel & -Beschreibung erzeugen", short: "Kurzbeschreibung (optional)", summarize: "Zusammenfassen", metaTitle: "Meta-Titel (optional)", metaDescription: "Meta-Beschreibung (optional)", saving: "Wird gespeichert...", creating: "Wird erstellt...", save: "Speichern", create: "Produkt erstellen", created: "Produkt erstellt!", templates: { tshirt: { title: "T-Shirt", description: "T-Shirt aus Premium-Baumwolle." }, mug: { title: "Tasse", description: "Keramiktasse, 330 ml." }, poster: { title: "Poster", description: "Hochwertiges Poster, verschiedene Formate." }, ebook: { title: "E-Book", description: "Digitales E-Book (PDF)." } } },
+  es: { refused: "Solicitud rechazada", stockFailed: "Producto guardado, pero no se pudo definir el stock", loadFailed: "No se pudo cargar el producto", uploadRefused: "Se rechazó la subida de la imagen", required: "Se requieren un título y un precio válidos", updateFailed: "Error al actualizar", createFailed: "Error al crear el producto", editTitle: "Edición rápida", addTitle: "Añadir producto rápido", editIntro: "Modifique los datos principales del producto.", addIntro: "Cree un producto sencillo en pocos campos. El handle y una variante predeterminada se generan automáticamente.", template: "Plantilla (opcional)", noTemplate: "— Ninguna —", title: "Título", description: "Descripción", price: "Precio", genDescription: "Generar una descripción", stock: "Stock", currency: "Moneda", status: "Estado", published: "Publicado", draft: "Borrador", photo: "Foto (archivo o dirección)", genMeta: "Generar meta título y descripción", short: "Descripción corta (opcional)", summarize: "Resumir", metaTitle: "Meta título (opcional)", metaDescription: "Meta descripción (opcional)", saving: "Guardando...", creating: "Creando...", save: "Guardar", create: "Crear producto", created: "¡Producto creado!", templates: { tshirt: { title: "Camiseta", description: "Camiseta de algodón premium." }, mug: { title: "Taza", description: "Taza de cerámica de 330 ml." }, poster: { title: "Póster", description: "Póster de alta calidad, varios formatos." }, ebook: { title: "E-book", description: "Libro electrónico (PDF)." } } },
+  pt: { refused: "Solicitação recusada", stockFailed: "Produto salvo, mas não foi possível definir o estoque", loadFailed: "Não foi possível carregar o produto", uploadRefused: "Envio da imagem recusado", required: "Título e preço válidos são obrigatórios", updateFailed: "Erro ao atualizar", createFailed: "Erro ao criar o produto", editTitle: "Edição rápida", addTitle: "Adicionar produto rápido", editIntro: "Edite as informações principais do produto.", addIntro: "Crie um produto simples em poucos campos. O handle e uma variante padrão são gerados automaticamente.", template: "Modelo (opcional)", noTemplate: "— Nenhum —", title: "Título", description: "Descrição", price: "Preço", genDescription: "Gerar uma descrição", stock: "Estoque", currency: "Moeda", status: "Status", published: "Publicado", draft: "Rascunho", photo: "Foto (arquivo ou endereço)", genMeta: "Gerar meta título e descrição", short: "Descrição curta (opcional)", summarize: "Resumir", metaTitle: "Meta título (opcional)", metaDescription: "Meta descrição (opcional)", saving: "Salvando...", creating: "Criando...", save: "Salvar", create: "Criar produto", created: "Produto criado!", templates: { tshirt: { title: "Camiseta", description: "Camiseta de algodão premium." }, mug: { title: "Caneca", description: "Caneca de cerâmica 330 ml." }, poster: { title: "Pôster", description: "Pôster de alta qualidade, vários formatos." }, ebook: { title: "E-book", description: "E-book digital (PDF)." } } },
+}
 
 const toHandle = (title: string) =>
   title
@@ -17,7 +27,7 @@ async function api(url: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message ?? "Requête refusée")
+  if (!res.ok) throw new Error(data.message ?? "refused")
   return data
 }
 
@@ -30,7 +40,7 @@ async function saveStock(productId: string, quantity: number) {
   const { stock_locations } = await api("/admin/stock-locations")
   const locationId = stock_locations?.[0]?.id
   if (!itemId || !locationId) {
-    throw new Error("Produit enregistré, mais le stock n'a pas pu être défini")
+    throw new Error("stockFailed")
   }
   const base = `/admin/inventory-items/${itemId}/location-levels`
   try {
@@ -41,6 +51,8 @@ async function saveStock(productId: string, quantity: number) {
 }
 
 const QuickProduct = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const [currencies, setCurrencies] = useState<string[]>(["eur"])
   const [form, setForm] = useState({
     title: "",
@@ -110,7 +122,7 @@ const QuickProduct = () => {
           metaDescription: meta.meta_description ?? "",
         })
       })
-      .catch(() => setError("Impossible de charger le produit"))
+      .catch(() => setError("loadFailed"))
   }, [productId, currencies])
 
   const handleChange = (
@@ -127,7 +139,7 @@ const QuickProduct = () => {
     const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body })
     const data = await res.json().catch(() => ({}))
     if (!res.ok || !data.files?.[0]?.url) {
-      setError(data.message ?? "Envoi de l'image refusé")
+      setError(data.message ?? t.uploadRefused)
       return
     }
     setForm((prev) => ({ ...prev, imageUrl: data.files[0].url }))
@@ -136,10 +148,10 @@ const QuickProduct = () => {
   const handleTemplate = (value: string) => {
     setTemplate(value)
     const templates: Record<string, { title: string; description: string; price: string }> = {
-      tshirt: { title: "T-shirt", description: "T-shirt en coton premium.", price: "19.90" },
-      mug: { title: "Mug", description: "Mug céramique 330 ml.", price: "12.50" },
-      poster: { title: "Poster", description: "Poster haute qualité, formats variés.", price: "15.00" },
-      ebook: { title: "E-book", description: "E-book numérique (PDF).", price: "9.90" },
+      tshirt: { ...t.templates.tshirt, price: "19.90" },
+      mug: { ...t.templates.mug, price: "12.50" },
+      poster: { ...t.templates.poster, price: "15.00" },
+      ebook: { ...t.templates.ebook, price: "9.90" },
     }
     const tpl = templates[value]
     if (tpl) {
@@ -155,7 +167,7 @@ const QuickProduct = () => {
 
     const priceAmount = Math.round(parseFloat(form.price) * 100) / 100
     if (!form.title || !priceAmount || priceAmount <= 0) {
-      setError("Titre et prix valides requis")
+      setError(t.required)
       setLoading(false)
       return
     }
@@ -224,7 +236,7 @@ const QuickProduct = () => {
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.message ?? (productId ? "Erreur lors de la mise à jour" : "Erreur lors de la création du produit"))
+        throw new Error(data.message ?? (productId ? t.updateFailed : t.createFailed))
       }
       if (form.stock !== "") {
         await saveStock(data.product.id, parseInt(form.stock, 10))
@@ -254,33 +266,31 @@ const QuickProduct = () => {
   return (
     <div style={{ padding: "2rem", maxWidth: "700px" }}>
       <h1 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>
-        {productId ? "Édition rapide" : "Ajout rapide de produit"}
+        {productId ? t.editTitle : t.addTitle}
       </h1>
       <p style={{ marginBottom: "1.5rem", color: "#666" }}>
-        {productId
-          ? "Modifiez les informations principales du produit."
-          : "Créez un produit simple en quelques champs. Un handle et une variante par défaut sont générés automatiquement."}
+        {productId ? t.editIntro : t.addIntro}
       </p>
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
         <div>
           <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-            Template (optionnel)
+            {t.template}
           </label>
           <select
             value={template}
             onChange={(e) => handleTemplate(e.target.value)}
             style={inputStyle}
           >
-            <option value="">— Aucun —</option>
-            <option value="tshirt">T-shirt</option>
-            <option value="mug">Mug</option>
-            <option value="poster">Poster</option>
-            <option value="ebook">E-book</option>
+            <option value="">{t.noTemplate}</option>
+            <option value="tshirt">{t.templates.tshirt.title}</option>
+            <option value="mug">{t.templates.mug.title}</option>
+            <option value="poster">{t.templates.poster.title}</option>
+            <option value="ebook">{t.templates.ebook.title}</option>
           </select>
         </div>
         <div>
           <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-            Titre
+            {t.title}
           </label>
           <input
             name="title"
@@ -292,7 +302,7 @@ const QuickProduct = () => {
         </div>
         <div>
           <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-            Description
+            {t.description}
           </label>
           <textarea
             name="description"
@@ -306,7 +316,7 @@ const QuickProduct = () => {
               type="description"
               prompt={form.title}
               context={`Prix: ${form.price} ${form.currency.toUpperCase()}`}
-              label="Générer une description"
+              label={t.genDescription}
               onResult={(text) => setForm((prev) => ({ ...prev, description: text }))}
               onError={setAiError}
             />
@@ -315,7 +325,7 @@ const QuickProduct = () => {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
           <div>
             <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-              Prix ({form.currency.toUpperCase()})
+              {t.price} ({form.currency.toUpperCase()})
             </label>
             <input
               name="price"
@@ -330,7 +340,7 @@ const QuickProduct = () => {
           </div>
           <div>
             <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-              Stock
+              {t.stock}
             </label>
             <input
               name="stock"
@@ -345,7 +355,7 @@ const QuickProduct = () => {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
           <div>
             <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-              Devise
+              {t.currency}
             </label>
             <select
               name="currency"
@@ -362,7 +372,7 @@ const QuickProduct = () => {
           </div>
           <div>
             <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-              Statut
+              {t.status}
             </label>
             <select
               name="status"
@@ -370,14 +380,14 @@ const QuickProduct = () => {
               onChange={handleChange}
               style={inputStyle}
             >
-              <option value="published">Publié</option>
-              <option value="draft">Brouillon</option>
+              <option value="published">{t.published}</option>
+              <option value="draft">{t.draft}</option>
             </select>
           </div>
         </div>
         <div>
           <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-            Photo (fichier ou adresse)
+            {t.photo}
           </label>
           <input
             type="file"
@@ -401,7 +411,7 @@ const QuickProduct = () => {
               type="seo"
               prompt={form.title}
               context={form.description}
-              label="Générer meta title & description"
+              label={t.genMeta}
               onResult={(text) => {
                 const [title = "", ...rest] = text.split("\n")
                 const desc = rest.join(" ").trim()
@@ -417,7 +427,7 @@ const QuickProduct = () => {
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             <div>
               <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-                Description courte (optionnel)
+                {t.short}
               </label>
               <input
                 name="shortDescription"
@@ -430,7 +440,7 @@ const QuickProduct = () => {
                   type="description"
                   prompt={form.title}
                   system="You are an e-commerce copywriter. Write a very short product hook (1 sentence, max 150 characters). Return only the hook, no commentary."
-                  label="Résumer"
+                  label={t.summarize}
                   onResult={(text) => setForm((prev) => ({ ...prev, shortDescription: text }))}
                   onError={setAiError}
                 />
@@ -438,7 +448,7 @@ const QuickProduct = () => {
             </div>
             <div>
               <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-                Meta title (optionnel)
+                {t.metaTitle}
               </label>
               <input
                 name="metaTitle"
@@ -449,7 +459,7 @@ const QuickProduct = () => {
             </div>
             <div>
               <label style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}>
-                Meta description (optionnel)
+                {t.metaDescription}
               </label>
               <textarea
                 name="metaDescription"
@@ -476,11 +486,13 @@ const QuickProduct = () => {
             }}
           >
             {loading
-              ? productId ? "Sauvegarde..." : "Création..."
-              : productId ? "Sauvegarder" : "Créer le produit"}
+              ? productId ? t.saving : t.creating
+              : productId ? t.save : t.create}
           </button>
-          {saved && <span style={{ color: "#16a34a" }}>Produit créé !</span>}
-          {error && <span style={{ color: "#dc2626" }}>{error}</span>}
+          {saved && <span style={{ color: "#16a34a" }}>{t.created}</span>}
+          {error && <span style={{ color: "#dc2626" }}>
+            {error === "refused" || error === "stockFailed" || error === "loadFailed" ? t[error] : error}
+          </span>}
           {aiError && <span style={{ color: "#dc2626" }}>{aiError}</span>}
         </div>
       </form>
@@ -497,7 +509,7 @@ const inputStyle: React.CSSProperties = {
 }
 
 export const config = defineRouteConfig({
-  label: "Ajout rapide",
+  label: "Ajout rapide / Quick add",
   nested: "/products",
   rank: 2,
 })
