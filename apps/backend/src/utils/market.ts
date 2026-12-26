@@ -42,31 +42,19 @@ type Region = {
   countries?: { iso_2: string }[]
 }
 
-// One region per currency. A country belongs to a single region platform-wide,
-// so it is only attached when free; other addresses go through abroad-address.
-async function ensureRegion(
-  container: MedusaContainer,
-  country: string | undefined,
-  currency: string
-): Promise<void> {
+// One region per currency, open to every country: Medusa refuses an order whose
+// country is outside the region's list, and a buyer pays in any currency from
+// anywhere the store delivers. The store's delivery zones decide where that is.
+async function ensureRegion(container: MedusaContainer, currency: string): Promise<void> {
   const regionModule = container.resolve(Modules.REGION) as any
   const regions = (await regionModule.listRegions(
     {},
     { relations: ["countries"], take: 200 }
   )) as Region[]
-  const codes = (r: Region) => (r.countries ?? []).map((c) => c.iso_2)
-  const taken = country && regions.some((r) => codes(r).includes(country))
   const sameCurrency = regions.find((r) => r.currency_code === currency)
 
   if (sameCurrency) {
-    if (country && !taken) {
-      await updateRegionsWorkflow(container).run({
-        input: {
-          selector: { id: sameCurrency.id },
-          update: { countries: [...codes(sameCurrency), country] },
-        },
-      })
-    }
+    if (sameCurrency.countries?.length) await openRegion(container, sameCurrency.id)
     return
   }
 
@@ -76,13 +64,19 @@ async function ensureRegion(
         {
           name: currency.toUpperCase(),
           currency_code: currency,
-          countries: country && !taken ? [country] : [],
+          countries: [],
           payment_providers: process.env.STRIPE_API_KEY
             ? ["pp_system_default", "pp_stripe_stripe"]
             : ["pp_system_default"],
         },
       ],
     },
+  })
+}
+
+export async function openRegion(container: MedusaContainer, id: string) {
+  await updateRegionsWorkflow(container).run({
+    input: { selector: { id }, update: { countries: [] } },
   })
 }
 
@@ -142,9 +136,9 @@ export async function ensureMarket(
 ): Promise<Market> {
   const currency = input.currency
   const rates = input.rates ?? {}
-  await ensureRegion(container, input.country, currency)
+  await ensureRegion(container, currency)
   for (const extra of Object.keys(rates)) {
-    await ensureRegion(container, undefined, extra)
+    await ensureRegion(container, extra)
     await ensureStoreCurrency(container, extra)
   }
   // Domestic price inside the store's own country, a second price elsewhere.
