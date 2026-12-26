@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { isInWishlist, toggleWishlist } from "@/lib/wishlist";
 
 export function WishlistButton({ productId }: { productId: string }) {
   const t = useTranslations("wishlist");
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    setActive(isInWishlist(productId));
-    const onChange = () => setActive(isInWishlist(productId));
-    window.addEventListener("wishlist-changed", onChange);
-    return () => window.removeEventListener("wishlist-changed", onChange);
-  }, [productId]);
+  const active = useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("wishlist-changed", onChange);
+      return () => window.removeEventListener("wishlist-changed", onChange);
+    },
+    () => isInWishlist(productId),
+    () => false
+  );
 
   return (
     <button
