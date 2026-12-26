@@ -60,13 +60,16 @@ export async function markPaid(
   })
 }
 
-const enough = (proof: PaymentProof | null) => !!proof && proof.amount >= setupFee()
+const enough = (proof: PaymentProof | null, expected = setupFee()) =>
+  !!proof && proof.amount >= expected
 
 
 /** Checks the FedaPay transactions opened for this store. */
 export async function settleFedapay(container: MedusaContainer, client: ClientRecord) {
-  for (const id of deliveryState(client).fedapay ?? []) {
-    if (enough(await verifyFedapay(id))) {
+  const state = deliveryState(client)
+  const quotes = new Map((state.fedapayAttempts ?? []).map((attempt) => [attempt.id, attempt.amount]))
+  for (const id of state.fedapay ?? []) {
+    if (enough(await verifyFedapay(id), quotes.get(id) ?? setupFee())) {
       return markPaid(container, client.id, "fedapay", id)
     }
   }

@@ -4,7 +4,7 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
-import { matchesHost } from "../utils/tenancy"
+import { hostName, shopUrl } from "../utils/tenancy"
 import { backendUrl } from "../utils/invite"
 
 async function storeSite(container: MedusaContainer, site?: string) {
@@ -16,7 +16,20 @@ async function storeSite(container: MedusaContainer, site?: string) {
       { status: "active" },
       { take: null }
     )) as unknown as ClientRecord[]
-    return clients.some((c) => matchesHost(c, url.host)) ? url.origin : undefined
+    // Only canonical, platform-controlled storefronts can receive a reset
+    // token: applicant-supplied custom domains are not proof of control.
+    const trusted = clients.some((c) => {
+      const wanted = hostName(url.host)
+      try {
+        if (c.storefront_url && hostName(new URL(c.storefront_url).host) === wanted) return true
+        const generated = shopUrl(c.slug)
+        if (generated && hostName(new URL(generated).host) === wanted) return true
+      } catch {
+        return false
+      }
+      return false
+    })
+    return trusted ? url.origin : undefined
   } catch {
     return undefined
   }

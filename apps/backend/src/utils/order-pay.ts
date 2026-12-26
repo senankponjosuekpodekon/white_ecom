@@ -28,6 +28,7 @@ export type PayableOrder = {
   captured: number
   payment: OrderPayment
   metadata: Record<string, unknown>
+  status?: string
   paymentIds: { id: string; captured: number; refunded: number }[]
   client: ClientRecord
 }
@@ -40,7 +41,7 @@ export async function payableOrder(
   const { data } = await query.graph({
     entity: "order",
     fields: [
-      "id", "display_id", "email", "currency_code", "total", "metadata", "sales_channel_id",
+      "id", "display_id", "email", "currency_code", "total", "metadata", "sales_channel_id", "status",
       "payment_collections.payments.id",
       "payment_collections.payments.amount",
       "payment_collections.payments.captures.amount",
@@ -67,6 +68,7 @@ export async function payableOrder(
     refunded: paymentIds.reduce((t: number, p: any) => t + p.refunded, 0),
     payment: (order.metadata?.payment ?? {}) as OrderPayment,
     metadata: order.metadata ?? {},
+    status: order.status,
     paymentIds,
     client,
   }
@@ -182,6 +184,7 @@ export async function startOrderPayment(
   method: MethodId,
   locale: string
 ): Promise<{ url?: string }> {
+  if (order.status === "canceled") throw new Error("Order is canceled")
   const offered = await paymentMethods(container, order.client.id, order.currency)
   if (!offered.includes(method) || isPaid(order)) throw new Error("Unavailable payment method")
   if (method === "cod" || method === "transfer") {

@@ -16,6 +16,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const body = schema.safeParse(req.body ?? {})
   if (!body.success) return invalid(res, body.error)
   const client = await tenantClient(req)
+  const requested = req.headers["x-admin-client"]
+  if ((Array.isArray(requested) ? requested[0] : requested) && !client) {
+    res.status(404).json({ error: "Unknown tenant" })
+    return
+  }
   const token = signThemeToken(
     { kind: "agent", owner: client?.id ?? PLATFORM_OWNER, publish: body.data.can_publish },
     body.data.hours * 3600

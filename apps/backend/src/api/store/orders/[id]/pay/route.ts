@@ -28,7 +28,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     paid: isPaid(order),
     method: order.payment.method ?? null,
     instructions: order.payment.method === "transfer" ? (settings.instructions ?? "") : "",
-    methods: isPaid(order)
+    methods: isPaid(order) || order.status === "canceled"
       ? []
       : await paymentMethods(req.scope, order.client.id, order.currency),
   })

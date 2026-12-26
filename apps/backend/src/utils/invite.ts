@@ -1,14 +1,18 @@
 import crypto from "crypto"
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { createUserAccountWorkflow } from "@medusajs/medusa/core-flows"
 import type { ClientRecord } from "./client-resolver"
 import { signThemeToken } from "./theme-token"
 
 const INVITE_HOURS = 72
 
+const configuredUrl = (value?: string) => value?.trim() || undefined
+
 export const backendUrl = () =>
-  (process.env.PLATFORM_BACKEND_URL ?? process.env.MEDUSA_BACKEND_URL ?? "http://localhost:9000").replace(/\/$/, "")
+  (configuredUrl(process.env.PLATFORM_BACKEND_URL) ??
+    configuredUrl(process.env.MEDUSA_BACKEND_URL) ??
+    "http://localhost:9000").replace(/\/$/, "")
 
 /** Emails a link letting the merchant choose their own password. */
 export async function sendMerchantAccess(
@@ -16,6 +20,12 @@ export async function sendMerchantAccess(
   client: ClientRecord,
   user: { id: string; email: string; metadata?: Record<string, unknown> | null }
 ): Promise<string> {
+  if (!process.env.RESEND_API_KEY) {
+    throw new MedusaError(
+      MedusaError.Types.UNEXPECTED_STATE,
+      "RESEND_API_KEY is required to send merchant access"
+    )
+  }
   const nonce = crypto.randomBytes(12).toString("hex")
   const users = container.resolve(Modules.USER) as any
   await users.updateUsers({

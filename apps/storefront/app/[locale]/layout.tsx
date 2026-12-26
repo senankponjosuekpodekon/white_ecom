@@ -106,8 +106,10 @@ export default async function LocaleLayout({
       : (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL ??
         process.env.MEDUSA_BACKEND_URL),
     medusaPublishableKey: tenant.publishableKey,
-    stripePublishableKey:
-      process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_KEY,
+    stripePublishableKey: [
+      process.env.STRIPE_PUBLISHABLE_KEY,
+      process.env.NEXT_PUBLIC_STRIPE_KEY,
+    ].find((value) => value?.trim())?.trim(),
   };
 
   return (

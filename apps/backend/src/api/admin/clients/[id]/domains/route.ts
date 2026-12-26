@@ -4,12 +4,12 @@ import { CLIENT_MODULE } from "../../../../../modules/client"
 import type ClientModuleService from "../../../../../modules/client/service"
 import type { ClientRecord } from "../../../../../utils/client-resolver"
 import { requireSuperAdmin } from "../../../utils"
-import { storefrontProject } from "../../../../../utils/tenancy"
+import { hostInUse, storefrontProject } from "../../../../../utils/tenancy"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import {
   addVercelDomain,
   removeVercelDomain,
-  vercelConfigured,
+  vercelDomainConfigured,
 } from "../../../../../utils/vercel"
 
 const domainSchema = z.object({
@@ -53,7 +53,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  if (vercelConfigured() && client.storefront_url) {
+  const others = (await service.listClients({}, { take: null })) as unknown as ClientRecord[]
+  if (hostInUse(others, domain, client.id)) {
+    res.status(409).json({ error: `Domain "${domain}" is already used` })
+    return
+  }
+
+  if (vercelDomainConfigured() && client.storefront_url) {
     try {
       await addVercelDomain(storefrontProject(client.slug), domain)
     } catch (error) {
@@ -103,7 +109,7 @@ export async function DELETE(req: MedusaRequest, res: MedusaResponse) {
     return
   }
 
-  if (vercelConfigured() && client.storefront_url) {
+  if (vercelDomainConfigured() && client.storefront_url) {
     await removeVercelDomain(storefrontProject(client.slug), domain).catch(
       () => undefined
     )

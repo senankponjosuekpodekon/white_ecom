@@ -60,8 +60,19 @@ export const medusaClientAuth = new Medusa({
   },
 });
 
-// Server calls carry the key of the store being visited.
+// Server calls carry the key of the store being visited. The timeout keeps a
+// misconfigured upstream from holding the streaming page open indefinitely.
+const SERVER_FETCH_TIMEOUT = 10_000;
 const serverFetch = medusaClient.client.fetch.bind(medusaClient.client);
+const timedServerFetch: typeof medusaClient.client.fetch = (input, init) => {
+  if (typeof window !== "undefined" || init?.signal) {
+    return serverFetch(input, init);
+  }
+  return serverFetch(input, {
+    ...init,
+    signal: AbortSignal.timeout(SERVER_FETCH_TIMEOUT),
+  });
+};
 medusaClient.client.fetch = (async (input, init) => {
   const headers = (init?.headers ?? {}) as Record<string, string>;
   if (
@@ -69,9 +80,9 @@ medusaClient.client.fetch = (async (input, init) => {
     !isMultiTenant() ||
     headers["x-publishable-api-key"]
   ) {
-    return serverFetch(input, init);
+    return timedServerFetch(input, init);
   }
-  return serverFetch(input, {
+  return timedServerFetch(input, {
     ...init,
     headers: { ...headers, "x-publishable-api-key": await tenantKey() },
   });

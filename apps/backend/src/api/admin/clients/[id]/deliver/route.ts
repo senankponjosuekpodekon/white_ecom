@@ -12,9 +12,11 @@ import { setupStoreMarket } from "../../../../../utils/store-market"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import { assignClientProductsWorkflow } from "../../../../../workflows/assign-client-products"
 import { cloneClientProductsWorkflow } from "../../../../../workflows/clone-client-products"
-import { addVercelDomain, vercelConfigured } from "../../../../../utils/vercel"
+import { addVercelDomain, vercelDomainConfigured } from "../../../../../utils/vercel"
 import { inviteMerchant } from "../../../../../utils/invite"
 import { generateClientContentWorkflow } from "../../../../../workflows/generate-client-content"
+import { deliveryState, updateDelivery } from "../../../../../utils/deliver-store"
+import { setupFee } from "../../../../../utils/payments"
 
 const deliverSchema = z.object({
   products: z
@@ -45,6 +47,7 @@ const deliverSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),
   content: z.record(z.string(), z.unknown()).optional(),
   generate_content: z.boolean().optional(),
+  waive_setup_fee: z.boolean().optional(),
 })
 
 // POST /admin/clients/:id/deliver
@@ -63,7 +66,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     res.status(400).json({ error: "Invalid body", issues: parse.error.issues })
     return
   }
-  const { products, member, domain, config, content, generate_content } =
+  const { products, member, domain, config, content, generate_content, waive_setup_fee } =
     parse.data
 
   const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
@@ -78,6 +81,23 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const steps: Record<string, unknown> = {}
+  const delivery = deliveryState(client)
+  if (client.status !== "active" && setupFee() > 0 && !delivery.paidAt && !delivery.waivedAt) {
+    if (!waive_setup_fee) {
+      res.status(402).json({
+        error: "Setup fee unpaid; record a payment or explicitly waive it",
+        code: "setup_fee_unpaid",
+      })
+      return
+    }
+    const now = new Date().toISOString()
+    await updateDelivery(req.scope, client.id, {
+      waivedAt: now,
+      confirmedAt: delivery.confirmedAt ?? now,
+      paymentMethod: "waived",
+    })
+    steps["setup_fee"] = "waived"
+  }
 
   if (client.status !== "active") {
     try {
@@ -255,7 +275,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   if (domain) {
     try {
-      if (vercelConfigured() && client.storefront_url) {
+      if (vercelDomainConfigured() && client.storefront_url) {
         await addVercelDomain(storefrontProject(client.slug), domain)
       }
       const domains = Array.from(

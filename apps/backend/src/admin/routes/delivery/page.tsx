@@ -36,6 +36,11 @@ const DeliveryPage = () => {
 
   const save = async () => {
     if (!form) return
+    const validAmount = (value: string) => value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) >= 0
+    if (!validAmount(form.fee) || (form.abroad !== null && !validAmount(form.abroad))) {
+      toast.error("Saisissez des frais de livraison valides")
+      return
+    }
     const res = await fetch("/admin/delivery", {
       method: "POST",
       credentials: "include",

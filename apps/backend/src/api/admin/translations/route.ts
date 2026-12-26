@@ -1,5 +1,5 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { updateProductsWorkflow } from "@medusajs/medusa/core-flows"
 import { z } from "@medusajs/framework/zod"
 import { checkRateLimit, generate, getUserId, resolveProvider } from "../../../utils/ai"
@@ -43,13 +43,28 @@ async function store(req: MedusaRequest, res: MedusaResponse) {
 
 async function storeProducts(req: MedusaRequest, salesChannelId: string, id?: string) {
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as any
-  const { data } = await query.graph({
-    entity: "product",
-    fields: ["id", "title", "description", "metadata"],
-    filters: { sales_channels: { id: salesChannelId }, ...(id ? { id } : {}) },
-    pagination: { take: 500, skip: 0 },
-  })
-  return data as Product[]
+  if (id) {
+    const { data } = await query.graph({
+      entity: "product",
+      fields: ["id", "title", "description", "metadata"],
+      filters: { sales_channels: { id: salesChannelId }, id },
+      pagination: { take: 1, skip: 0 },
+    })
+    return data as Product[]
+  }
+  const products: Product[] = []
+  const take = 500
+  for (let skip = 0; ; skip += take) {
+    const { data } = await query.graph({
+      entity: "product",
+      fields: ["id", "title", "description", "metadata"],
+      filters: { sales_channels: { id: salesChannelId } },
+      pagination: { take, skip },
+    })
+    products.push(...(data as Product[]))
+    if (data.length < take) break
+  }
+  return products
 }
 
 /** What is still missing, product by product. */
@@ -90,22 +105,34 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   if (data.action === "save") {
-    await updateProductsWorkflow(req.scope).run({
-      input: {
-        products: [
-          {
-            id: product.id,
-            metadata: {
-              ...(product.metadata ?? {}),
-              i18n: {
-                ...productTexts(product.metadata),
-                [data.language]: { title: data.title, description: data.description },
+    const locking = req.scope.resolve(Modules.LOCKING) as {
+      execute?: (key: string, work: () => Promise<void>, args?: { timeout?: number }) => Promise<void>
+    }
+    const write = async () => {
+      const [fresh] = await storeProducts(req, current.client.sales_channel_id!, data.productId)
+      if (!fresh) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Product not found")
+      await updateProductsWorkflow(req.scope).run({
+        input: {
+          products: [
+            {
+              id: product.id,
+              metadata: {
+                ...(fresh.metadata ?? {}),
+                i18n: {
+                  ...productTexts(fresh.metadata),
+                  [data.language]: { title: data.title, description: data.description },
+                },
               },
             },
-          },
-        ],
-      },
-    })
+          ],
+        },
+      })
+    }
+    if (locking.execute) {
+      await locking.execute(`product-translation:${product.id}`, write, { timeout: 120 })
+    } else {
+      await write()
+    }
     res.json({ success: true })
     return
   }

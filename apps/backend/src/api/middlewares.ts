@@ -14,6 +14,7 @@ import { classifyAdminRoute } from "../utils/merchant-access"
 import { channelProductIds } from "../utils/channel-products"
 import type { ClientRecord } from "../utils/client-resolver"
 import { REVIEW_MODULE } from "../modules/review"
+import { isValidImageUpload } from "../utils/image-upload"
 import type ReviewModuleService from "../modules/review/service"
 
 // Reject store calls whose publishable key belongs to a tenant that is no
@@ -267,6 +268,50 @@ async function scopeStockLocations(
   }
 }
 
+
+// Shipping options: a merchant needs to read the delivery choices created for
+// their own shop when fulfilling an order, never another shop's options.
+async function scopeShippingOptions(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction,
+  tenant: TenantContext,
+  id: string | null
+) {
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    res.status(403).json({ message: "Shipping options are managed by the platform" })
+    return
+  }
+
+  try {
+    const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+    const clients = (await service.listClients(
+      { id: tenant.clientId },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (clients[0]?.config ?? {}) as {
+      shipping_option_id?: string
+      international_option_id?: string
+    }
+    const own = [config.shipping_option_id, config.international_option_id].filter(
+      (value): value is string => !!value
+    )
+
+    if (!id) {
+      req.query.id = own.length ? own : ["__no_tenant_shipping_option__"]
+      next()
+      return
+    }
+    if (!own.includes(id)) {
+      res.status(403).json({ message: "Shipping option outside your store" })
+      return
+    }
+    next()
+  } catch {
+    res.status(500).json({ message: "Tenant scoping failed" })
+  }
+}
+
 const forbid = (res: MedusaResponse, message: string) => {
   res.status(403).json({ message })
 }
@@ -295,6 +340,15 @@ async function merchantGuard(
       return
     }
     if (rule === "allow") {
+      const path = req.originalUrl.split("?")[0].toLowerCase()
+      if (
+        path === "/admin/users/me" &&
+        !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
+        "metadata" in ((req.body ?? {}) as Record<string, unknown>)
+      ) {
+        forbid(res, "Profile metadata is managed by the platform")
+        return
+      }
       if (!tenant.salesChannelId && !tenant.impersonated) {
         // Analytics and friends would otherwise be unfiltered.
         if (req.originalUrl.toLowerCase().startsWith("/admin/analytics")) {
@@ -307,6 +361,10 @@ async function merchantGuard(
     }
     if (rule === "stock") {
       await scopeStockLocations(req, res, next, tenant, id)
+      return
+    }
+    if (rule === "shipping-options") {
+      await scopeShippingOptions(req, res, next, tenant, id)
       return
     }
     if (!tenant.salesChannelId) {
@@ -347,11 +405,23 @@ async function merchantGuard(
         req.query.sales_channel_id = [channel]
       } else {
         const orderModule = req.scope.resolve(Modules.ORDER) as {
-          retrieveOrder: (id: string) => Promise<{ sales_channel_id?: string | null }>
+          retrieveOrder: (id: string) => Promise<{
+            sales_channel_id?: string | null
+            metadata?: { payment?: { paid?: unknown } } | null
+          }>
         }
         const order = await orderModule.retrieveOrder(id).catch(() => null)
         if (!order || order.sales_channel_id !== channel) {
           forbid(res, "Order outside your sales channel")
+          return
+        }
+        const parts = req.originalUrl.split("?")[0].split("/").filter(Boolean)
+        if (
+          req.method === "POST" &&
+          parts[3]?.toLowerCase() === "cancel" &&
+          order.metadata?.payment?.paid
+        ) {
+          forbid(res, "Refund the external payment before canceling this order")
           return
         }
       }
@@ -408,10 +478,12 @@ function imagesOnlyForMerchants(
   res: MedusaResponse,
   next: MedusaNextFunction
 ) {
-  const files = ((req as unknown as { files?: { mimetype: string }[] }).files ?? [])
-  const pictures = ["image/jpeg", "image/png", "image/webp", "image/gif"]
-  if (req.tenant_context && !files.every((f) => pictures.includes(f.mimetype))) {
-    res.status(400).json({ message: "Only JPEG, PNG, WebP or GIF pictures" })
+  const files = ((req as unknown as { files?: { mimetype: string; buffer?: Buffer }[] }).files ?? [])
+  if (
+    req.tenant_context &&
+    !files.every(isValidImageUpload)
+  ) {
+    res.status(400).json({ message: "Only valid JPEG, PNG, WebP or GIF pictures" })
     return
   }
   next()
@@ -490,6 +562,7 @@ export default defineMiddlewares({
       ],
     },
     {
+      method: "POST",
       matcher: "/store/onboarding",
       middlewares: [
         createIpRateLimiter({ windowMs: 3_600_000, max: 5, prefix: "onboarding" }),
@@ -509,7 +582,7 @@ export default defineMiddlewares({
           if (
             providerId === "pp_system_default" &&
             process.env.MANUAL_PAYMENT_ENABLED !== "true" &&
-            !offered.some(Boolean)
+            !offered.some((value) => value === true)
           ) {
             res
               .status(403)

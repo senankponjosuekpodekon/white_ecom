@@ -1,4 +1,4 @@
-import { matchesHost, shopUrl } from "../tenancy"
+import { hostInUse, matchesHost, shopUrl } from "../tenancy"
 import { templateDesign, templateFor } from "../templates"
 import { hasReceived } from "../verified-purchase"
 
@@ -12,6 +12,19 @@ describe("store host", () => {
     expect(matchesHost(client, "Maison-Ayaba.com:443")).toBe(true)
     expect(matchesHost(client, "ayaba.other.com")).toBe(false)
     expect(shopUrl("ayaba")).toBe("https://ayaba.shops.example.com")
+  })
+
+  it("detects custom and generated host collisions", () => {
+    process.env.SHOPS_BASE_DOMAIN = "shops.example.com"
+    const clients = [
+      { id: "c1", slug: "ayaba", domains: ["maison-ayaba.com"] },
+      { id: "c2", slug: "other", domains: [], storefront_url: "https://other.vercel.app" },
+    ]
+    expect(hostInUse(clients, "maison-ayaba.com")).toBe(true)
+    expect(hostInUse(clients, "ayaba.shops.example.com")).toBe(true)
+    expect(hostInUse(clients, "other.vercel.app")).toBe(true)
+    expect(hostInUse(clients, "free.example.com")).toBe(false)
+    expect(hostInUse(clients, "maison-ayaba.com", "c1")).toBe(false)
   })
 })
 
