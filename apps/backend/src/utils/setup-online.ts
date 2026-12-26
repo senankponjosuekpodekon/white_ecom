@@ -3,21 +3,29 @@ import type { MedusaContainer } from "@medusajs/framework/types"
 import type { ClientRecord } from "./client-resolver"
 import { GATEWAYS, type GatewayId, type PaymentRequest } from "./gateways"
 import { backendUrl } from "./invite"
+import { updateBilling } from "./billing"
 import { markPaid } from "./mark-paid"
 import { setupFee } from "./payments"
 import { platformCurrency, platformGateways, platformKeys, platformSandbox } from "./platform-payments"
-import { saveShopAccount, shopAccount } from "./shop-payments"
+import { shopAccount } from "./shop-payments"
 
 // The setup fee through the providers used outside West Africa. FedaPay and
 // KKiaPay have their own routes under /pay.
 
 export const ONLINE_SETUP: GatewayId[] = ["stripe", "paypal", "paystack"]
 
-type Attempt = { gateway: GatewayId; reference: string; ref: string }
+type Attempt = { gateway: GatewayId; reference: string; ref: string; amount?: number; currency?: string }
 
-const request = (client: ClientRecord, reference: string, token: string, locale: string): PaymentRequest => ({
-  amount: setupFee(),
-  currency: platformCurrency(),
+const request = (
+  client: ClientRecord,
+  reference: string,
+  token: string,
+  locale: string,
+  amount = setupFee(),
+  currency = platformCurrency()
+): PaymentRequest => ({
+  amount,
+  currency,
   reference,
   description: `${client.name} - setup`,
   email: client.contact_email ?? "",
@@ -46,10 +54,13 @@ export async function startSetupPayment(
     request(client, reference, token, locale),
     platformSandbox(id)
   )
-  const { billing, list } = await attempts(container, client.id)
-  await saveShopAccount(container, client.id, {
-    billing: { ...billing, setup: [...list.slice(-9), { gateway: id, reference, ref }] },
-  })
+  await updateBilling(container, client.id, (billing) => ({
+    ...billing,
+    setup: [
+      ...(billing.setup ?? []).slice(-9),
+      { gateway: id, reference, ref, amount: setupFee(), currency: platformCurrency() },
+    ],
+  }))
   return url
 }
 
@@ -60,7 +71,14 @@ export async function settleSetup(container: MedusaContainer, client: ClientReco
       .check(
         platformKeys(attempt.gateway),
         attempt.ref,
-        request(client, attempt.reference, "", "en"),
+        request(
+          client,
+          attempt.reference,
+          "",
+          "en",
+          attempt.amount ?? setupFee(),
+          attempt.currency ?? platformCurrency()
+        ),
         platformSandbox(attempt.gateway)
       )
       .catch(() => null)
@@ -69,7 +87,9 @@ export async function settleSetup(container: MedusaContainer, client: ClientReco
         container,
         client.id,
         attempt.gateway as "stripe" | "paypal" | "paystack",
-        attempt.reference
+        attempt.reference,
+        attempt.amount ?? setupFee(),
+        attempt.currency ?? platformCurrency()
       )
     }
   }

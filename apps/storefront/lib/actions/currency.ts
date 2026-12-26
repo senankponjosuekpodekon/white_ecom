@@ -13,20 +13,21 @@ export async function setCurrencyAction(formData: FormData) {
   if (!config.currencies.includes(currency)) return;
 
   const store = await cookies();
-  store.set(CURRENCY_COOKIE, currency, { path: "/", sameSite: "lax", maxAge: 31536000 });
-
-  // The current cart follows; if it cannot, a new one is started.
+  // Migrate the current cart before committing the preference: a cart that
+  // cannot be repriced must stay available in its original currency.
   const cartId = store.get("cartId")?.value;
   if (cartId) {
     try {
       const regionId = await getRegionId(config, currency);
+      if (!regionId) throw new Error("No region for currency");
       await medusaClient.client.fetch(`/store/carts/${cartId}`, {
         method: "POST",
         body: { region_id: regionId },
       });
     } catch {
-      store.delete("cartId");
+      return;
     }
   }
+  store.set(CURRENCY_COOKIE, currency, { path: "/", sameSite: "lax", maxAge: 31536000 });
   revalidatePath("/", "layout");
 }

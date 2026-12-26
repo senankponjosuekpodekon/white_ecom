@@ -198,6 +198,7 @@ const QuickProduct = () => {
                 {
                   id: variantId,
                   title: "Default",
+                  manage_inventory: form.stock !== "",
                   prices: [
                     {
                       currency_code: form.currency,

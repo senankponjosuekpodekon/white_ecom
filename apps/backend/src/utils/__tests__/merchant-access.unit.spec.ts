@@ -24,9 +24,19 @@ describe("merchant access policy", () => {
 
   it("never lets a merchant write users or the store", () => {
     expect(rule("GET", "/admin/users/me")).toBe("allow")
+    expect(rule("POST", "/admin/users/me")).toBe("allow")
+    expect(rule("DELETE", "/admin/users/me")).toBe("deny")
     expect(rule("POST", "/admin/users/user_1")).toBe("deny")
     expect(rule("GET", "/admin/stores")).toBe("allow")
     expect(rule("POST", "/admin/stores/store_1")).toBe("deny")
+  })
+
+  it("lets merchants read only their configured shipping options", () => {
+    expect(classifyAdminRoute("GET", "/admin/shipping-options/so_1")).toEqual({
+      rule: "shipping-options",
+      id: "so_1",
+    })
+    expect(rule("POST", "/admin/shipping-options/so_1")).toBe("deny")
   })
 
   it("scopes resources and keeps the id", () => {

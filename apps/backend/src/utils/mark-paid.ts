@@ -23,7 +23,9 @@ export async function markPaid(
   container: MedusaContainer,
   clientId: string,
   method: "fedapay" | "kkiapay" | "transfer" | "stripe" | "paypal" | "paystack",
-  reference?: string
+  reference?: string,
+  amount = setupFee(),
+  currency = platformCurrency()
 ): Promise<boolean> {
   const locking = container.resolve(Modules.LOCKING) as any
   // One lock for all payments: a transaction can pay for one store only.
@@ -43,7 +45,8 @@ export async function markPaid(
     const receipt = `R-${now.slice(0, 10).replace(/-/g, "")}-${clientId.slice(-6).toUpperCase()}`
     await updateDelivery(container, clientId, {
       receipt,
-      amount: setupFee(),
+      amount,
+      currency,
       paidAt: now,
       confirmedAt: deliveryState(client).confirmedAt ?? now,
       paymentMethod: method,
@@ -51,8 +54,8 @@ export async function markPaid(
     })
     await sendReceipt(container, client, "payment-receipt", {
       receipt,
-      amount: setupFee(),
-      currency: platformCurrency(),
+      amount,
+      currency,
       method,
       date: now,
     })
@@ -62,14 +65,25 @@ export async function markPaid(
   })
 }
 
-const enough = (proof: PaymentProof | null) => !!proof && proof.amount >= setupFee()
+const enough = (proof: PaymentProof | null, expected = setupFee()) =>
+  !!proof && proof.amount >= expected
 
 
 /** Checks the FedaPay transactions opened for this store. */
 export async function settleFedapay(container: MedusaContainer, client: ClientRecord) {
-  for (const id of deliveryState(client).fedapay ?? []) {
-    if (enough(await verifyFedapay(id))) {
-      return markPaid(container, client.id, "fedapay", id)
+  const state = deliveryState(client)
+  const quotes = new Map((state.fedapayAttempts ?? []).map((attempt) => [attempt.id, attempt]))
+  for (const id of state.fedapay ?? []) {
+    const quote = quotes.get(id)
+    if (enough(await verifyFedapay(id), quote?.amount ?? setupFee())) {
+      return markPaid(
+        container,
+        client.id,
+        "fedapay",
+        id,
+        quote?.amount ?? setupFee(),
+        quote?.currency ?? "xof"
+      )
     }
   }
   return false

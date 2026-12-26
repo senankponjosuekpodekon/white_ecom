@@ -52,9 +52,12 @@ export async function syncPrices(
         (p) => p.currency_code === main && !p.price_list_id
       )
       if (!variant.price_set || !base) continue
-      await pricing.updatePriceSets(variant.price_set.id, {
-        prices: priceList(Number(base.amount), main, config.rates),
-      })
+      await pricing.addPrices([
+        {
+          priceSetId: variant.price_set.id,
+          prices: priceList(Number(base.amount), main, config.rates),
+        },
+      ])
     }
   }
 }

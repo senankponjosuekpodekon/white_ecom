@@ -57,10 +57,12 @@ export default async function Home({
     (config.defaultLanguage as Locale) ?? defaultLocale
   );
 
-  // A theme published through the theme API replaces the built-in home page.
-  if (content.minimog?.publishedAt && content.minimog.sections) {
+  // A theme published for this exact language replaces the built-in home page.
+  // The default language remains a copy fallback, never a publication fallback.
+  const exact = config.content?.[locale];
+  if (exact?.minimog?.publishedAt && exact.minimog.sections) {
     return (
-      <ThemeSections sections={content.minimog.sections} locale={locale} />
+      <ThemeSections sections={exact.minimog.sections} locale={locale} />
     );
   }
 

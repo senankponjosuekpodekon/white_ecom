@@ -19,7 +19,8 @@ ENV PUBLIC_BACKEND_ORIGIN=$PUBLIC_BACKEND_ORIGIN
 ENV NEXT_PUBLIC_LOCALES=$NEXT_PUBLIC_LOCALES
 ENV NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
-RUN npm config set fetch-retries 5 \
+RUN npm install -g npm@11.21.3 \
+    && npm config set fetch-retries 5 \
     && npm config set fetch-retry-factor 4 \
     && npm config set fetch-timeout 600000 \
     && npm ci

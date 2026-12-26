@@ -42,13 +42,12 @@ jobs:
         if: ${{ steps.check.outputs.configured == 'true' }}
         run: |
           sudo sh /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-17
+          sudo apt-get install -y postgresql-client
 
       - name: Dump Postgres
         if: ${{ steps.check.outputs.configured == 'true' }}
         run: |
           set -euo pipefail
-          export PATH="/usr/lib/postgresql/17/bin:$PATH"
           FILE="backup-$(date +%Y-%m-%d-%H%M%S).sql.gz"
           pg_dump "$BACKUP_DATABASE_URL" --no-owner --no-privileges | gzip > "$FILE"
           if [ ! -s "$FILE" ] || [ "$(stat -c%s "$FILE")" -lt 1024 ]; then
@@ -69,7 +68,11 @@ jobs:
       - name: Push dump
         if: ${{ steps.check.outputs.configured == 'true' }}
         run: |
-          aws s3 cp "$BACKUP_FILE" "s3://$S3_BUCKET/$BACKUP_PREFIX/$BACKUP_FILE" ${S3_ENDPOINT:+--endpoint-url "$S3_ENDPOINT"}
+          if [ -n "$S3_ENDPOINT" ]; then
+            aws s3 cp "$BACKUP_FILE" "s3://$S3_BUCKET/$BACKUP_PREFIX/$BACKUP_FILE" --endpoint-url "$S3_ENDPOINT"
+          else
+            aws s3 cp "$BACKUP_FILE" "s3://$S3_BUCKET/$BACKUP_PREFIX/$BACKUP_FILE"
+          fi
           echo "Uploaded to s3://$S3_BUCKET/$BACKUP_PREFIX/$BACKUP_FILE"
         env:
           BACKUP_PREFIX: ${{ vars.BACKUP_PREFIX || 'white-main' }}
@@ -77,10 +80,14 @@ jobs:
       - name: Prune old backups (keep 30)
         if: ${{ steps.check.outputs.configured == 'true' }}
         run: |
-          aws s3 ls "s3://$S3_BUCKET/$BACKUP_PREFIX/" ${S3_ENDPOINT:+--endpoint-url "$S3_ENDPOINT"} \
+          ENDPOINT_ARGS=()
+          if [ -n "$S3_ENDPOINT" ]; then
+            ENDPOINT_ARGS=(--endpoint-url "$S3_ENDPOINT")
+          fi
+          aws s3 ls "s3://$S3_BUCKET/$BACKUP_PREFIX/" "${ENDPOINT_ARGS[@]}" \
             | sort | head -n -30 | awk '{print $4}' \
             | while read -r f; do
-                aws s3 rm "s3://$S3_BUCKET/$BACKUP_PREFIX/$f" ${S3_ENDPOINT:+--endpoint-url "$S3_ENDPOINT"}
+                aws s3 rm "s3://$S3_BUCKET/$BACKUP_PREFIX/$f" "${ENDPOINT_ARGS[@]}"
               done
         env:
           BACKUP_PREFIX: ${{ vars.BACKUP_PREFIX || 'white-main' }}

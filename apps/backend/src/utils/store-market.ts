@@ -97,7 +97,13 @@ export async function refreshLegalTexts(container: MedusaContainer, clientId: st
   if (!client) return null
   const config = (client.config ?? {}) as Record<string, any>
   const content = (client.content ?? {}) as Record<string, any>
-  const languages: string[] = config.supportedLanguages ?? [config.defaultLanguage ?? "fr"]
+  const languages: string[] = [
+    ...new Set(
+      [config.defaultLanguage ?? "fr", ...((config.supportedLanguages ?? []) as string[])]
+        .map((code) => String(code).trim().toLowerCase())
+        .filter((code) => /^(fr|en|de|es|pt)$/.test(code))
+    ),
+  ]
   const updated = Object.fromEntries(
     languages.map((code) => {
       const fresh = signupContent(signupDetails(client, config.defaultCurrency ?? "eur"), code)

@@ -1,5 +1,5 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, MedusaError, Modules } from "@medusajs/framework/utils"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import { generateClientContentWorkflow } from "../workflows/generate-client-content"
@@ -20,9 +20,12 @@ type Delivery = {
   paymentMethod?: string
   reference?: string
   fedapay?: string[]
+  fedapayAttempts?: { id: string; amount: number; currency: string }[]
   receipt?: string
   amount?: number
+  currency?: string
   refundedAt?: string
+  waivedAt?: string
 }
 
 export const deliveryState = (client: ClientRecord) =>
@@ -33,7 +36,7 @@ export function needsDelivery(client: ClientRecord): boolean {
   const state = deliveryState(client)
   if (!state.confirmedAt || (state.attempts ?? 0) >= MAX_ATTEMPTS) return false
   if (["rejected", "suspended"].includes(client.status) || state.refundedAt) return false
-  if (setupFee() > 0 && !state.paidAt) return false
+  if (setupFee() > 0 && !state.paidAt && !state.waivedAt) return false
   return client.status !== "active" || !state.accessSentAt
 }
 
@@ -87,7 +90,13 @@ export async function deliverStore(container: MedusaContainer, clientId: string)
           .run({ input: { clientId } })
           .catch((error) => logger.warn(`[delivery] AI texts: ${error.message}`))
       }
-      await inviteMerchant(container, client, client.contact_email!)
+      const invite = await inviteMerchant(container, client, client.contact_email!)
+      if (!invite.invited) {
+        throw new MedusaError(
+          MedusaError.Types.UNEXPECTED_STATE,
+          invite.error ?? "Merchant access could not be sent"
+        )
+      }
       await updateDelivery(container, clientId, { accessSentAt: new Date().toISOString() })
     } catch (error) {
       const message = (error as Error).message

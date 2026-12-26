@@ -81,7 +81,9 @@ export async function createCart(): Promise<Cart> {
   cookieStore.set(CART_COOKIE, cart.id, {
     httpOnly: true,
     secure: isProduction || process.env.COOKIE_SECURE === "true",
-    sameSite: (process.env.COOKIE_SAME_SITE as "lax" | "strict" | "none") || "lax",
+    // Off-site payment providers return through a top-level navigation: Strict
+    // would omit this cart correlation cookie. Lax still blocks embedded CSRF.
+    sameSite: "lax",
     path: "/",
   });
 
@@ -191,7 +193,7 @@ export async function updateCartDetails(
   try {
     await medusaClient.client.fetch(`/store/carts/${cartId}`, {
       method: "POST",
-      body: data,
+      body: { ...data, metadata: { locale: await getLocale() } },
     });
     return true;
   } catch {

@@ -9,6 +9,7 @@ export type MerchantRule =
   | "inventory"
   | "stock"
   | "reviews"
+  | "shipping-options"
 
 export type AdminRoute = { rule: MerchantRule; id: string | null }
 
@@ -46,7 +47,7 @@ export function classifyAdminRoute(method: string, url: string): AdminRoute {
   const read = method === "GET" || method === "HEAD" || method === "OPTIONS"
 
   if (resource === "users") {
-    return read && id?.toLowerCase() === "me" && !sub.length
+    return (read || method === "POST") && id?.toLowerCase() === "me" && !sub.length
       ? { rule: "allow", id: null }
       : DENY
   }
@@ -61,6 +62,9 @@ export function classifyAdminRoute(method: string, url: string): AdminRoute {
   }
   if (resource === "stock-locations") {
     return read ? { rule: "stock", id } : DENY
+  }
+  if (resource === "shipping-options") {
+    return read ? { rule: "shipping-options", id } : DENY
   }
   if (resource === "reviews") {
     return { rule: "reviews", id }

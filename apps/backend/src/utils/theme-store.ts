@@ -1,5 +1,5 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { MedusaError } from "@medusajs/framework/utils"
+import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "./client-resolver"
@@ -22,6 +22,18 @@ type Version = {
 
 const service = (scope: MedusaContainer) =>
   scope.resolve<ClientModuleService>(CLIENT_MODULE)
+
+async function themeLock<T>(
+  scope: MedusaContainer,
+  owner: string,
+  locale: string,
+  work: () => Promise<T>
+): Promise<T> {
+  const locking = scope.resolve(Modules.LOCKING) as {
+    execute?: (key: string, fn: () => Promise<T>) => Promise<T>
+  }
+  return locking.execute ? locking.execute(`theme:${owner}:${locale}`, work) : work()
+}
 
 export async function findOwner(
   scope: MedusaContainer,
@@ -70,21 +82,23 @@ export async function saveDraft(
     author?: string
   }
 ): Promise<Version> {
-  const { draft } = await themeState(scope, input.owner, input.locale)
-  const data = {
-    sections: input.sections as unknown as Record<string, unknown>,
-    note: input.note ?? null,
-    author: input.author ?? null,
-  }
-  const saved = draft
-    ? await service(scope).updateThemeVersions({ id: draft.id, ...data })
-    : await service(scope).createThemeVersions({
-        owner_id: input.owner,
-        locale: input.locale,
-        status: "draft",
-        ...data,
-      })
-  return saved as unknown as Version
+  return themeLock(scope, input.owner, input.locale, async () => {
+    const { draft } = await themeState(scope, input.owner, input.locale)
+    const data = {
+      sections: input.sections as unknown as Record<string, unknown>,
+      note: input.note ?? null,
+      author: input.author ?? null,
+    }
+    const saved = draft
+      ? await service(scope).updateThemeVersions({ id: draft.id, ...data })
+      : await service(scope).createThemeVersions({
+          owner_id: input.owner,
+          locale: input.locale,
+          status: "draft",
+          ...data,
+        })
+    return saved as unknown as Version
+  })
 }
 
 // Writes the sections where the storefront reads them. `null` unpublishes.
@@ -123,16 +137,40 @@ export async function publishDraft(
   owner: string,
   locale: string
 ): Promise<Version> {
-  const { draft, published } = await themeState(scope, owner, locale)
-  if (!draft) {
-    throw new MedusaError(MedusaError.Types.INVALID_DATA, "No draft to publish")
-  }
-  await writeLive(scope, owner, locale, draft.sections as ThemeSection[])
-  if (published) {
-    await service(scope).updateThemeVersions({ id: published.id, status: "archived" })
-  }
-  await service(scope).updateThemeVersions({ id: draft.id, status: "published" })
-  return { ...draft, status: "published" }
+  return themeLock(scope, owner, locale, async () => {
+    const { draft, published } = await themeState(scope, owner, locale)
+    if (!draft) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, "No draft to publish")
+    }
+    await writeLive(scope, owner, locale, draft.sections as ThemeSection[])
+    if (published) {
+      await service(scope).updateThemeVersions({ id: published.id, status: "archived" })
+    }
+    await service(scope).updateThemeVersions({ id: draft.id, status: "published" })
+    return { ...draft, status: "published" }
+  })
+}
+
+/** Publishes sections as their own revision without touching a pending draft. */
+export async function publishSections(
+  scope: MedusaContainer,
+  input: { owner: string; locale: string; sections: ThemeSection[]; author?: string }
+): Promise<Version> {
+  return themeLock(scope, input.owner, input.locale, async () => {
+    const { published } = await themeState(scope, input.owner, input.locale)
+    const created = (await service(scope).createThemeVersions({
+      owner_id: input.owner,
+      locale: input.locale,
+      status: "published",
+      sections: input.sections as unknown as Record<string, unknown>,
+      author: input.author ?? null,
+    })) as unknown as Version
+    await writeLive(scope, input.owner, input.locale, input.sections)
+    if (published) {
+      await service(scope).updateThemeVersions({ id: published.id, status: "archived" })
+    }
+    return created
+  })
 }
 
 /** Puts an earlier version back online, or unpublishes when no id is given. */

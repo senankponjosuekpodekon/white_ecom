@@ -30,7 +30,8 @@ export type Billing = {
   reminded?: string
   /** Set when this module suspended the store: only then does it reactivate. */
   suspended?: boolean
-  attempts?: { gateway: GatewayId; reference: string; ref?: string }[]
+  attempts?: { gateway: GatewayId; reference: string; ref?: string; amount?: number; currency?: string }[]
+  setup?: { gateway: GatewayId; reference: string; ref: string; amount?: number; currency?: string }[]
   payments?: { at: string; amount: number; currency: string; method: string; reference: string }[]
 }
 
@@ -39,6 +40,21 @@ export const billingOf = async (container: MedusaContainer, clientId: string) =>
 
 const save = (container: MedusaContainer, clientId: string, billing: Billing) =>
   saveShopAccount(container, clientId, { billing: billing as Record<string, unknown> })
+
+/** Serializes every mutation of the billing object owned by one store. */
+export async function updateBilling(
+  container: MedusaContainer,
+  clientId: string,
+  update: (billing: Billing) => Billing | Promise<Billing>
+): Promise<Billing> {
+  const locking = container.resolve(Modules.LOCKING) as any
+  return locking.execute(`shop-billing:${clientId}`, async () => {
+    const current = await billingOf(container, clientId)
+    const next = await update(current)
+    if (next !== current) await save(container, clientId, next)
+    return next
+  })
+}
 
 export const billingUrl = (clientId: string, locale: string) =>
   `${backendUrl()}/billing?token=${signThemeToken({ kind: "billing", owner: clientId }, 45 * 24 * 3600)}&lang=${locale}`
@@ -75,10 +91,12 @@ export async function extendSubscription(
   container: MedusaContainer,
   clientId: string,
   method: string,
-  reference: string
+  reference: string,
+  amount = subscriptionFee(),
+  currency = platformCurrency()
 ): Promise<boolean> {
   const locking = container.resolve(Modules.LOCKING) as any
-  return locking.execute("subscription-payment", async () => {
+  return locking.execute(`shop-billing:${clientId}`, async () => {
     const client = await findClientById(container, clientId)
     if (!client || client.status === "rejected") return false
     const billing = await billingOf(container, clientId)
@@ -92,7 +110,7 @@ export async function extendSubscription(
       attempts: (billing.attempts ?? []).filter((a) => a.reference !== reference),
       payments: [
         ...(billing.payments ?? []),
-        { at: now, amount: subscriptionFee(), currency: platformCurrency(), method, reference },
+        { at: now, amount, currency, method, reference },
       ],
     })
     if (billing.suspended && client.status === "suspended") {
@@ -100,8 +118,8 @@ export async function extendSubscription(
     }
     await email(container, client, "payment-receipt", {
       receipt: `S-${now.slice(0, 10).replace(/-/g, "")}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
-      amount: subscriptionFee(),
-      currency: platformCurrency(),
+      amount,
+      currency,
       method,
       date: now,
       issuer: process.env.PLATFORM_LEGAL_DETAILS ?? "",
@@ -110,11 +128,18 @@ export async function extendSubscription(
   })
 }
 
-export function billingRequest(client: ClientRecord, reference: string, token: string, locale: string): PaymentRequest {
+export function billingRequest(
+  client: ClientRecord,
+  reference: string,
+  token: string,
+  locale: string,
+  amount = subscriptionFee(),
+  currency = platformCurrency()
+): PaymentRequest {
   const page = `${backendUrl()}/billing`
   return {
-    amount: subscriptionFee(),
-    currency: platformCurrency(),
+    amount,
+    currency,
     reference,
     description: `${client.name} - 1 month`,
     email: client.contact_email ?? "",
@@ -130,7 +155,7 @@ export async function startSubscriptionPayment(
   token: string,
   locale: string
 ): Promise<{ reference: string; url?: string }> {
-  if (!subscriptionFee() || !platformGateways().includes(id)) throw new Error("Unavailable payment method")
+  if (!subscriptionFee() || !platformGateways().includes(id) || !GATEWAYS[id].create) throw new Error("Unavailable payment method")
   const reference = `sub-${client.id}-${crypto.randomBytes(4).toString("hex")}`
   const gateway = GATEWAYS[id]
   const created = await gateway.create?.(
@@ -138,11 +163,13 @@ export async function startSubscriptionPayment(
     billingRequest(client, reference, token, locale),
     platformSandbox(id)
   )
-  const billing = await billingOf(container, client.id)
-  await save(container, client.id, {
+  await updateBilling(container, client.id, (billing) => ({
     ...billing,
-    attempts: [...(billing.attempts ?? []).slice(-9), { gateway: id, reference, ref: created?.ref }],
-  })
+    attempts: [
+      ...(billing.attempts ?? []).slice(-9),
+      { gateway: id, reference, ref: created?.ref, amount: subscriptionFee(), currency: platformCurrency() },
+    ],
+  }))
   return { reference, url: created?.url }
 }
 
@@ -163,12 +190,26 @@ export async function settleSubscription(
       .check(
         platformKeys(attempt.gateway),
         ref,
-        billingRequest(client, attempt.reference, "", "en"),
+        billingRequest(
+          client,
+          attempt.reference,
+          "",
+          "en",
+          attempt.amount ?? subscriptionFee(),
+          attempt.currency ?? platformCurrency()
+        ),
         platformSandbox(attempt.gateway)
       )
       .catch(() => null)
     if (receipt) {
-      paid = await extendSubscription(container, clientId, attempt.gateway, attempt.reference)
+      paid = await extendSubscription(
+        container,
+        clientId,
+        attempt.gateway,
+        attempt.reference,
+        attempt.amount ?? subscriptionFee(),
+        attempt.currency ?? platformCurrency()
+      )
     }
   }
   return paid
@@ -188,26 +229,43 @@ export async function runBilling(container: MedusaContainer, now = Date.now()) {
     if (!billing.paidUntil) {
       if (client.status === "active") {
         const trial = days("SUBSCRIPTION_TRIAL_DAYS", 30)
-        await save(container, client.id, {
-          ...billing,
-          paidUntil: new Date(now + trial * DAY).toISOString(),
-        })
+        billing = await updateBilling(container, client.id, (current) =>
+          current.paidUntil
+            ? current
+            : { ...current, paidUntil: new Date(now + trial * DAY).toISOString() }
+        )
       }
       continue
     }
     const due = Date.parse(billing.paidUntil)
     if (client.status !== "active") continue
     if (now > due + days("SUBSCRIPTION_GRACE_DAYS", 7) * DAY) {
-      await setStatus(container, client.id, "suspended")
-      await save(container, client.id, { ...billing, suspended: true })
-      await email(container, client, "subscription-suspended", {})
-    } else if (now > due - NOTICE_DAYS * DAY && billing.reminded !== billing.paidUntil) {
-      await save(container, client.id, { ...billing, reminded: billing.paidUntil })
-      await email(container, client, "subscription-due", {
-        date: billing.paidUntil,
-        amount: subscriptionFee(),
-        currency: platformCurrency(),
+      let suspend = false
+      await updateBilling(container, client.id, (current) => {
+        const currentDue = Date.parse(current.paidUntil ?? "")
+        suspend =
+          Number.isFinite(currentDue) &&
+          now > currentDue + days("SUBSCRIPTION_GRACE_DAYS", 7) * DAY
+        return suspend ? { ...current, suspended: true } : current
       })
+      if (suspend) {
+        await setStatus(container, client.id, "suspended")
+        await email(container, client, "subscription-suspended", {})
+      }
+    } else if (now > due - NOTICE_DAYS * DAY && billing.reminded !== billing.paidUntil) {
+      let remind = false
+      await updateBilling(container, client.id, (current) => {
+        remind =
+          current.paidUntil === billing.paidUntil && current.reminded !== current.paidUntil
+        return remind ? { ...current, reminded: current.paidUntil } : current
+      })
+      if (remind) {
+        await email(container, client, "subscription-due", {
+          date: billing.paidUntil,
+          amount: subscriptionFee(),
+          currency: platformCurrency(),
+        })
+      }
     }
   }
 }

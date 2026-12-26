@@ -263,7 +263,7 @@ const setupMarketStep = createStep(
 
 const provisionVercelStep = createStep(
   "provision-vercel",
-  async (input: { slug: string; publishableKey: string }) => {
+  async (input: { slug: string; publishableKey: string }, { container }) => {
     // Shared storefront: the store is reachable at once, nothing to deploy.
     const shared = shopUrl(input.slug)
     if (shared) {
@@ -319,6 +319,24 @@ const provisionVercelStep = createStep(
       "NEXT_PUBLIC_MINIMOG_ENABLED",
       "true"
     )
+    // Dedicated storefronts are built for the shop's own language set. Shared
+    // storefronts cannot receive per-shop build variables.
+    const service = clientService(container)
+    const [client] = (await service.listClients(
+      { slug: input.slug },
+      {}
+    )) as unknown as ClientRecord[]
+    const config = (client?.config ?? {}) as {
+      defaultLanguage?: unknown
+      defaultLocale?: unknown
+      supportedLanguages?: unknown
+    }
+    const language = String(config.defaultLanguage ?? config.defaultLocale ?? "fr")
+    const languages = Array.isArray(config.supportedLanguages) && config.supportedLanguages.length
+      ? [...new Set([language, ...config.supportedLanguages.map(String)])]
+      : [language]
+    await upsertVercelEnv(project.id, "NEXT_PUBLIC_DEFAULT_LOCALE", language)
+    await upsertVercelEnv(project.id, "NEXT_PUBLIC_LOCALES", languages.join(","))
     // Payment settings shared by the platform's shops.
     for (const name of ["STRIPE_PUBLISHABLE_KEY", "MANUAL_PAYMENT_ENABLED"]) {
       const value = process.env[name]

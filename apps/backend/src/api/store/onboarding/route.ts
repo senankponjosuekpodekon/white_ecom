@@ -11,7 +11,7 @@ import { signThemeToken } from "../../../utils/theme-token"
 import { subscriptionFee } from "../../../utils/billing"
 import { setupFee } from "../../../utils/payments"
 import { platformCurrency } from "../../../utils/platform-payments"
-import { RESERVED_SLUGS } from "../../../utils/tenancy"
+import { RESERVED_SLUGS, hostInUse } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
 const requestSchema = z.object({
@@ -86,7 +86,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const config: Record<string, unknown> = {}
   if (primary_color) config["primaryColor"] = primary_color
   if (logo_url) config["logoUrl"] = logo_url
-  if (preset) config["preset"] = preset
+  if (preset) config["designPreset"] = preset
   if (font) config["font"] = font
   if (business_model) config["businessModel"] = business_model
   if (locale) {
@@ -130,6 +130,19 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (description) content["description"] = description
 
   try {
+    if (domain) {
+      const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+      const clients = (await service.listClients({}, { take: null })) as unknown as Array<{
+        id: string
+        slug: string
+        domains?: string[] | null
+        storefront_url?: string | null
+      }>
+      if (hostInUse(clients, domain)) {
+        res.status(409).json({ error: `Domain "${domain}" is already used` })
+        return
+      }
+    }
     await createClientRequestWorkflow(req.scope).run({
       input: {
         slug,
@@ -177,29 +190,39 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     }
   }
 
-  try {
-    const notifications = req.scope.resolve(Modules.NOTIFICATION) as any
-    // With automatic delivery the store is created once the email is confirmed.
-    let link: string | undefined
-    if (autoDelivery()) {
-      const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
-      const [created] = await service.listClients({ slug }, {})
-      const token = signThemeToken({ kind: "confirm", owner: created.id }, 48 * 3600)
-      link = `${backendUrl()}/confirm?token=${token}`
+  let confirmationSent = false
+  const emailConfigured = Boolean(process.env.RESEND_API_KEY)
+  if (!autoDelivery() || emailConfigured) {
+    try {
+      const notifications = req.scope.resolve(Modules.NOTIFICATION) as any
+      // With automatic delivery the store is created once the email is confirmed.
+      let link: string | undefined
+      if (autoDelivery()) {
+        const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
+        const [created] = await service.listClients({ slug }, {})
+        const token = signThemeToken({ kind: "confirm", owner: created.id }, 48 * 3600)
+        link = `${backendUrl()}/confirm?token=${token}`
+      }
+      await notifications.createNotifications({
+        to: email,
+        channel: "email",
+        template: link ? "confirm-request" : "request-received",
+        data: { locale, store: name, link },
+      })
+      confirmationSent = Boolean(link)
+    } catch (notifyError) {
+      req.scope.resolve(ContainerRegistrationKeys.LOGGER).warn(
+        `[onboarding] confirmation non envoyée: ${(notifyError as Error).message}`
+      )
     }
-    await notifications.createNotifications({
-      to: email,
-      channel: "email",
-      template: link ? "confirm-request" : "request-received",
-      data: { locale, store: name, link },
-    })
-  } catch (notifyError) {
+  } else {
     req.scope.resolve(ContainerRegistrationKeys.LOGGER).warn(
-      `[onboarding] confirmation non envoyée: ${(notifyError as Error).message}`
+      "[onboarding] confirmation impossible: RESEND_API_KEY absent"
     )
   }
 
-  res.status(201).json({ ok: true, slug, confirm: autoDelivery() })
+  // Do not tell the applicant to confirm by email when no provider could send it.
+  res.status(201).json({ ok: true, slug, confirm: confirmationSent })
 }
 
 /** So that the price is known before the form is sent. */

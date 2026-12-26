@@ -73,6 +73,13 @@ export const sectionsSchema = z
       for (const key of s.block_order ?? []) {
         if (!s.blocks?.[key]) fail(`Section ${s.id}: unknown block ${key}`)
       }
+      if (
+        ["scrolling-promotion", "marquee"].includes(s.type) &&
+        s.settings?.items !== undefined &&
+        (!Array.isArray(s.settings.items) || s.settings.items.some((item) => typeof item !== "string"))
+      ) {
+        fail(`Section ${s.id}: "items" must be a string array`)
+      }
       const problem = findUnsafeLink({ settings: s.settings, blocks: s.blocks })
       if (problem) fail(`Section ${s.id}: ${problem}`)
     }

@@ -138,7 +138,7 @@ cp .env.production.template .env.production
 3. Lancer le stack principal :
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose --env-file .env.production -f docker-compose.prod.yml up -d
 ```
 
 4. Vérifier :

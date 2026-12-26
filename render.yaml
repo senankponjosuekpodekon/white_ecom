@@ -32,6 +32,8 @@ services:
         sync: false
       - key: COOKIE_HTTP_ONLY
         value: "true"
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
       - key: SITE_URL
         sync: false
       - key: CLIENT_NAME

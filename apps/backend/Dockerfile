@@ -8,7 +8,8 @@ COPY package.json package-lock.json ./
 COPY apps/backend/package.json ./apps/backend/
 COPY apps/storefront/package.json ./apps/storefront/
 
-RUN npm config set fetch-retries 5 \
+RUN npm install -g npm@11.21.3 \
+    && npm config set fetch-retries 5 \
     && npm config set fetch-retry-factor 4 \
     && npm config set fetch-timeout 600000 \
     && npm ci

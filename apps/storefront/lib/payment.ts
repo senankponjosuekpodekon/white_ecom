@@ -78,8 +78,10 @@ export async function initiatePaymentSession(
   cartId: string,
   providerId: string = "pp_stripe_stripe"
 ): Promise<string | null> {
-  const stripeKey =
-    process.env.STRIPE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_STRIPE_KEY;
+  const stripeKey = [
+    process.env.STRIPE_PUBLISHABLE_KEY,
+    process.env.NEXT_PUBLIC_STRIPE_KEY,
+  ].find((value) => value?.trim())?.trim();
   if (!stripeKey || stripeKey.includes("placeholder")) {
     return null;
   }

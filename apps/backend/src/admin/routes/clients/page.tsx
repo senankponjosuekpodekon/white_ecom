@@ -610,6 +610,15 @@ const Clients = () => {
                   >
                     Virement reçu
                   </button>
+                  {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
+                    <button
+                      style={btn()}
+                      disabled={busyId === client.id}
+                      onClick={() => refund(client)}
+                    >
+                      Rembourser
+                    </button>
+                  )}
                   <button
                     style={btn()}
                     disabled={busyId === client.id}

@@ -3,7 +3,7 @@ import { resolveClientContent } from "../../../../utils/client-config"
 import type { ClientContent } from "../../../../utils/default-content"
 import { invalid } from "../../../../utils/theme-api"
 import { localeSchema, sectionsSchema } from "../../../../utils/theme-schema"
-import { PLATFORM_OWNER, publishDraft, saveDraft } from "../../../../utils/theme-store"
+import { PLATFORM_OWNER, publishSections } from "../../../../utils/theme-store"
 import { requireUser, tenantClient } from "../../utils"
 
 const supportedLocales = ["fr", "en"]
@@ -37,7 +37,6 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     : sections.data
   const client = await tenantClient(req)
   const owner = client?.id ?? PLATFORM_OWNER
-  await saveDraft(req.scope, { owner, locale: locale.data, sections: ordered, author: "admin" })
-  await publishDraft(req.scope, owner, locale.data)
+  await publishSections(req.scope, { owner, locale: locale.data, sections: ordered, author: "admin" })
   res.status(200).json({ ok: true })
 }

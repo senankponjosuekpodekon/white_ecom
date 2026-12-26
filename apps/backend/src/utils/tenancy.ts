@@ -35,3 +35,21 @@ export function storefrontProject(slug: string): string {
     .replace(/[^a-z0-9-]/g, "-")
     .slice(0, 52)
 }
+
+/** True when a hostname already routes to another shop, custom or generated. */
+export function hostInUse(
+  clients: Array<{ id?: string; slug: string; domains?: unknown; storefront_url?: string | null }>,
+  host: string,
+  exceptId?: string
+): boolean {
+  const wanted = hostName(host)
+  return clients.some((client) => {
+    if (client.id && client.id === exceptId) return false
+    if (matchesHost(client, wanted)) return true
+    try {
+      return !!client.storefront_url && hostName(new URL(client.storefront_url).host) === wanted
+    } catch {
+      return false
+    }
+  })
+}

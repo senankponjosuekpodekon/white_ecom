@@ -31,7 +31,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   else if (billing.paidUntil) {
     parts.push(`<p>${t.until} ${new Date(billing.paidUntil).toLocaleDateString(locale)}</p>`)
   }
-  const gateways = platformGateways()
+  // Widget-only providers cannot be recovered server-side if the browser closes.
+  const gateways = platformGateways().filter((id) => GATEWAYS[id].create)
   for (const id of gateways) {
     parts.push(
       `<form method="post" action="/billing/checkout?lang=${locale}"><input type="hidden" name="token" value="${token}"><input type="hidden" name="gateway" value="${id}"><button>${t.pay} ${GATEWAYS[id].label}</button></form>`

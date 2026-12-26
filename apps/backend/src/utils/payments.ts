@@ -68,13 +68,27 @@ export async function createFedapayPayment(input: {
   return { transactionId: String(transaction.id), url }
 }
 
-/** The proof of an approved transaction, or null while it is not approved. */
-export async function verifyFedapay(transactionId: string): Promise<PaymentProof | null> {
+export async function inspectFedapay(
+  transactionId: string
+): Promise<{ status?: string; amount: number }> {
   const transaction = unwrap(
     await fedapay(`/transactions/${encodeURIComponent(transactionId)}`)
   )
-  return ["approved", "transferred"].includes(transaction?.status)
-    ? { amount: Number(transaction.amount) }
+  return { status: transaction?.status, amount: Number(transaction?.amount) }
+}
+
+/** Refreshes the hosted-checkout URL of an existing transaction. */
+export async function fedapayPaymentUrl(transactionId: string): Promise<string> {
+  const { url } = await fedapay(`/transactions/${encodeURIComponent(transactionId)}/token`, {})
+  if (!url) throw new Error("Unexpected FedaPay answer")
+  return url
+}
+
+/** The proof of an approved transaction, or null while it is not approved. */
+export async function verifyFedapay(transactionId: string): Promise<PaymentProof | null> {
+  const transaction = await inspectFedapay(transactionId)
+  return ["approved", "transferred"].includes(transaction.status ?? "")
+    ? { amount: transaction.amount }
     : null
 }
 
