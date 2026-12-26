@@ -4,6 +4,7 @@ import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "./client-resolver"
 import { deliveryState, updateDelivery } from "./deliver-store"
+import { platformCurrency } from "./platform-payments"
 import { refundKkiapay, setupFee, verifyFedapay, verifyKkiapay, type PaymentProof } from "./payments"
 
 export async function findClientById(container: MedusaContainer, id: string) {
@@ -21,7 +22,7 @@ export async function listAllClients(container: MedusaContainer) {
 export async function markPaid(
   container: MedusaContainer,
   clientId: string,
-  method: "fedapay" | "kkiapay" | "transfer",
+  method: "fedapay" | "kkiapay" | "transfer" | "stripe" | "paypal" | "paystack",
   reference?: string
 ): Promise<boolean> {
   const locking = container.resolve(Modules.LOCKING) as any
@@ -51,6 +52,7 @@ export async function markPaid(
     await sendReceipt(container, client, "payment-receipt", {
       receipt,
       amount: setupFee(),
+      currency: platformCurrency(),
       method,
       date: now,
     })
@@ -98,7 +100,7 @@ async function sendReceipt(
   container: MedusaContainer,
   client: ClientRecord,
   template: "payment-receipt" | "payment-refunded",
-  details: { receipt?: string; amount?: number; method?: string; date: string }
+  details: { receipt?: string; amount?: number; currency?: string; method?: string; date: string }
 ) {
   const config = (client.config ?? {}) as { defaultLanguage?: string }
   try {
@@ -146,6 +148,7 @@ export async function refundSetupFee(
     await sendReceipt(container, client, "payment-refunded", {
       receipt: state.receipt,
       amount: state.amount,
+      currency: platformCurrency(),
       method: state.paymentMethod,
       date: now,
     })

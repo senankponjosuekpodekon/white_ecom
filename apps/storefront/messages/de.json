@@ -310,6 +310,7 @@
     "taxName": "Name der Steuer",
     "confirmText": "Öffnen Sie die E-Mail, die wir Ihnen gerade gesendet haben, und bestätigen Sie: Ihr Shop wird dann sofort erstellt.",
     "taxRates": "Sätze je Lieferland (optional)",
+    "subscriptionFee": "Abonnement: {amount} pro Monat nach der Testphase. Unbezahlte Shops werden gesperrt.",
     "setupFee": "Einrichtungsgebühr: {amount}, zahlbar nach Bestätigung Ihrer E-Mail.",
     "confirmPayText": "Öffnen Sie unsere E-Mail, bestätigen Sie und bezahlen Sie die Gebühr: Dann wird Ihr Shop erstellt."
   },

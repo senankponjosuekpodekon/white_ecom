@@ -9,6 +9,9 @@ import {
   kkiapaySandbox,
   setupFee,
 } from "../../utils/payments"
+import { GATEWAYS } from "../../utils/gateways"
+import { platformAmount, platformCurrency, platformGateways } from "../../utils/platform-payments"
+import { ONLINE_SETUP } from "../../utils/setup-online"
 import { pageLocale, publicPage } from "../../utils/public-page"
 import { escapeHtml } from "../../modules/email/platform-emails"
 
@@ -23,15 +26,16 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   if (deliveryState(client).paidAt) return publicPage(res, 200, t.title, `<p>${t.paid}</p>`)
 
   const token = cleanToken(req.query.token)
-  const amount = new Intl.NumberFormat(locale, { style: "currency", currency: "XOF" }).format(setupFee())
+  const amount = platformAmount(setupFee(), locale)
+  const local = platformCurrency() === "xof"
   const parts = [`<p><strong>${escapeHtml(client.name)}</strong> : ${escapeHtml(amount)}</p>`]
 
-  if (fedapayEnabled()) {
+  if (local && fedapayEnabled()) {
     parts.push(
       `<form method="post" action="/pay/fedapay?lang=${locale}"><input type="hidden" name="token" value="${token}"><button>${t.fedapay}</button></form>`
     )
   }
-  if (kkiapayEnabled()) {
+  if (local && kkiapayEnabled()) {
     const options = {
       amount: setupFee(),
       key: process.env.KKIAPAY_PUBLIC_KEY,
@@ -51,6 +55,11 @@ addSuccessListener(function (response) {
   form.submit()
 })
 </script>`)
+  }
+  for (const id of platformGateways().filter((g) => ONLINE_SETUP.includes(g))) {
+    parts.push(
+      `<form method="post" action="/pay/online?lang=${locale}"><input type="hidden" name="token" value="${token}"><input type="hidden" name="gateway" value="${id}"><button>${GATEWAYS[id].label}</button></form>`
+    )
   }
   if (bankDetails()) {
     parts.push(

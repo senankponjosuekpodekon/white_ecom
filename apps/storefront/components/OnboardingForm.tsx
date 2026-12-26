@@ -75,19 +75,21 @@ export function OnboardingForm() {
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
   const [needsConfirm, setNeedsConfirm] = useState(false)
-  const [setupFee, setSetupFee] = useState(0)
+  const [prices, setPrices] = useState({ setup_fee: 0, subscription_fee: 0, currency: "xof" })
+  const setupFee = prices.setup_fee
 
   useEffect(() => {
     medusaClient.client
-      .fetch<{ setup_fee: number }>("/store/onboarding")
-      .then((data) => setSetupFee(data.setup_fee))
-      .catch(() => setSetupFee(0))
+      .fetch<typeof prices>("/store/onboarding")
+      .then(setPrices)
+      .catch(() => {})
   }, [])
 
-  const fee = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "XOF",
-  }).format(setupFee)
+  const money = (amount: number) =>
+    new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: prices.currency.toUpperCase(),
+    }).format(amount)
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -601,7 +603,12 @@ export function OnboardingForm() {
         {error && <p className="text-red-600 text-sm">{error}</p>}
         {setupFee > 0 && (
           <p className="text-sm text-[var(--color-foreground)]">
-            {t("setupFee", { amount: fee })}
+            {t("setupFee", { amount: money(setupFee) })}
+          </p>
+        )}
+        {prices.subscription_fee > 0 && (
+          <p className="text-sm text-[var(--color-foreground)]">
+            {t("subscriptionFee", { amount: money(prices.subscription_fee) })}
           </p>
         )}
         <button type="submit" disabled={loading} className="w-full btn-primary">

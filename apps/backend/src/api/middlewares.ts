@@ -484,6 +484,10 @@ export default defineMiddlewares({
       middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "shop-pay" })],
     },
     {
+      matcher: "/billing*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "billing" })],
+    },
+    {
       matcher: "/confirm",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "confirm" }),

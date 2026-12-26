@@ -452,6 +452,15 @@ const Clients = () => {
     )
   }
 
+  const subscriptionPaid = (client: ClientRow) => {
+    if (!window.confirm(`Un mois d'abonnement reçu de ${client.slug} ?`)) return
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/subscription`, { method: "POST" }),
+      `${client.slug} : mois d'abonnement enregistré.`
+    )
+  }
+
   const setStatus = (client: ClientRow, status: string, label: string) =>
     call(
       client,
@@ -652,6 +661,7 @@ const Clients = () => {
                   onDeliver={() => deliver(client)}
                   onRefreshTexts={() => refreshTexts(client)}
                   onRefund={() => refund(client)}
+                  onSubscriptionPaid={() => subscriptionPaid(client)}
                   onSuspend={() => setStatus(client, "suspended", "suspendu")}
                   onReactivate={() => setStatus(client, "active", "réactivé")}
                   collections={collections}
@@ -765,6 +775,7 @@ type FragmentRowProps = {
   onDeliver: () => void
   onRefreshTexts: () => void
   onRefund: () => void
+  onSubscriptionPaid: () => void
   onSuspend: () => void
   onReactivate: () => void
   collections: Option[]
@@ -782,6 +793,7 @@ const FragmentRow = ({
   onDeliver,
   onRefreshTexts,
   onRefund,
+  onSubscriptionPaid,
   onSuspend,
   onReactivate,
   collections,
@@ -862,6 +874,11 @@ const FragmentRow = ({
           {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
             <button style={btn()} disabled={busy} onClick={onRefund}>
               Rembourser
+            </button>
+          )}
+          {(client.status === "active" || client.status === "suspended") && (
+            <button style={btn()} disabled={busy} onClick={onSubscriptionPaid}>
+              Mois reçu
             </button>
           )}
           {client.status === "suspended" && (

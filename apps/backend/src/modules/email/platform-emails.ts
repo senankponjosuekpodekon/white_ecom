@@ -84,6 +84,14 @@ const PAYMENT = {
   pt: { subject: (s: string) => `Pagamento da sua loja ${s}`, body: "Seu e-mail está confirmado. Pague a taxa de criação para que sua loja seja criada. O link vale por 7 dias.", button: "Pagar" },
 }
 
+const SUBSCRIPTION = {
+  fr: { due: (s: string) => `Abonnement de ${s} à renouveler`, dueBody: "Votre abonnement arrive à échéance le", off: (s: string) => `Boutique ${s} suspendue`, offBody: "Sans paiement, votre boutique n'est plus en ligne. Vos données sont conservées ; le paiement la réactive.", button: "Payer l'abonnement" },
+  en: { due: (s: string) => `Renew the subscription of ${s}`, dueBody: "Your subscription ends on", off: (s: string) => `Store ${s} suspended`, offBody: "Without payment your store is offline. Your data is kept; paying reactivates it.", button: "Pay the subscription" },
+  de: { due: (s: string) => `Abonnement für ${s} verlängern`, dueBody: "Ihr Abonnement endet am", off: (s: string) => `Shop ${s} gesperrt`, offBody: "Ohne Zahlung ist Ihr Shop offline. Ihre Daten bleiben erhalten; die Zahlung schaltet ihn wieder frei.", button: "Abonnement bezahlen" },
+  es: { due: (s: string) => `Renueve la suscripción de ${s}`, dueBody: "Su suscripción termina el", off: (s: string) => `Tienda ${s} suspendida`, offBody: "Sin pago, su tienda está fuera de línea. Sus datos se conservan; el pago la reactiva.", button: "Pagar la suscripción" },
+  pt: { due: (s: string) => `Renove a assinatura de ${s}`, dueBody: "Sua assinatura termina em", off: (s: string) => `Loja ${s} suspensa`, offBody: "Sem pagamento, sua loja fica fora do ar. Seus dados são mantidos; o pagamento a reativa.", button: "Pagar a assinatura" },
+}
+
 const CONFIRM = {
   fr: { subject: (s: string) => `Confirmez la création de ${s}`, body: "Confirmez votre adresse e-mail pour que votre boutique soit créée. Le lien est valable 48 heures. Si vous n'avez rien demandé, ignorez ce message.", button: "Confirmer" },
   en: { subject: (s: string) => `Confirm the creation of ${s}`, body: "Confirm your email address so that your store is created. The link is valid for 48 hours. If you did not ask for it, ignore this message.", button: "Confirm" },
@@ -121,12 +129,22 @@ export function platformEmail(
       html: layout(subject, `<p>${c.body}</p>${button(String(data.link), c.button)}`),
     }
   }
+  if (template === "subscription-due" || template === "subscription-suspended") {
+    const locale = String(data.locale) as keyof typeof SUBSCRIPTION
+    const c = SUBSCRIPTION[locale] ?? SUBSCRIPTION.en
+    const due = template === "subscription-due"
+    const subject = due ? c.due(store) : c.off(store)
+    const body = due
+      ? `${c.dueBody} ${new Date(String(data.date)).toLocaleDateString(SUBSCRIPTION[locale] ? locale : "en")}.`
+      : c.offBody
+    return { subject, html: layout(subject, `<p>${escapeHtml(body)}</p>${button(String(data.link), c.button)}`) }
+  }
   if (template === "payment-receipt" || template === "payment-refunded") {
     const locale = String(data.locale) as keyof typeof RECEIPT
     const c = RECEIPT[locale] ?? RECEIPT.en
     const amount = new Intl.NumberFormat(RECEIPT[locale] ? locale : "en", {
       style: "currency",
-      currency: "XOF",
+      currency: String(data.currency || "xof").toUpperCase(),
     }).format(Number(data.amount ?? 0))
     const title = template === "payment-receipt" ? c.receipt : c.refund
     const rows = [
