@@ -54,6 +54,22 @@ services:
         sync: false
       - key: KKIAPAY_SECRET
         sync: false
+      - key: S3_FILE_URL
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: VERCEL_TOKEN
+        sync: false
+      - key: SHOPS_VERCEL_PROJECT
+        sync: false
       - key: PAYMENT_ENCRYPTION_KEY
         generateValue: true
       - key: BANK_TRANSFER_DETAILS
