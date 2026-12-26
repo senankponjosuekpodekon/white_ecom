@@ -30,7 +30,7 @@ const READ_ONLY = new Set([
 ])
 
 // Tenant-scoped by their own route handlers.
-const OWN_SCOPED = new Set(["config", "content", "theme", "delivery", "ai", "analytics", "translations"])
+const OWN_SCOPED = new Set(["config", "content", "theme", "delivery", "ai", "analytics", "translations", "shop-payments", "shop-promos", "shop-customers"])
 
 const DENY: AdminRoute = { rule: "deny", id: null }
 

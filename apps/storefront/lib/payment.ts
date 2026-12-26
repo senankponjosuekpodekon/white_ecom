@@ -133,6 +133,11 @@ export async function completeManualPayment(
     if (!ok) return null;
   }
 
+  return createOrder(cartId);
+}
+
+/** Turns the cart into an order whose payment is collected afterwards. */
+export async function createOrder(cartId: string): Promise<string | null> {
   const paymentCollectionId = await refreshPaymentCollectionId(cartId);
   if (!paymentCollectionId) {
     return null;

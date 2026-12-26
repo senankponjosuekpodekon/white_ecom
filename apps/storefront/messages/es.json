@@ -161,7 +161,21 @@
     "promoPlaceholder": "Código promocional",
     "applyPromo": "Aplicar",
     "removePromo": "Quitar",
-    "taxIncluded": "Incluye {name} {rate} %: {amount}"
+    "taxIncluded": "Incluye {name} {rate} %: {amount}",
+    "choosePayment": "Elija cómo pagar",
+    "placeOrder": "Realizar pedido",
+    "method_stripe": "Tarjeta (Stripe)",
+    "method_paypal": "PayPal",
+    "method_paystack": "Tarjeta o dinero móvil (Paystack)",
+    "method_fedapay": "Tarjeta o dinero móvil (FedaPay)",
+    "method_kkiapay": "Tarjeta o dinero móvil (KKiaPay)",
+    "method_transfer": "Transferencia o dinero móvil",
+    "method_cod": "Pago contra entrega",
+    "paidThanks": "Pago recibido. ¡Gracias!",
+    "awaitingPayment": "Su pedido está registrado. Pendiente de pago.",
+    "payNow": "Pagar ahora",
+    "paymentInstructions": "Instrucciones de pago",
+    "paymentError": "No se pudo iniciar el pago. Elija otro medio o inténtelo de nuevo."
   },
   "consent": {
     "text": "Utilizamos cookies para medir el tráfico y mejorar su experiencia.",

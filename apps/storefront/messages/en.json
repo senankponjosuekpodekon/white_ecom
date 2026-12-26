@@ -161,7 +161,21 @@
     "promoPlaceholder": "Promo code",
     "applyPromo": "Apply",
     "removePromo": "Remove",
-    "taxIncluded": "Includes {name} {rate}%: {amount}"
+    "taxIncluded": "Includes {name} {rate}%: {amount}",
+    "choosePayment": "Choose how to pay",
+    "placeOrder": "Place order",
+    "method_stripe": "Card (Stripe)",
+    "method_paypal": "PayPal",
+    "method_paystack": "Card or mobile money (Paystack)",
+    "method_fedapay": "Card or mobile money (FedaPay)",
+    "method_kkiapay": "Card or mobile money (KKiaPay)",
+    "method_transfer": "Bank transfer or mobile money",
+    "method_cod": "Cash on delivery",
+    "paidThanks": "Payment received. Thank you!",
+    "awaitingPayment": "Your order is registered. Awaiting payment.",
+    "payNow": "Pay now",
+    "paymentInstructions": "Payment instructions",
+    "paymentError": "The payment could not start. Choose another method or try again."
   },
   "consent": {
     "text": "We use cookies to measure traffic and improve your experience.",

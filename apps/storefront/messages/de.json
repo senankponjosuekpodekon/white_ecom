@@ -161,7 +161,21 @@
     "promoPlaceholder": "Aktionscode",
     "applyPromo": "Einlösen",
     "removePromo": "Entfernen",
-    "taxIncluded": "Enthält {rate} % {name}: {amount}"
+    "taxIncluded": "Enthält {rate} % {name}: {amount}",
+    "choosePayment": "Wählen Sie die Zahlungsart",
+    "placeOrder": "Bestellen",
+    "method_stripe": "Karte (Stripe)",
+    "method_paypal": "PayPal",
+    "method_paystack": "Karte oder Mobile Money (Paystack)",
+    "method_fedapay": "Karte oder Mobile Money (FedaPay)",
+    "method_kkiapay": "Karte oder Mobile Money (KKiaPay)",
+    "method_transfer": "Überweisung oder Mobile Money",
+    "method_cod": "Zahlung bei Lieferung",
+    "paidThanks": "Zahlung erhalten. Vielen Dank!",
+    "awaitingPayment": "Ihre Bestellung ist erfasst. Zahlung ausstehend.",
+    "payNow": "Jetzt bezahlen",
+    "paymentInstructions": "Zahlungshinweise",
+    "paymentError": "Die Zahlung konnte nicht gestartet werden. Wählen Sie eine andere Art oder versuchen Sie es erneut."
   },
   "consent": {
     "text": "Wir verwenden Cookies, um Zugriffe zu messen und Ihr Erlebnis zu verbessern.",

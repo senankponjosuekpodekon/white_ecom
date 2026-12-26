@@ -6,6 +6,8 @@ import type {
 } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createIpRateLimiter } from "../utils/rate-limit"
+import { paymentSettings } from "../utils/shop-payments"
+import { resolveRequestClient } from "../utils/client-resolver"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import { classifyAdminRoute } from "../utils/merchant-access"
@@ -478,6 +480,10 @@ export default defineMiddlewares({
       middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "pay" })],
     },
     {
+      matcher: "/shop-pay*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 60, prefix: "shop-pay" })],
+    },
+    {
       matcher: "/confirm",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "confirm" }),
@@ -493,11 +499,17 @@ export default defineMiddlewares({
       method: "POST",
       matcher: "/store/payment-collections/*/payment-sessions",
       middlewares: [
-        (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
+        async (req: MedusaRequest, res: MedusaResponse, next: MedusaNextFunction) => {
           const providerId = (req.body as { provider_id?: string })?.provider_id
+          // A store's own methods all complete the order first, then collect.
+          const client = await resolveRequestClient(req).catch(() => null)
+          const offered = client
+            ? Object.values((await paymentSettings(req.scope, client.id)).settings)
+            : []
           if (
             providerId === "pp_system_default" &&
-            process.env.MANUAL_PAYMENT_ENABLED !== "true"
+            process.env.MANUAL_PAYMENT_ENABLED !== "true" &&
+            !offered.some(Boolean)
           ) {
             res
               .status(403)

@@ -54,6 +54,8 @@ services:
         sync: false
       - key: KKIAPAY_SECRET
         sync: false
+      - key: PAYMENT_ENCRYPTION_KEY
+        generateValue: true
       - key: BANK_TRANSFER_DETAILS
         sync: false
       - key: PLATFORM_LEGAL_DETAILS

@@ -5,6 +5,7 @@ import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
 import { backendUrl } from "../utils/invite"
+import { payableOrder, resultUrl } from "../utils/order-pay"
 import { orderLanguage } from "../utils/order-language"
 
 // The store owner must learn about a sale without watching the admin.
@@ -111,6 +112,8 @@ export default async function orderPlacedHandler({
   }
 
   const { locale, titles } = await orderLanguage(container, data.id)
+  // A store's buyer can check, or finish, the payment from the email.
+  const payable = await payableOrder(container, data.id).catch(() => null)
 
   await notificationModule.createNotifications({
     to: order.email,
@@ -123,6 +126,7 @@ export default async function orderPlacedHandler({
         total: order.total,
         tax,
         locale,
+        url: payable ? resultUrl(payable, locale ?? "en") : undefined,
         currency_code: order.currency_code,
         items: (order.items ?? []).map((i) => ({
           title:

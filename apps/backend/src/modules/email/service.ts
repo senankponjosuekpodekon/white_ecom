@@ -36,6 +36,7 @@ function orderPlacedHtml(
     currency_code?: string
     items?: OrderItem[]
     tax?: { rate: number; name: string }
+    url?: string
     locale?: string
   }
   const t = orderText(order.locale)
@@ -57,6 +58,7 @@ function orderPlacedHtml(
       <table style="width:100%;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb">${rows}</table>
       <p style="text-align:right;font-weight:bold">${t.total} : ${money(order.total, currency, locale)}</p>
       ${order.tax ? `<p style="text-align:right;font-size:13px">${t.includes} ${escapeHtml(order.tax.name)} ${order.tax.rate} % : ${money(((order.total ?? 0) * order.tax.rate) / (100 + order.tax.rate), currency, locale)}</p>` : ""}
+      ${order.url ? `<p><a href="${escapeHtml(order.url)}">${t.view}</a></p>` : ""}
       <p style="color:#6b7280;font-size:13px">${t.next}</p>
     </div>`
 }

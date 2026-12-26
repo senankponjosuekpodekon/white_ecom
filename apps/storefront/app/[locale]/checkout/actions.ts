@@ -2,13 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { completeManualPayment, setShippingMethod } from "@/lib/payment";
 import {
+  completeManualPayment,
+  createOrder,
+  setShippingMethod,
+} from "@/lib/payment";
+import {
+  getCart,
   updateCartDetails,
   applyPromoCode,
   removePromoCode,
 } from "@/lib/cart";
 import { locales, defaultLocale, type Locale } from "@/i18n";
+import { getPaymentMethods, startPayment } from "@/lib/shop-payment";
 
 const CART_COOKIE = "cartId";
 
@@ -134,4 +140,39 @@ export async function completeManualPaymentAction(formData: FormData) {
 
   cookieStore.delete(CART_COOKIE);
   redirect(`/${locale}/checkout/result?order_id=${orderId}`);
+}
+
+export async function placeOrderAction(formData: FormData) {
+  const locale = safeLocale(formData.get("locale"));
+  const method = field(formData, "method");
+
+  const cookieStore = await cookies();
+  const cartId = cookieStore.get(CART_COOKIE)?.value;
+  if (!cartId) {
+    redirect(`/${locale}/cart`);
+  }
+  const cart = await getCart();
+  const offered = cart ? await getPaymentMethods(cart.currency_code) : null;
+  if (!offered?.includes(method)) {
+    redirect(`/${locale}/checkout?step=payment&error=payment`);
+  }
+
+  // The order exists first; it is marked paid once the money is confirmed.
+  const orderId = await createOrder(cartId);
+  if (!orderId) {
+    redirect(`/${locale}/checkout?step=payment&error=payment`);
+  }
+
+  const url = await startPayment(orderId, method, locale);
+  cookieStore.delete(CART_COOKIE);
+  redirect(url || `/${locale}/checkout/result?order_id=${orderId}${url === null ? "&error=1" : ""}`);
+}
+
+export async function payOrderAction(formData: FormData) {
+  const locale = safeLocale(formData.get("locale"));
+  const orderId = field(formData, "order_id");
+  const url = await startPayment(orderId, field(formData, "method"), locale);
+  redirect(
+    url || `/${locale}/checkout/result?order_id=${encodeURIComponent(orderId)}${url === null ? "&error=1" : ""}`
+  );
 }

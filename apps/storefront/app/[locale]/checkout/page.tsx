@@ -16,7 +16,9 @@ import {
   applyPromoAction,
   removePromoAction,
   completeManualPaymentAction,
+  placeOrderAction,
 } from "./actions";
+import { getPaymentMethods } from "@/lib/shop-payment";
 
 export const dynamic = "force-dynamic";
 
@@ -83,11 +85,13 @@ export default async function CheckoutPage({
 
   let clientSecret: string | null = null;
   let shippingOptions: Awaited<ReturnType<typeof getShippingOptions>> = [];
+  let methods: string[] | null = null;
   if (step === "payment") {
-    [clientSecret, shippingOptions] = await Promise.all([
-      initiatePaymentSession(cart.id, "pp_stripe_stripe"),
-      Promise.resolve([]),
-    ]);
+    methods = await getPaymentMethods(cart.currency_code);
+    // A store with its own accounts never charges through the platform's.
+    if (!methods) {
+      clientSecret = await initiatePaymentSession(cart.id, "pp_stripe_stripe");
+    }
   } else if (step === "shipping") {
     shippingOptions = await getShippingOptions(cart.id);
   }
@@ -336,6 +340,39 @@ export default async function CheckoutPage({
                 </ul>
               )}
             </div>
+            {methods ? (
+              methods.length ? (
+                <form action={placeOrderAction} className="space-y-3">
+                  <input type="hidden" name="locale" value={locale} />
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm mb-2 text-[var(--color-muted)]">
+                      {t("choosePayment")}
+                    </legend>
+                    {methods.map((method, index) => (
+                      <label
+                        key={method}
+                        className="flex items-center gap-3 p-3 border border-[var(--color-border)] rounded-lg cursor-pointer bg-white text-[var(--color-foreground)]"
+                      >
+                        <input
+                          type="radio"
+                          name="method"
+                          value={method}
+                          defaultChecked={index === 0}
+                          required
+                        />
+                        {t(`method_${method}`)}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <button type="submit" className="w-full btn-primary">
+                    {t("placeOrder")}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-sm text-red-600">{t("missingPayment")}</p>
+              )
+            ) : (
+              <>
             {clientSecret ? (
               <CheckoutForm clientSecret={clientSecret} locale={locale} />
             ) : manualEnabled ? (
@@ -353,6 +390,8 @@ export default async function CheckoutPage({
                   {t("payManually")}
                 </button>
               </form>
+            )}
+              </>
             )}
           </div>
         )}
