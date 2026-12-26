@@ -25,11 +25,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install the project npm version
-        run: sudo npm install -g npm@11.21.3
-
       - name: Install dependencies
-        run: npm ci
+        run: npx --yes npm@11.21.3 ci
 
       - name: Lint
         run: npm run lint
@@ -167,11 +164,8 @@ jobs:
           docker compose logs storefront --tail 80 || true
           exit 1
 
-      - name: Install the project npm version
-        run: sudo npm install -g npm@11.21.3
-
       - name: Install dependencies for E2E
-        run: npm ci
+        run: npx --yes npm@11.21.3 ci
 
       - name: Install Playwright browsers
         working-directory: apps/storefront
