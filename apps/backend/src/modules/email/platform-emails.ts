@@ -68,6 +68,14 @@ const TEXT = {
   },
 }
 
+const PAYMENT = {
+  fr: { subject: (s: string) => `Paiement de votre boutique ${s}`, body: "Votre adresse est confirmée. Réglez les frais de création pour que votre boutique soit créée. Ce lien est valable 7 jours.", button: "Payer" },
+  en: { subject: (s: string) => `Payment for your store ${s}`, body: "Your address is confirmed. Pay the setup fee so that your store is created. This link is valid for 7 days.", button: "Pay" },
+  de: { subject: (s: string) => `Zahlung für Ihren Shop ${s}`, body: "Ihre Adresse ist bestätigt. Bezahlen Sie die Einrichtungsgebühr, damit Ihr Shop erstellt wird. Der Link ist 7 Tage gültig.", button: "Bezahlen" },
+  es: { subject: (s: string) => `Pago de su tienda ${s}`, body: "Su correo está confirmado. Pague los gastos de creación para que se cree su tienda. El enlace es válido durante 7 días.", button: "Pagar" },
+  pt: { subject: (s: string) => `Pagamento da sua loja ${s}`, body: "Seu e-mail está confirmado. Pague a taxa de criação para que sua loja seja criada. O link vale por 7 dias.", button: "Pagar" },
+}
+
 const CONFIRM = {
   fr: { subject: (s: string) => `Confirmez la création de ${s}`, body: "Confirmez votre adresse e-mail pour que votre boutique soit créée. Le lien est valable 48 heures. Si vous n'avez rien demandé, ignorez ce message.", button: "Confirmer" },
   en: { subject: (s: string) => `Confirm the creation of ${s}`, body: "Confirm your email address so that your store is created. The link is valid for 48 hours. If you did not ask for it, ignore this message.", button: "Confirm" },
@@ -99,6 +107,14 @@ export function platformEmail(
 
   if (template === "confirm-request") {
     const c = CONFIRM[String(data.locale) as keyof typeof CONFIRM] ?? CONFIRM.en
+    const subject = c.subject(store)
+    return {
+      subject,
+      html: layout(subject, `<p>${c.body}</p>${button(String(data.link), c.button)}`),
+    }
+  }
+  if (template === "payment-link") {
+    const c = PAYMENT[String(data.locale) as keyof typeof PAYMENT] ?? PAYMENT.en
     const subject = c.subject(store)
     return {
       subject,

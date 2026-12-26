@@ -5,6 +5,8 @@ import type ClientModuleService from "../../modules/client/service"
 import type { ClientRecord } from "../../utils/client-resolver"
 import { updateDelivery, deliveryState, autoDelivery } from "../../utils/deliver-store"
 import { publicPage, pageLocale } from "../../utils/public-page"
+import { sendPaymentLink, payUrl } from "../../utils/pay-link"
+import { setupFee } from "../../utils/payments"
 import { readThemeToken } from "../../utils/theme-token"
 
 const TEXT = {
@@ -38,10 +40,16 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const t = TEXT[pageLocale(req)]
   const client = await findClient(req, (req.body as { token?: string })?.token)
   if (!client) return publicPage(res, 410, t.expired, "")
+  const due = setupFee() > 0 && !deliveryState(client).paidAt
   if (!deliveryState(client).confirmedAt) {
     await updateDelivery(req.scope, client.id, { confirmedAt: new Date().toISOString() })
-    const events = req.scope.resolve(Modules.EVENT_BUS) as any
-    await events.emit({ name: "client.confirmed", data: { id: client.id } })
+    if (due) {
+      await sendPaymentLink(req, client)
+    } else {
+      const events = req.scope.resolve(Modules.EVENT_BUS) as any
+      await events.emit({ name: "client.confirmed", data: { id: client.id } })
+    }
   }
+  if (due) return res.redirect(303, payUrl(client.id, pageLocale(req)))
   publicPage(res, 200, t.done, "")
 }

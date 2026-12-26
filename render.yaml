@@ -44,6 +44,18 @@ services:
         value: "fr,en"
       - key: DESIGN_PRESET
         value: "modern"
+      - key: SETUP_FEE
+        value: "0"
+      - key: FEDAPAY_SECRET_KEY
+        sync: false
+      - key: KKIAPAY_PUBLIC_KEY
+        sync: false
+      - key: KKIAPAY_PRIVATE_KEY
+        sync: false
+      - key: KKIAPAY_SECRET
+        sync: false
+      - key: BANK_TRANSFER_DETAILS
+        sync: false
       - key: AUTO_DELIVERY
         value: "false"
       - key: PLATFORM_BACKEND_URL

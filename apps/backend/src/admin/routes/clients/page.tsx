@@ -415,6 +415,13 @@ const Clients = () => {
       `${client.slug} livrée. Les accès sont envoyés par e-mail au contact.`
     )
 
+  const markPaid = (client: ClientRow) =>
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/mark-paid`, { method: "POST" }),
+      `${client.slug} : virement enregistré, la livraison démarre.`
+    )
+
   const setStatus = (client: ClientRow, status: string, label: string) =>
     call(
       client,
@@ -556,6 +563,13 @@ const Clients = () => {
                     onClick={() => deliver(client)}
                   >
                     Livrer la boutique
+                  </button>
+                  <button
+                    style={btn()}
+                    disabled={busyId === client.id}
+                    onClick={() => markPaid(client)}
+                  >
+                    Virement reçu
                   </button>
                   <button
                     style={btn()}

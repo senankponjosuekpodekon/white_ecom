@@ -474,6 +474,10 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/pay*",
+      middlewares: [createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "pay" })],
+    },
+    {
       matcher: "/confirm",
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 20, prefix: "confirm" }),

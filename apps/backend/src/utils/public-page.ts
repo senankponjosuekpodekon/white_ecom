@@ -3,6 +3,8 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 const LOCALES = ["fr", "en", "de", "es", "pt"] as const
 
 export function pageLocale(req: MedusaRequest): (typeof LOCALES)[number] {
+  const chosen = LOCALES.find((l) => l === req.query?.lang)
+  if (chosen) return chosen
   const wanted = String(req.headers["accept-language"] ?? "").slice(0, 2)
   return LOCALES.find((l) => l === wanted) ?? "en"
 }

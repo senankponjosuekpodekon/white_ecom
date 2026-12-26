@@ -6,12 +6,21 @@ import { generateClientContentWorkflow } from "../workflows/generate-client-cont
 import { provisionClientWorkflow } from "../workflows/provision-client"
 import type { ClientRecord } from "./client-resolver"
 import { inviteMerchant } from "./invite"
+import { setupFee } from "./payments"
 
 export const MAX_ATTEMPTS = 3
 
 export const autoDelivery = () => process.env.AUTO_DELIVERY === "true"
 
-type Delivery = { confirmedAt?: string; attempts?: number; accessSentAt?: string }
+type Delivery = {
+  confirmedAt?: string
+  attempts?: number
+  accessSentAt?: string
+  paidAt?: string
+  paymentMethod?: string
+  reference?: string
+  fedapay?: string[]
+}
 
 export const deliveryState = (client: ClientRecord) =>
   ((client.config ?? {}) as { delivery?: Delivery }).delivery ?? {}
@@ -21,6 +30,7 @@ export function needsDelivery(client: ClientRecord): boolean {
   const state = deliveryState(client)
   if (!state.confirmedAt || (state.attempts ?? 0) >= MAX_ATTEMPTS) return false
   if (["rejected", "suspended"].includes(client.status)) return false
+  if (setupFee() > 0 && !state.paidAt) return false
   return client.status !== "active" || !state.accessSentAt
 }
 
