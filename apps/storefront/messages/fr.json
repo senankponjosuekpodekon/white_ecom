@@ -295,7 +295,9 @@
     "taxRate": "Taxe incluse dans vos prix (%)",
     "taxName": "Nom de la taxe",
     "confirmText": "Ouvrez l'e-mail que nous venons de vous envoyer et confirmez : votre boutique sera créée aussitôt.",
-    "taxRates": "Taux par pays de livraison (facultatif)"
+    "taxRates": "Taux par pays de livraison (facultatif)",
+    "setupFee": "Frais de création de la boutique : {amount}, à régler après confirmation de votre e-mail.",
+    "confirmPayText": "Ouvrez l'e-mail que nous venons de vous envoyer et confirmez, puis réglez les frais : votre boutique sera alors créée."
   },
   "landing": {
     "hero": {

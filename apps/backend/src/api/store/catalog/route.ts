@@ -22,6 +22,7 @@ const FIELDS = [
   "thumbnail",
   "status",
   "created_at",
+  "metadata",
   "categories.id",
   "variants.id",
   "variants.title",

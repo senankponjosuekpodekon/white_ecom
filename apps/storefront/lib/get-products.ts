@@ -3,6 +3,7 @@ import { tenantKey } from "#tenant";
 import { medusaClient } from "./medusa-client";
 import { getStoreConfig } from "./get-store-config";
 import { getRegionId } from "./regions";
+import { localizeProduct } from "./localize";
 import type { Product } from "./types";
 
 export const PRODUCT_FIELDS = [
@@ -13,6 +14,7 @@ export const PRODUCT_FIELDS = [
   "thumbnail",
   "status",
   "created_at",
+  "metadata",
   "categories.id",
   "images.id",
   "images.url",
@@ -85,7 +87,9 @@ const fetchProductsPage = unstable_cache(
       headers: scopeHeaders(key),
     });
     return {
-      products: (data.products ?? []).map(normalizeProductPrices),
+      products: (data.products ?? []).map((p) =>
+        localizeProduct(normalizeProductPrices(p), locale)
+      ),
       count: data.count ?? (data.products ?? []).length,
     };
   },
@@ -133,7 +137,9 @@ const fetchCatalogPage = unstable_cache(
       headers: scopeHeaders(key),
     });
     return {
-      products: (data.products ?? []).map(normalizeProductPrices),
+      products: (data.products ?? []).map((p) =>
+        localizeProduct(normalizeProductPrices(p), locale)
+      ),
       count: data.count ?? (data.products ?? []).length,
     };
   },

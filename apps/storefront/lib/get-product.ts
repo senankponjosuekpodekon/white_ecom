@@ -4,6 +4,7 @@ import { medusaClient } from "./medusa-client";
 import { normalizeProductPrices } from "./get-products";
 import { getStoreConfig } from "./get-store-config";
 import { getRegionId } from "./regions";
+import { localizeProduct } from "./localize";
 import type { Product } from "./types";
 
 const fields = [
@@ -38,7 +39,9 @@ const fetchProduct = unstable_cache(
       headers: { "x-publishable-api-key": key },
     });
     const product = products?.[0];
-    return product ? normalizeProductPrices(product) : null;
+    return product
+      ? localizeProduct(normalizeProductPrices(product), locale)
+      : null;
   },
   ["product"],
   { revalidate: 60, tags: ["product"] }

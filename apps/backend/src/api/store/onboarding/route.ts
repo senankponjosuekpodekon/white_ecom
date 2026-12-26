@@ -8,6 +8,7 @@ import { autoDelivery } from "../../../utils/deliver-store"
 import { backendUrl } from "../../../utils/invite"
 import { parseTaxRates } from "../../../utils/tax"
 import { signThemeToken } from "../../../utils/theme-token"
+import { setupFee } from "../../../utils/payments"
 import { RESERVED_SLUGS } from "../../../utils/tenancy"
 import { createClientRequestWorkflow } from "../../../workflows/client-request"
 
@@ -197,4 +198,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   res.status(201).json({ ok: true, slug, confirm: autoDelivery() })
+}
+
+/** So that the price is known before the form is sent. */
+export async function GET(_req: MedusaRequest, res: MedusaResponse) {
+  res.json({ setup_fee: autoDelivery() ? setupFee() : 0, currency: "xof" })
 }

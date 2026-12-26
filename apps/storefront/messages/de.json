@@ -295,7 +295,9 @@
     "taxRate": "In den Preisen enthaltene Steuer (%)",
     "taxName": "Name der Steuer",
     "confirmText": "Öffnen Sie die E-Mail, die wir Ihnen gerade gesendet haben, und bestätigen Sie: Ihr Shop wird dann sofort erstellt.",
-    "taxRates": "Sätze je Lieferland (optional)"
+    "taxRates": "Sätze je Lieferland (optional)",
+    "setupFee": "Einrichtungsgebühr: {amount}, zahlbar nach Bestätigung Ihrer E-Mail.",
+    "confirmPayText": "Öffnen Sie unsere E-Mail, bestätigen Sie und bezahlen Sie die Gebühr: Dann wird Ihr Shop erstellt."
   },
   "landing": {
     "hero": {

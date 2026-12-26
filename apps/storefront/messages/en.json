@@ -295,7 +295,9 @@
     "taxRate": "Tax included in your prices (%)",
     "taxName": "Tax name",
     "confirmText": "Open the email we just sent you and confirm: your store is then created right away.",
-    "taxRates": "Rates by delivery country (optional)"
+    "taxRates": "Rates by delivery country (optional)",
+    "setupFee": "Store setup fee: {amount}, paid after you confirm your email.",
+    "confirmPayText": "Open the email we just sent you and confirm, then pay the fee: your store is then created."
   },
   "landing": {
     "hero": {
