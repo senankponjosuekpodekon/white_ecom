@@ -68,6 +68,14 @@ const TEXT = {
   },
 }
 
+const RECEIPT = {
+  fr: { receipt: "Reçu de paiement", refund: "Remboursement", number: "Numéro", date: "Date", object: "Boutique", amount: "Montant", method: "Moyen de paiement", transfer: "virement", note: "Ce reçu n'est pas une facture fiscale." },
+  en: { receipt: "Payment receipt", refund: "Refund", number: "Number", date: "Date", object: "Store", amount: "Amount", method: "Payment method", transfer: "bank transfer", note: "This receipt is not a tax invoice." },
+  de: { receipt: "Zahlungsbeleg", refund: "Rückerstattung", number: "Nummer", date: "Datum", object: "Shop", amount: "Betrag", method: "Zahlungsart", transfer: "Überweisung", note: "Dieser Beleg ist keine steuerliche Rechnung." },
+  es: { receipt: "Recibo de pago", refund: "Reembolso", number: "Número", date: "Fecha", object: "Tienda", amount: "Importe", method: "Medio de pago", transfer: "transferencia", note: "Este recibo no es una factura fiscal." },
+  pt: { receipt: "Recibo de pagamento", refund: "Reembolso", number: "Número", date: "Data", object: "Loja", amount: "Valor", method: "Meio de pagamento", transfer: "transferência", note: "Este recibo não é uma nota fiscal." },
+}
+
 const PAYMENT = {
   fr: { subject: (s: string) => `Paiement de votre boutique ${s}`, body: "Votre adresse est confirmée. Réglez les frais de création pour que votre boutique soit créée. Ce lien est valable 7 jours.", button: "Payer" },
   en: { subject: (s: string) => `Payment for your store ${s}`, body: "Your address is confirmed. Pay the setup fee so that your store is created. This link is valid for 7 days.", button: "Pay" },
@@ -111,6 +119,31 @@ export function platformEmail(
     return {
       subject,
       html: layout(subject, `<p>${c.body}</p>${button(String(data.link), c.button)}`),
+    }
+  }
+  if (template === "payment-receipt" || template === "payment-refunded") {
+    const locale = String(data.locale) as keyof typeof RECEIPT
+    const c = RECEIPT[locale] ?? RECEIPT.en
+    const amount = new Intl.NumberFormat(RECEIPT[locale] ? locale : "en", {
+      style: "currency",
+      currency: "XOF",
+    }).format(Number(data.amount ?? 0))
+    const title = template === "payment-receipt" ? c.receipt : c.refund
+    const rows = [
+      [c.number, data.receipt],
+      [c.date, String(data.date ?? "").slice(0, 10)],
+      [c.object, store],
+      [c.amount, amount],
+      [c.method, data.method === "transfer" ? c.transfer : data.method],
+    ]
+      .map(([label, value]) => `<p>${label} : <strong>${escapeHtml(value)}</strong></p>`)
+      .join("")
+    const issuer = data.issuer
+      ? `<p style="white-space:pre-line">${escapeHtml(data.issuer)}</p>`
+      : ""
+    return {
+      subject: `${title} ${data.receipt ?? ""}`.trim(),
+      html: layout(title, `${issuer}${rows}<p style="font-size:12px">${c.note}</p>`),
     }
   }
   if (template === "payment-link") {

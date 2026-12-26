@@ -1,10 +1,10 @@
 import type { MedusaContainer } from "@medusajs/framework/types"
-import { Modules } from "@medusajs/framework/utils"
+import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "./client-resolver"
 import { deliveryState, updateDelivery } from "./deliver-store"
-import { setupFee, verifyFedapay, verifyKkiapay, type PaymentProof } from "./payments"
+import { refundKkiapay, setupFee, verifyFedapay, verifyKkiapay, type PaymentProof } from "./payments"
 
 export async function findClientById(container: MedusaContainer, id: string) {
   const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
@@ -39,11 +39,20 @@ export async function markPaid(
       : false
     if (used) return false
     const now = new Date().toISOString()
+    const receipt = `R-${now.slice(0, 10).replace(/-/g, "")}-${clientId.slice(-6).toUpperCase()}`
     await updateDelivery(container, clientId, {
+      receipt,
+      amount: setupFee(),
       paidAt: now,
       confirmedAt: deliveryState(client).confirmedAt ?? now,
       paymentMethod: method,
       reference,
+    })
+    await sendReceipt(container, client, "payment-receipt", {
+      receipt,
+      amount: setupFee(),
+      method,
+      date: now,
     })
     const events = container.resolve(Modules.EVENT_BUS) as any
     await events.emit({ name: "client.confirmed", data: { id: clientId } })
@@ -52,6 +61,7 @@ export async function markPaid(
 }
 
 const enough = (proof: PaymentProof | null) => !!proof && proof.amount >= setupFee()
+
 
 /** Checks the FedaPay transactions opened for this store. */
 export async function settleFedapay(container: MedusaContainer, client: ClientRecord) {
@@ -73,6 +83,72 @@ export async function settleKkiapay(
   transactionId: string
 ) {
   const proof = await verifyKkiapay(transactionId)
-  if (!enough(proof) || proof!.binding !== clientId) return false
+  if (!enough(proof) || proof!.binding !== clientId) {
+    if (proof) {
+      container
+        .resolve(ContainerRegistrationKeys.LOGGER)
+        .warn(`[payment] kkiapay ${transactionId} not matched; fields: ${proof.fields?.join(", ")}`)
+    }
+    return false
+  }
   return markPaid(container, clientId, "kkiapay", transactionId)
+}
+
+async function sendReceipt(
+  container: MedusaContainer,
+  client: ClientRecord,
+  template: "payment-receipt" | "payment-refunded",
+  details: { receipt?: string; amount?: number; method?: string; date: string }
+) {
+  const config = (client.config ?? {}) as { defaultLanguage?: string }
+  try {
+    const notifications = container.resolve(Modules.NOTIFICATION) as any
+    await notifications.createNotifications({
+      to: client.contact_email,
+      channel: "email",
+      template,
+      data: {
+        ...details,
+        locale: config.defaultLanguage,
+        store: client.name,
+        issuer: process.env.PLATFORM_LEGAL_DETAILS ?? "",
+      },
+    })
+  } catch (error) {
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .warn(`[payment] ${template} not sent: ${(error as Error).message}`)
+  }
+}
+
+export type RefundResult = "done" | "not-paid" | "manual-required"
+
+/**
+ * KKiaPay is refunded through its API. FedaPay and transfers are refunded from
+ * their own dashboard or bank, then recorded here.
+ */
+export async function refundSetupFee(
+  container: MedusaContainer,
+  clientId: string,
+  manual: boolean
+): Promise<RefundResult> {
+  const locking = container.resolve(Modules.LOCKING) as any
+  return locking.execute("setup-fee-payment", async () => {
+    const client = await findClientById(container, clientId)
+    const state = client ? deliveryState(client) : undefined
+    if (!client || !state?.paidAt || state.refundedAt) return "not-paid"
+    if (!manual) {
+      if (state.paymentMethod !== "kkiapay" || !state.reference) return "manual-required"
+      await refundKkiapay(state.reference)
+    }
+    const now = new Date().toISOString()
+    await updateDelivery(container, clientId, { refundedAt: now })
+    await sendReceipt(container, client, "payment-refunded", {
+      receipt: state.receipt,
+      amount: state.amount,
+      method: state.paymentMethod,
+      date: now,
+    })
+    return "done"
+  })
 }

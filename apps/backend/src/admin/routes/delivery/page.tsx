@@ -10,6 +10,7 @@ type Settings = {
   taxRate: string
   taxName: string
   taxRates: string
+  euRates: string
 }
 
 const DeliveryPage = () => {
@@ -28,6 +29,7 @@ const DeliveryPage = () => {
         taxRate: String(d.tax_rate),
         taxName: d.tax_name,
         taxRates: d.tax_rates,
+        euRates: d.eu_rates,
       })
     })
   }, [])
@@ -77,6 +79,10 @@ const DeliveryPage = () => {
           {field("tax", "Taxe incluse dans vos prix (%)", form.taxRate, (taxRate) => setForm({ ...form, taxRate }))}
           {field("taxName", "Nom de la taxe (TVA, VAT, IVA…)", form.taxName, (taxName) => setForm({ ...form, taxName }), "text")}
           {field("taxRates", "Taux par pays de livraison (ex. FR=20, DE=19)", form.taxRates, (taxRates) => setForm({ ...form, taxRates }), "text")}
+          <Button variant="secondary" onClick={() => setForm({ ...form, taxRates: form.euRates })}>
+            Préremplir les taux standard de l'UE
+          </Button>
+          <Text size="small">Taux au 17/12/2026. Vérifiez ceux qui vous concernent avant d'enregistrer.</Text>
           <Button onClick={save}>Enregistrer</Button>
         </>
       )}

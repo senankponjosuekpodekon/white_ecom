@@ -5,6 +5,7 @@ import { CLIENT_MODULE } from "../modules/client"
 import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
 import { backendUrl } from "../utils/invite"
+import { orderLanguage } from "../utils/order-language"
 
 // The store owner must learn about a sale without watching the admin.
 async function alertMerchant(container: SubscriberArgs["container"], orderId: string) {
@@ -109,6 +110,8 @@ export default async function orderPlacedHandler({
     }) => Promise<unknown>
   }
 
+  const { locale, titles } = await orderLanguage(container, data.id)
+
   await notificationModule.createNotifications({
     to: order.email,
     channel: "email",
@@ -119,9 +122,11 @@ export default async function orderPlacedHandler({
         display_id: order.display_id,
         total: order.total,
         tax,
+        locale,
         currency_code: order.currency_code,
         items: (order.items ?? []).map((i) => ({
-          title: i.title,
+          title:
+            titles.get((i as { product_id?: string }).product_id ?? "") ?? i.title,
           quantity: i.quantity,
           unit_price: i.unit_price,
         })),

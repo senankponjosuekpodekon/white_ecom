@@ -1,6 +1,26 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { Modules } from "@medusajs/framework/utils"
+import type { MedusaContainer } from "@medusajs/framework/types"
+import { CLIENT_MODULE } from "../modules/client"
+import type ClientModuleService from "../modules/client/service"
+import type { ClientRecord } from "../utils/client-resolver"
+import { matchesHost } from "../utils/tenancy"
 import { backendUrl } from "../utils/invite"
+
+async function storeSite(container: MedusaContainer, site?: string) {
+  if (!site) return undefined
+  try {
+    const url = new URL(site)
+    const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
+    const clients = (await service.listClients(
+      { status: "active" },
+      { take: null }
+    )) as unknown as ClientRecord[]
+    return clients.some((c) => matchesHost(c, url.host)) ? url.origin : undefined
+  } catch {
+    return undefined
+  }
+}
 
 export default async function passwordResetHandler({
   event: { data },
@@ -9,6 +29,7 @@ export default async function passwordResetHandler({
   entity_id?: string
   actor_type?: string
   token?: string
+  metadata?: { locale?: string; site?: string }
 }>) {
   if (!data.entity_id || !data.token) {
     return
@@ -32,8 +53,11 @@ export default async function passwordResetHandler({
     return
   }
 
-  const siteUrl = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")
-  const locale = process.env.DEFAULT_LANGUAGE ?? "fr"
+  // The link returns to the store the buyer was on, only if it is one of ours.
+  const site = await storeSite(container as any, data.metadata?.site)
+  const siteUrl = (site ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")
+  const asked = data.metadata?.locale
+  const locale = asked && /^(fr|en|de|es|pt)$/.test(asked) ? asked : (process.env.DEFAULT_LANGUAGE ?? "fr")
   const resetUrl = `${siteUrl}/${locale}/reset-password?token=${encodeURIComponent(
     data.token
   )}&email=${encodeURIComponent(data.entity_id)}`
@@ -51,7 +75,7 @@ export default async function passwordResetHandler({
     to: data.entity_id,
     channel: "email",
     template: "password-reset",
-    data: { email: data.entity_id, reset_url: resetUrl },
+    data: { email: data.entity_id, reset_url: resetUrl, locale },
   })
 }
 

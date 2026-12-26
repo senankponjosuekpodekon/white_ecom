@@ -37,23 +37,7 @@ export async function setupStoreMarket(
   const typed = (client.content ?? {}) as Record<string, any>
   const template = templateFor(config.design?.template ?? config.niche)
   const languages: string[] = [...new Set<string>([locale, ...(config.supportedLanguages ?? [])])]
-  const starter = (code: string) =>
-    signupContent(
-    {
-      template,
-      deliveryFee: Number(config.deliveryFee ?? 0),
-      currency: market.currency,
-      cashOnDelivery: process.env.MANUAL_PAYMENT_ENABLED === "true",
-      name: client.name,
-      description: typed.description,
-      email: client.contact_email,
-      phone: config.phone,
-      address: config.address,
-      legalName: config.legalName,
-      registrationNumber: config.registrationNumber,
-    },
-    code
-  )
+  const starter = (code: string) => signupContent(signupDetails(client, market.currency), code)
   await service.updateClients({
     id: client.id,
     config: {
@@ -83,4 +67,51 @@ export async function setupStoreMarket(
     },
   })
   return market
+}
+
+function signupDetails(client: ClientRecord, currency: string) {
+  const config = (client.config ?? {}) as Record<string, any>
+  const typed = (client.content ?? {}) as Record<string, any>
+  return {
+    template: templateFor(config.design?.template ?? config.niche),
+    deliveryFee: Number(config.deliveryFee ?? 0),
+    currency,
+    cashOnDelivery: process.env.MANUAL_PAYMENT_ENABLED === "true",
+    name: client.name,
+    description: typed.description,
+    email: client.contact_email,
+    phone: config.phone,
+    address: config.address,
+    legalName: config.legalName,
+    registrationNumber: config.registrationNumber,
+  }
+}
+
+/** Replaces the policies and terms of a store by the current starter texts. */
+export async function refreshLegalTexts(container: MedusaContainer, clientId: string) {
+  const service = container.resolve<ClientModuleService>(CLIENT_MODULE)
+  const [client] = (await service.listClients(
+    { id: clientId },
+    {}
+  )) as unknown as ClientRecord[]
+  if (!client) return null
+  const config = (client.config ?? {}) as Record<string, any>
+  const content = (client.content ?? {}) as Record<string, any>
+  const languages: string[] = config.supportedLanguages ?? [config.defaultLanguage ?? "fr"]
+  const updated = Object.fromEntries(
+    languages.map((code) => {
+      const fresh = signupContent(signupDetails(client, config.defaultCurrency ?? "eur"), code)
+      const current = content[code] ?? {}
+      return [
+        code,
+        {
+          ...current,
+          policies: fresh.policies,
+          legal: { ...(current.legal ?? {}), terms: fresh.legal.terms },
+        },
+      ]
+    })
+  )
+  await service.updateClients({ id: client.id, content: { ...content, ...updated } })
+  return languages
 }

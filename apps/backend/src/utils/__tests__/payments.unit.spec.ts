@@ -1,4 +1,4 @@
-import { createFedapayPayment, setupFee, verifyFedapay, verifyKkiapay } from "../payments"
+import { createFedapayPayment, setupFee, refundKkiapay, verifyFedapay, verifyKkiapay } from "../payments"
 
 const answer = (body: unknown, ok = true) =>
   ({ ok, status: ok ? 200 : 401, json: async () => body }) as Response
@@ -26,6 +26,14 @@ describe("setup fee payments", () => {
       createFedapayPayment({ amount: 100, description: "d", callbackUrl: "https://a.test", email: "a@a.test", clientId: "c1" })
     ).resolves.toEqual({ transactionId: "7", url: "https://pay.test/t" })
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/transactions\/7\/token$/)
+  })
+
+  it("uses the hosts of KKiaPay's own libraries", async () => {
+    process.env.KKIAPAY_SANDBOX = "true"
+    fetchMock.mockResolvedValueOnce(answer({ code: "SUCCESS" }))
+    await refundKkiapay("t1")
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api-sandbox.kkiapay.me/api/v1/transactions/revert")
+    delete process.env.KKIAPAY_SANDBOX
   })
 
   it("accepts only what the provider reports as paid", async () => {

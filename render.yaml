@@ -56,6 +56,8 @@ services:
         sync: false
       - key: BANK_TRANSFER_DETAILS
         sync: false
+      - key: PLATFORM_LEGAL_DETAILS
+        sync: false
       - key: AUTO_DELIVERY
         value: "false"
       - key: PLATFORM_BACKEND_URL

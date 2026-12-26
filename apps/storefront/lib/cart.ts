@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { medusaClient } from "./medusa-client";
 import { getStoreConfig } from "./get-store-config";
+import { getLocale } from "next-intl/server";
 import { getRegionId } from "./regions";
 import { visitorCurrency } from "./currency";
 import type { Cart, CartAddress } from "./types";
@@ -69,6 +70,8 @@ export async function createCart(): Promise<Cart> {
       body: {
         currency_code: await visitorCurrency(config),
         ...(regionId ? { region_id: regionId } : {}),
+        // The order emails are written in this language.
+        metadata: { locale: await getLocale() },
       },
     }
   );

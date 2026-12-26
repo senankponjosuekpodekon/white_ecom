@@ -2,7 +2,7 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 import { setDeliveryFee } from "../../../utils/market"
 import { syncPrices } from "../../../utils/sync-prices"
-import { formatTaxRates, parseTaxRates } from "../../../utils/tax"
+import { EU_STANDARD_RATES, formatTaxRates, parseTaxRates } from "../../../utils/tax"
 import { updateClientWorkflow } from "../../../workflows/update-client"
 import { requireUser, tenantClient } from "../utils"
 
@@ -40,6 +40,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     tax_rate: store.config.taxRate ?? 0,
     tax_name: store.config.taxName ?? "",
     tax_rates: formatTaxRates(store.config.taxRates),
+    eu_rates: formatTaxRates(EU_STANDARD_RATES),
   })
 }
 

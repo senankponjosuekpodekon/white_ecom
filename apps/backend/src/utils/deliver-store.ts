@@ -20,6 +20,9 @@ type Delivery = {
   paymentMethod?: string
   reference?: string
   fedapay?: string[]
+  receipt?: string
+  amount?: number
+  refundedAt?: string
 }
 
 export const deliveryState = (client: ClientRecord) =>
@@ -29,7 +32,7 @@ export const deliveryState = (client: ClientRecord) =>
 export function needsDelivery(client: ClientRecord): boolean {
   const state = deliveryState(client)
   if (!state.confirmedAt || (state.attempts ?? 0) >= MAX_ATTEMPTS) return false
-  if (["rejected", "suspended"].includes(client.status)) return false
+  if (["rejected", "suspended"].includes(client.status) || state.refundedAt) return false
   if (setupFee() > 0 && !state.paidAt) return false
   return client.status !== "active" || !state.accessSentAt
 }

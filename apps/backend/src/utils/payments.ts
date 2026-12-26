@@ -1,6 +1,6 @@
 // Setup fee paid before a store is delivered. A webhook or a browser return is
 // only a hint: a payment counts once the provider confirms it to the server.
-export type PaymentProof = { amount: number; currency?: string; binding?: string }
+export type PaymentProof = { amount: number; currency?: string; binding?: string; fields?: string[] }
 
 export const setupFee = () => Math.max(0, Math.round(Number(process.env.SETUP_FEE) || 0))
 
@@ -25,7 +25,7 @@ const fedapayUrl = () =>
 
 const kkiapayUrl = () =>
   process.env.KKIAPAY_API_URL ||
-  (kkiapaySandbox() ? "https://sandbox-api.kkiapay.me" : "https://api.kkiapay.me")
+  (kkiapaySandbox() ? "https://api-sandbox.kkiapay.me" : "https://api.kkiapay.me")
 
 async function call(url: string, init: RequestInit): Promise<any> {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15000) })
@@ -78,8 +78,8 @@ export async function verifyFedapay(transactionId: string): Promise<PaymentProof
     : null
 }
 
-export async function verifyKkiapay(transactionId: string): Promise<PaymentProof | null> {
-  const body = await call(`${kkiapayUrl()}/api/v1/transactions/status`, {
+const kkiapay = (path: string, transactionId: string) =>
+  call(`${kkiapayUrl()}/api/v1/transactions/${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -90,7 +90,22 @@ export async function verifyKkiapay(transactionId: string): Promise<PaymentProof
     },
     body: JSON.stringify({ transactionId }),
   })
+
+export async function verifyKkiapay(transactionId: string): Promise<PaymentProof | null> {
+  const body = await kkiapay("status", transactionId)
   if (body?.status !== "SUCCESS") return null
   const binding = body.partnerId ?? body.stateData?.partnerId ?? body.state
-  return { amount: Number(body.amount), binding: binding ? String(binding) : undefined }
+  return {
+    amount: Number(body.amount),
+    binding: binding ? String(binding) : undefined,
+    // Field names only, to diagnose an answer that cannot be matched.
+    fields: Object.keys(body),
+  }
+}
+
+export async function refundKkiapay(transactionId: string) {
+  const body = await kkiapay("revert", transactionId)
+  if (body?.code !== "SUCCESS" && body?.status !== "SUCCESS") {
+    throw new Error("KKiaPay did not accept the refund")
+  }
 }

@@ -88,6 +88,7 @@ jobs:
           build-args: |
             NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=${{ env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY }}
             NEXT_PUBLIC_SITE_URL=${{ env.SITE_URL }}
+            PUBLIC_BACKEND_ORIGIN=${{ secrets.PUBLIC_BACKEND_ORIGIN }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

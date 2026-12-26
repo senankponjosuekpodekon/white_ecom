@@ -1,6 +1,8 @@
 import type { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 
+import { orderLanguage } from "../utils/order-language"
+
 export default async function shipmentCreatedHandler({
   event: { data },
   container,
@@ -56,6 +58,8 @@ export default async function shipmentCreatedHandler({
     }) => Promise<unknown>
   }
 
+  const { locale } = await orderLanguage(container as any, order.id!)
+
   await notificationModule.createNotifications({
     to: order.email,
     channel: "email",
@@ -64,6 +68,7 @@ export default async function shipmentCreatedHandler({
       order: {
         id: order.id,
         display_id: order.display_id,
+        locale,
       },
       tracking: (fulfillment?.labels ?? [])
         .map((l) => l.tracking_number)
