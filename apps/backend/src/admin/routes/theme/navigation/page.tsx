@@ -5,6 +5,7 @@ import { Container, Heading, Text, Button, Input, Label } from "@medusajs/ui"
 import { defaultContent } from "../../../../utils/default-content"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { useShopLanguages } from "../../../lib/use-shop-languages"
 
 const TEXT = {
   fr: { loadFailed: "Impossible de charger le contenu", saveFailed: "Enregistrement impossible", loading: "Chargement…", title: "Navigation", intro: "Liens du menu principal de la boutique. Si la liste est vide, le lien Catalogue par défaut est affiché. Panier, compte et connexion restent toujours visibles.", label: "Libellé", link: "Lien", catalog: "Catalogue", add: "Ajouter un lien", saved: "Enregistré.", save: "Enregistrer", content: "Contenu & Pages" },
@@ -14,8 +15,6 @@ const TEXT = {
   pt: { loadFailed: "Não foi possível carregar o conteúdo", saveFailed: "Não foi possível salvar", loading: "Carregando…", title: "Navegação", intro: "Links do menu principal da loja. Se a lista estiver vazia, o link padrão Catálogo é exibido. Carrinho, conta e login continuam sempre visíveis.", label: "Rótulo", link: "Link", catalog: "Catálogo", add: "Adicionar um link", saved: "Salvo.", save: "Salvar", content: "Conteúdo e páginas" },
 }
 
-const locales = ["fr", "en"] as const
-
 type NavItem = { label: string; href: string }
 
 const NavigationSettings = () => {
@@ -24,6 +23,7 @@ const NavigationSettings = () => {
   const navigate = useNavigate()
   const [content, setContent] = useState<Record<string, any>>(defaultContent as Record<string, any>)
   const [locale, setLocale] = useState<string>("fr")
+  const shop = useShopLanguages()
   const [items, setItems] = useState<NavItem[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -36,16 +36,18 @@ const NavigationSettings = () => {
       .then((data) => {
         const c = data.content ?? defaultContent
         setContent(c)
-        setItems(c[locale]?.nav?.items ?? [])
       })
       .catch(() => setError("loadFailed"))
       .finally(() => setLoading(false))
   }, [])
 
-  const switchLocale = (next: string) => {
-    setLocale(next)
-    setItems(content[next]?.nav?.items ?? [])
-  }
+  useEffect(() => {
+    if (shop) setLocale(shop.main)
+  }, [shop])
+
+  useEffect(() => {
+    setItems(content[locale]?.nav?.items ?? [])
+  }, [locale, content])
 
   const updateItem = (index: number, patch: Partial<NavItem>) => {
     setItems((prev) =>
@@ -107,11 +109,11 @@ const NavigationSettings = () => {
       </Text>
 
       <div className="mt-6 flex gap-2">
-        {locales.map((l) => (
+        {(shop?.all ?? [locale]).map((l) => (
           <Button
             key={l}
             variant={locale === l ? "primary" : "secondary"}
-            onClick={() => switchLocale(l)}
+            onClick={() => setLocale(l)}
           >
             {l.toUpperCase()}
           </Button>

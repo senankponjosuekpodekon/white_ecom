@@ -5,12 +5,14 @@ import { defaultContent } from "../../../../utils/default-content"
 import { AiGenerateButton } from "../../../components/ai-generate-button"
 import { LANGS, type Lang } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { useShopLanguages } from "../../../lib/use-shop-languages"
 
 // Keyed by the French wording used in the definitions below.
 const WORDS: Record<string, Record<Exclude<Lang, "fr">, string>> = {
   "Marchand": { en: "Merchant", de: "Händler", es: "Comerciante", pt: "Comerciante" },
   "Marque / Nom de la boutique": { en: "Brand / store name", de: "Marke / Shopname", es: "Marca / nombre de la tienda", pt: "Marca / nome da loja" },
   "Titre du site": { en: "Site title", de: "Seitentitel", es: "Título del sitio", pt: "Título do site" },
+  "Impossible de charger le contenu": { en: "Could not load the content", de: "Inhalte konnten nicht geladen werden", es: "No se pudo cargar el contenido", pt: "Não foi possível carregar o conteúdo" },
   "Description": { en: "Description", de: "Beschreibung", es: "Descripción", pt: "Descrição" },
   "Mots-clés": { en: "Keywords", de: "Schlüsselwörter", es: "Palabras clave", pt: "Palavras-chave" },
   "Titre": { en: "Title", de: "Titel", es: "Título", pt: "Título" },
@@ -55,7 +57,6 @@ const word = (text: string, lang: Lang) => (lang === "fr" ? text : (WORDS[text]?
 
 const NAMES: Record<Lang, string> = { fr: "Français", en: "English", de: "Deutsch", es: "Español", pt: "Português" }
 
-const locales = ["fr", "en"] as const
 const sectionFields = [
   {
     name: "merchant",
@@ -231,6 +232,7 @@ const ContentEditor = () => {
   const t = (text: string) => word(text, lang)
   const [content, setContent] = useState<Record<string, any>>(defaultContent as Record<string, any>)
   const [activeLocale, setActiveLocale] = useState<string>("fr")
+  const shop = useShopLanguages()
   const [tab, setTab] = useState<"edit" | "preview">("edit")
   const [loading, setLoading] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -238,12 +240,16 @@ const ContentEditor = () => {
   const [aiError, setAiError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (shop) setActiveLocale(shop.main)
+  }, [shop])
+
+  useEffect(() => {
     fetch("/admin/content")
       .then((res) => res.json())
       .then((data) => {
         setContent(data.content ?? defaultContent)
       })
-      .catch(() => setError("Impossible de charger le content.json"))
+      .catch(() => setError("Impossible de charger le contenu"))
   }, [])
 
   const setString = (locale: string, section: string, key: string, value: string) => {
@@ -289,7 +295,7 @@ const ContentEditor = () => {
 
   const previewUrl =
     (content[activeLocale]?.siteUrl as string) ??
-    (content[locales[0]]?.siteUrl as string) ??
+    (content[shop?.main ?? "fr"]?.siteUrl as string) ??
     "http://localhost:8080"
 
   return (

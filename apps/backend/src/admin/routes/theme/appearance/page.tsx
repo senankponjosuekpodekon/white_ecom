@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { pick } from "../../../lib/i18n"
+import { LANGS, pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { LANGUAGE_NAMES } from "../../../lib/use-shop-languages"
 
 const TEXT = {
   fr: { loadFailed: "Impossible de charger la configuration", saveFailed: "Erreur lors de la sauvegarde", title: "Apparence et marque", intro: "Configurez l'identité de la boutique : nom, logo, couleurs, typographie, langues et URL.", name: "Nom de la boutique", logo: "URL du logo", color: "Couleur principale", font: "Police", language: "Langue par défaut", languages: "Langues prises en charge (séparées par des virgules)", preset: "Style graphique", modern: "Moderne", minimal: "Minimal", corporate: "Entreprise", playful: "Ludique", siteUrl: "URL publique du site", siteExample: "https://votre-boutique.com", model: "Modèle économique", modelHelp: "Ce choix active ou désactive certaines fonctionnalités (livraison, stocks, abonnements, etc.).", currency: "Devise par défaut", currencies: "Devises prises en charge (séparées par des virgules)", country: "Pays par défaut", region: "Région fiscale / commerciale", eu: "Union européenne", us: "États-Unis / Amérique du Nord", africa: "Afrique UEMOA", uk: "Royaume-Uni", saving: "Sauvegarde...", finish: "Terminer la configuration", saved: "Sauvegardé !", models: { classic: "E-commerce classique", dropshipping: "Dropshipping", pod: "Impression à la demande", digital: "Produits numériques / Services", subscription: "Abonnements", b2b: "B2B / Vente en gros", hybrid: "Hybride / Omnicanal" } },
@@ -202,8 +203,11 @@ const Onboarding = () => {
               onChange={handleChange}
               style={inputStyle}
             >
-              <option value="fr">Français</option>
-              <option value="en">English</option>
+              {LANGS.map((l) => (
+                <option key={l} value={l}>
+                  {LANGUAGE_NAMES[l]}
+                </option>
+              ))}
             </select>
           </div>
           <div>

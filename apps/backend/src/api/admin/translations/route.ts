@@ -139,11 +139,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
 
   const provider = resolveProvider()
   if (provider === "none") {
-    res.status(400).json({ error: "Aucun assistant configuré : saisissez la traduction." })
+    res.status(400).json({ code: "noAssistant", error: "No assistant configured: type the translation." })
     return
   }
   if (!(await checkRateLimit(getUserId(req)))) {
-    res.status(429).json({ error: "Patientez quelques secondes." })
+    res.status(429).json({ code: "wait", error: "Please wait a few seconds." })
     return
   }
   const { system, prompt } = translationPrompt(
@@ -157,7 +157,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   )
   const proposal = readTranslation(await generate(provider, prompt, system, 2000).catch(() => ""))
   if (!proposal) {
-    res.status(502).json({ error: "Proposition indisponible, réessayez." })
+    res.status(502).json({ code: "unavailableProposal", error: "Suggestion unavailable, please try again." })
     return
   }
   res.json({ proposal })

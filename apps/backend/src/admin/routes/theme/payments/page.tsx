@@ -69,7 +69,7 @@ const Payments = () => {
         setStripe(config.stripe ?? null)
         const sel: Record<string, string[]> = {}
         for (const region of regions) {
-          sel[region.id] = (region.payment_providers ?? []).map((p) => p.id)
+          sel[region.id] = (region.payment_providers ?? []).map((p: { id: string }) => p.id)
         }
         setSelected(sel)
       })

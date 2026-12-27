@@ -57,7 +57,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const taxRates =
     body.data.tax_rates === undefined ? undefined : parseTaxRates(body.data.tax_rates)
   if (taxRates === null) {
-    res.status(400).json({ error: "Taux illisibles. Exemple : FR=20, DE=19" })
+    res.status(400).json({ error: "Invalid tax rates, expected FR=20, DE=19" })
     return
   }
   // Only the store's existing extra currencies can have their rate changed.

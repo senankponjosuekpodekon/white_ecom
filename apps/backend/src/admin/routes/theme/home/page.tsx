@@ -3,6 +3,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { LANGUAGE_NAMES, useShopLanguages } from "../../../lib/use-shop-languages"
 
 const TEXT = {
   fr: { loadFailed: "Impossible de charger le contenu", badJson: "Options JSON invalides :", saveFailed: "Erreur lors de la sauvegarde", title: "Page d'accueil", intro: "Configurez les sections de la page d'accueil (inspiré de Shopify).", language: "Langue :", templatesTitle: "Modèles", sections: "Sections", empty: "Aucune section. Ajoutez-en ci-dessous.", options: "Options", apply: "Appliquer les options", add: "Ajouter une section", choose: "— Choisir —", saving: "Sauvegarde...", save: "Sauvegarder", saved: "Sauvegardé !", templates: { classique: "Classique", vitrine: "Vitrine (type Pellet Salamanca)" }, types: { hero: "Bannière principale (diaporama)", marquee: "Bandeau défilant", collections: "Collections", featured_products: "Produits vedettes", features: "Avantages", value_proposition: "Proposition de valeur", social_proof: "Preuve sociale", cta: "Appel à l'action" } },
@@ -55,6 +56,7 @@ const HomePage = () => {
   const t = pick(TEXT, lang)
   const [content, setContent] = useState<Record<string, any>>({})
   const [locale, setLocale] = useState("fr")
+  const shop = useShopLanguages()
   const [sections, setSections] = useState<Section[]>([])
   const [optionsJson, setOptionsJson] = useState("{}")
   const [selected, setSelected] = useState<number>(-1)
@@ -63,14 +65,24 @@ const HomePage = () => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (shop) setLocale(shop.main)
+  }, [shop])
+
+  useEffect(() => {
+    // A slower answer for the previous language must not replace this one.
+    let current = true
     fetch("/admin/content")
       .then((res) => res.json())
       .then((data) => {
+        if (!current) return
         const c = data.content ?? {}
         setContent(c)
         setSections(c[locale]?.homePage?.sections ?? [])
       })
       .catch(() => setError("loadFailed"))
+    return () => {
+      current = false
+    }
   }, [locale])
 
   useEffect(() => {
@@ -169,8 +181,11 @@ const HomePage = () => {
           }}
           className={selectClass}
         >
-          <option value="fr">Français</option>
-          <option value="en">English</option>
+          {(shop?.all ?? ["fr" as const]).map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_NAMES[l]}
+            </option>
+          ))}
         </select>
       </div>
 

@@ -5,6 +5,7 @@ import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { AiGenerateButton } from "../../../components/ai-generate-button"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { LANGUAGE_NAMES, useShopLanguages } from "../../../lib/use-shop-languages"
 
 const TEXT = {
   fr: { loadFailed: "Impossible de charger le contenu", saveFailed: "Erreur lors de la sauvegarde", loading: "Chargement...", title: "SEO global", intro: "Balises meta, modèle de titre et mots-clés par langue.", language: "Langue", titleTemplate: "Modèle de titre", description: "Description", descriptionPlaceholder: "Description du site affichée dans les moteurs de recherche.", genDescription: "Générer description", keywords: "Mots-clés", keywordsPlaceholder: "boutique, e-commerce, produits", genKeywords: "Générer mots-clés", save: "Enregistrer", back: "Retour", saved: "Enregistré." },
@@ -13,8 +14,6 @@ const TEXT = {
   es: { loadFailed: "No se pudo cargar el contenido", saveFailed: "Error al guardar", loading: "Cargando...", title: "SEO global", intro: "Metaetiquetas, plantilla de título y palabras clave por idioma.", language: "Idioma", titleTemplate: "Plantilla de título", description: "Descripción", descriptionPlaceholder: "Descripción del sitio que se muestra en los buscadores.", genDescription: "Generar descripción", keywords: "Palabras clave", keywordsPlaceholder: "tienda, comercio electrónico, productos", genKeywords: "Generar palabras clave", save: "Guardar", back: "Volver", saved: "Guardado." },
   pt: { loadFailed: "Não foi possível carregar o conteúdo", saveFailed: "Erro ao salvar", loading: "Carregando...", title: "SEO global", intro: "Meta tags, modelo de título e palavras-chave por idioma.", language: "Idioma", titleTemplate: "Modelo de título", description: "Descrição", descriptionPlaceholder: "Descrição do site exibida nos buscadores.", genDescription: "Gerar descrição", keywords: "Palavras-chave", keywordsPlaceholder: "loja, e-commerce, produtos", genKeywords: "Gerar palavras-chave", save: "Salvar", back: "Voltar", saved: "Salvo." },
 }
-
-const locales = ["fr", "en"] as const
 
 const defaultSite = {
   description: "",
@@ -28,11 +27,16 @@ const SeoSettings = () => {
   const navigate = useNavigate()
   const [content, setContent] = useState<Record<string, any>>({})
   const [activeLocale, setActiveLocale] = useState<string>("fr")
+  const shop = useShopLanguages()
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [aiError, setAiError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (shop) setActiveLocale(shop.main)
+  }, [shop])
 
   useEffect(() => {
     setLoading(true)
@@ -129,9 +133,9 @@ const SeoSettings = () => {
           onChange={(e) => setActiveLocale(e.target.value)}
           style={styles.input}
         >
-          {locales.map((l) => (
+          {(shop?.all ?? ["fr" as const]).map((l) => (
             <option key={l} value={l}>
-              {l === "fr" ? "Français" : "English"}
+              {LANGUAGE_NAMES[l]}
             </option>
           ))}
         </select>

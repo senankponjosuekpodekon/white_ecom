@@ -3,6 +3,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
+import { LANGUAGE_NAMES, useShopLanguages } from "../../../lib/use-shop-languages"
 
 const TEXT = {
   fr: { loadFailed: "Impossible de charger le contenu", saveFailed: "Erreur lors de la sauvegarde", title: "Page produit", intro: "Configurez les blocs affichés sur la fiche produit (inspiré de Shopify).", language: "Langue :", layout: "Disposition", split: "Divisée (média à gauche)", stacked: "Empilée (média au-dessus)", slider: "Diaporama (média pleine largeur)", templatesTitle: "Modèles", blocks: "Blocs", empty: "Aucun bloc. Ajoutez-en ci-dessous.", add: "Ajouter un bloc", choose: "— Choisir —", saving: "Sauvegarde...", save: "Sauvegarder", saved: "Sauvegardé !", templates: { classique: "Classique", venteflash: "Vente flash", premium: "Premium" }, types: { breadcrumb: "Fil d'Ariane", gallery: "Galerie", title: "Titre", price: "Prix", tabs: "Onglets (description / livraison)", buy_buttons: "Boutons d'achat", meta: "Méta (SKU / marque)", badges: "Badges", shipping_info: "Info livraison", trust_badge: "Badge de confiance", inventory_status: "Statut stock", share: "Partage social", recommendations: "Produits similaires", sticky_atc: "Bouton d'ajout au panier fixe" } },
@@ -74,6 +75,7 @@ const ProductPage = () => {
   const t = pick(TEXT, lang)
   const [content, setContent] = useState<Record<string, any>>({})
   const [locale, setLocale] = useState("fr")
+  const shop = useShopLanguages()
   const [layout, setLayout] = useState("split")
   const [blocks, setBlocks] = useState<Block[]>([])
   const [loading, setLoading] = useState(false)
@@ -81,9 +83,16 @@ const ProductPage = () => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (shop) setLocale(shop.main)
+  }, [shop])
+
+  useEffect(() => {
+    // A slower answer for the previous language must not replace this one.
+    let current = true
     fetch("/admin/content")
       .then((res) => res.json())
       .then((data) => {
+        if (!current) return
         const c = data.content ?? {}
         setContent(c)
         const pp = c[locale]?.productPage
@@ -91,6 +100,9 @@ const ProductPage = () => {
         setBlocks(pp?.blocks ?? [])
       })
       .catch(() => setError("loadFailed"))
+    return () => {
+      current = false
+    }
   }, [locale])
 
   const move = (index: number, dir: -1 | 1) => {
@@ -161,8 +173,11 @@ const ProductPage = () => {
       <div className="mb-6">
         <label className="font-medium mr-2">{t.language}</label>
         <select value={locale} onChange={(e) => setLocale(e.target.value)} className={selectClass}>
-          <option value="fr">Français</option>
-          <option value="en">English</option>
+          {(shop?.all ?? ["fr" as const]).map((l) => (
+            <option key={l} value={l}>
+              {LANGUAGE_NAMES[l]}
+            </option>
+          ))}
         </select>
       </div>
 

@@ -6,7 +6,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   if (!(await requireSuperAdmin(req, res))) return
   const languages = await refreshLegalTexts(req.scope, req.params.id)
   if (!languages) {
-    res.status(404).json({ message: "Boutique introuvable" })
+    res.status(404).json({ message: "Store not found" })
     return
   }
   res.json({ success: true, languages })
