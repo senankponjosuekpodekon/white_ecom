@@ -55,4 +55,15 @@ describe("merchant access policy", () => {
     expect(rule("POST", "/admin/products/p/variants/batch")).toBe("deny")
     expect(rule("POST", "/admin/inventory-items/location-levels/batch")).toBe("deny")
   })
+
+  it("answers the dashboard's own requests without opening anything else", () => {
+    for (const url of ["/admin/layouts/topbar/configuration", "/admin/modules", "/admin/search-indexes"]) {
+      expect(rule("GET", url)).toBe("allow")
+      expect(rule("POST", url)).toBe("deny")
+    }
+    expect(rule("GET", "/admin/cloud/announcements")).toBe("allow")
+    expect(rule("GET", "/admin/cloud/auth")).toBe("deny")
+    expect(rule("GET", "/admin/notifications?limit=1")).toBe("no-notifications")
+    expect(rule("GET", "/admin/notifications/noti_1")).toBe("deny")
+  })
 })

@@ -339,6 +339,14 @@ async function merchantGuard(
       forbid(res, "Reserved for the platform administrator")
       return
     }
+    if (rule === "no-notifications") {
+      if (tenant.impersonated) {
+        next()
+        return
+      }
+      res.json({ notifications: [], count: 0, offset: 0, limit: 20 })
+      return
+    }
     if (rule === "allow") {
       const path = req.originalUrl.split("?")[0].toLowerCase()
       if (

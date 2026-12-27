@@ -4,6 +4,7 @@
 export type MerchantRule =
   | "allow"
   | "deny"
+  | "no-notifications"
   | "products"
   | "orders"
   | "inventory"
@@ -28,6 +29,12 @@ const READ_ONLY = new Set([
   "plugins",
   "views",
   "payment-config",
+  // Asked for by the dashboard itself on every page: own screen layout and
+  // the names of the installed modules and search indexes. Refused, the
+  // settings pages keep asking again without end.
+  "layouts",
+  "modules",
+  "search-indexes",
 ])
 
 // Tenant-scoped by their own route handlers.
@@ -56,6 +63,15 @@ export function classifyAdminRoute(method: string, url: string): AdminRoute {
   }
   if (OWN_SCOPED.has(resource)) {
     return { rule: "allow", id: null }
+  }
+  if (resource === "cloud") {
+    return read && id?.toLowerCase() === "announcements" && !sub.length
+      ? { rule: "allow", id: null }
+      : DENY
+  }
+  // The feed is shared by the whole platform: a merchant gets an empty one.
+  if (resource === "notifications") {
+    return read && !id ? { rule: "no-notifications", id: null } : DENY
   }
   if (resource === "uploads") {
     return method === "POST" ? { rule: "allow", id: null } : DENY
