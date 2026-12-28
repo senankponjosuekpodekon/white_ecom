@@ -25,4 +25,15 @@ describe("payment gateways", () => {
     expect(open(sealed.slice(0, -4) + "AAAA")).toBeNull()
     delete process.env.PAYMENT_ENCRYPTION_KEY
   })
+
+  it("still reads keys sealed before PAYMENT_ENCRYPTION_KEY was configured", () => {
+    process.env.JWT_SECRET = "legacy-jwt"
+    delete process.env.PAYMENT_ENCRYPTION_KEY
+    const legacy = seal({ secret_key: "sk_live_legacy" })
+    process.env.PAYMENT_ENCRYPTION_KEY = "new-payment-key"
+    expect(open(legacy)).toEqual({ secret_key: "sk_live_legacy" })
+    expect(open(seal({ secret_key: "sk_live_new" }))).toEqual({ secret_key: "sk_live_new" })
+    delete process.env.PAYMENT_ENCRYPTION_KEY
+    delete process.env.JWT_SECRET
+  })
 })
