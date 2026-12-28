@@ -75,8 +75,12 @@ async function ensureRegion(container: MedusaContainer, currency: string): Promi
 }
 
 export async function openRegion(container: MedusaContainer, id: string) {
-  await updateRegionsWorkflow(container).run({
-    input: { selector: { id }, update: { countries: [] } },
+  // Region country assignment is a full replace; ownership is cleared directly
+  // for the empty-list case.
+  const regionModule = container.resolve(Modules.REGION) as any
+  await regionModule.updateCountries({
+    selector: { region_id: id },
+    data: { region_id: null },
   })
 }
 
