@@ -5,7 +5,7 @@ const envLocales = (process.env.NEXT_PUBLIC_LOCALES ?? "")
   .map((l) => l.trim())
   .filter(Boolean);
 
-export const locales: string[] = envLocales.length > 0 ? envLocales : ["fr", "en"];
+export const locales: string[] = envLocales.length > 0 ? envLocales : ["fr", "en", "de", "es", "pt"];
 export type Locale = string;
 export const defaultLocale: Locale =
   process.env.NEXT_PUBLIC_DEFAULT_LOCALE ?? locales[0] ?? "fr";
@@ -21,12 +21,13 @@ async function loadMessages(locale: string) {
   }
 }
 
-export default getRequestConfig(async ({ locale }) => {
-  const safeLocale =
-    locale && isValidLocale(locale) ? locale : defaultLocale;
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale =
+    requested && isValidLocale(requested) ? requested : defaultLocale;
 
   return {
-    locale: safeLocale,
-    messages: await loadMessages(safeLocale),
+    locale,
+    messages: await loadMessages(locale),
   };
 });

@@ -212,7 +212,7 @@ export default async function ProductsPage({
             defaultValue={search ?? ""}
             aria-label={t("searchPlaceholder")}
             placeholder={t("searchPlaceholder")}
-            className="flex-1 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-foreground)]"
+            className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-sm text-[var(--color-foreground)]"
           />
           <button type="submit" className="btn-primary px-4 py-2 text-sm">
             {t("searchButton")}

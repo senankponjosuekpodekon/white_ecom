@@ -2,7 +2,9 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { medusaClient } from "./medusa-client";
 import { getStoreConfig } from "./get-store-config";
+import { getLocale } from "next-intl/server";
 import { getRegionId } from "./regions";
+import { visitorCurrency } from "./currency";
 import type { Cart, CartAddress } from "./types";
 
 const CART_COOKIE = "cartId";
@@ -66,8 +68,10 @@ export async function createCart(): Promise<Cart> {
     {
       method: "POST",
       body: {
-        currency_code: config.defaultCurrency,
+        currency_code: await visitorCurrency(config),
         ...(regionId ? { region_id: regionId } : {}),
+        // The order emails are written in this language.
+        metadata: { locale: await getLocale() },
       },
     }
   );
@@ -77,7 +81,9 @@ export async function createCart(): Promise<Cart> {
   cookieStore.set(CART_COOKIE, cart.id, {
     httpOnly: true,
     secure: isProduction || process.env.COOKIE_SECURE === "true",
-    sameSite: (process.env.COOKIE_SAME_SITE as "lax" | "strict" | "none") || "lax",
+    // Off-site payment providers return through a top-level navigation: Strict
+    // would omit this cart correlation cookie. Lax still blocks embedded CSRF.
+    sameSite: "lax",
     path: "/",
   });
 
@@ -187,10 +193,22 @@ export async function updateCartDetails(
   try {
     await medusaClient.client.fetch(`/store/carts/${cartId}`, {
       method: "POST",
-      body: data,
+      body: { ...data, metadata: { locale: await getLocale() } },
     });
     return true;
   } catch {
-    return false;
+    // Stores shipping worldwide take addresses outside the cart's region.
+    try {
+      await medusaClient.client.fetch(`/store/carts/${cartId}/abroad-address`, {
+        method: "POST",
+        body: {
+          email: data.email,
+          shipping_address: data.shipping_address,
+        },
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

@@ -1,3 +1,4 @@
+import type { ReactElement } from "react"
 import { sanitizeHtml } from "@/lib/sanitize"
 import type { MinimogSectionProps } from "./types"
 
@@ -18,7 +19,7 @@ type SectionSettings = {
 }
 
 // Minimal icon set referenced by name in block settings.
-const ICONS: Record<string, JSX.Element> = {
+const ICONS: Record<string, ReactElement> = {
   truck: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-7 w-7">
       <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7z" />

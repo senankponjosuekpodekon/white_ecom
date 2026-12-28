@@ -9,6 +9,7 @@ type CreateReviewInput = {
   rating: number
   title?: string | null
   content: string
+  verified_purchase?: boolean
 }
 
 const createReviewStep = createStep(

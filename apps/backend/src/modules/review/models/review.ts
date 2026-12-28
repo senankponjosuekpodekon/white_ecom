@@ -8,6 +8,7 @@ const Review = model.define("review", {
   rating: model.number(),
   title: model.text().nullable(),
   content: model.text(),
+  verified_purchase: model.boolean().default(false),
   status: model
     .enum(["pending", "approved", "rejected"])
     .default("pending"),

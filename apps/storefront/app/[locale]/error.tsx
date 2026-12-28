@@ -20,7 +20,9 @@ export default function Error({
           Something went wrong
         </h2>
         <p className="text-[var(--color-muted)] mb-6">
-          {error.message || "An unexpected error occurred."}
+          {typeof error?.message === "string" && error.message
+            ? error.message
+            : "An unexpected error occurred."}
         </p>
         <button onClick={reset} className="btn-primary">
           Try again

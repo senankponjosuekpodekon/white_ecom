@@ -1,5 +1,15 @@
 import { useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { pick } from "../../lib/i18n"
+import { useStoreLang } from "../../lib/use-store-lang"
+
+const TEXT = {
+  fr: { exported: "Exporté : {n} produits", badPrice: "Ligne {row}: prix invalide ({name})", untitled: "sans titre", row: "Ligne", importedErrors: "Importé : {n} produit(s) — {e} erreur(s) :", imported: "Importé : {n} produit(s)", title: "Import / Export CSV", formats: "Formats supportés :", columns: "titre,prix,devise,stock", shopify: "ou export Shopify", export: "Exporter les produits (CSV)", importTitle: "Importer des produits", processing: "Traitement...", import: "Importer" },
+  en: { exported: "Exported: {n} products", badPrice: "Line {row}: invalid price ({name})", untitled: "untitled", row: "Line", importedErrors: "Imported: {n} product(s) — {e} error(s):", imported: "Imported: {n} product(s)", title: "CSV import / export", formats: "Supported formats:", columns: "title,price,currency,stock", shopify: "or a Shopify export", export: "Export products (CSV)", importTitle: "Import products", processing: "Processing...", import: "Import" },
+  de: { exported: "Exportiert: {n} Produkte", badPrice: "Zeile {row}: ungültiger Preis ({name})", untitled: "ohne Titel", row: "Zeile", importedErrors: "Importiert: {n} Produkt(e) — {e} Fehler:", imported: "Importiert: {n} Produkt(e)", title: "CSV-Import / -Export", formats: "Unterstützte Formate:", columns: "Titel,Preis,Währung,Bestand", shopify: "oder Shopify-Export", export: "Produkte exportieren (CSV)", importTitle: "Produkte importieren", processing: "Wird verarbeitet...", import: "Importieren" },
+  es: { exported: "Exportado: {n} productos", badPrice: "Línea {row}: precio no válido ({name})", untitled: "sin título", row: "Línea", importedErrors: "Importado: {n} producto(s) — {e} error(es):", imported: "Importado: {n} producto(s)", title: "Importar / exportar CSV", formats: "Formatos admitidos:", columns: "título,precio,moneda,stock", shopify: "o exportación de Shopify", export: "Exportar productos (CSV)", importTitle: "Importar productos", processing: "Procesando...", import: "Importar" },
+  pt: { exported: "Exportado: {n} produtos", badPrice: "Linha {row}: preço inválido ({name})", untitled: "sem título", row: "Linha", importedErrors: "Importado: {n} produto(s) — {e} erro(s):", imported: "Importado: {n} produto(s)", title: "Importar / exportar CSV", formats: "Formatos aceitos:", columns: "título,preço,moeda,estoque", shopify: "ou exportação do Shopify", export: "Exportar produtos (CSV)", importTitle: "Importar produtos", processing: "Processando...", import: "Importar" },
+}
 
 const toHandle = (title: string) =>
   title
@@ -76,6 +86,8 @@ function parsePrice(value: string): number | null {
 }
 
 const CSV = () => {
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
   const [csvText, setCsvText] = useState("")
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<string | null>(null)
@@ -121,7 +133,7 @@ const CSV = () => {
       a.download = "products.csv"
       a.click()
       URL.revokeObjectURL(url)
-      setResult(`Exporté : ${products.length} produits`)
+      setResult(t.exported.replace("{n}", String(products.length)))
     } catch (err) {
       setError((err as Error).message)
     } finally {
@@ -203,7 +215,9 @@ const CSV = () => {
         if (!title) continue
         const price = parsePrice(priceStr)
         if (!price || price <= 0) {
-          rowErrors.push(`Ligne ${rowNum}: prix invalide (${title || "sans titre"})`)
+          rowErrors.push(
+            t.badPrice.replace("{row}", String(rowNum)).replace("{name}", () => title || t.untitled)
+          )
           continue
         }
         const priceAmount = Math.round(price * 100) / 100
@@ -242,7 +256,7 @@ const CSV = () => {
         if (!res.ok) {
           const body = await res.json().catch(() => null)
           rowErrors.push(
-            `Ligne ${rowNum}: ${title} — ${body?.message ?? `HTTP ${res.status}`}`
+            `${t.row} ${rowNum}: ${title} — ${body?.message ?? `HTTP ${res.status}`}`
           )
           continue
         }
@@ -279,8 +293,8 @@ const CSV = () => {
       }
       setResult(
         rowErrors.length
-          ? `Importé : ${created} produit(s) — ${rowErrors.length} erreur(s) :\n${rowErrors.slice(0, 10).join("\n")}`
-          : `Importé : ${created} produit(s)`
+          ? `${t.importedErrors.replace("{n}", String(created)).replace("{e}", String(rowErrors.length))}\n${rowErrors.slice(0, 10).join("\n")}`
+          : t.imported.replace("{n}", String(created))
       )
       setCsvText("")
     } catch (err) {
@@ -292,9 +306,9 @@ const CSV = () => {
 
   return (
     <div style={{ padding: "2rem", maxWidth: "800px" }}>
-      <h1 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Import / Export CSV</h1>
+      <h1 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>{t.title}</h1>
       <p style={{ marginBottom: "1.5rem", color: "#666" }}>
-        Formats supportés : <code>titre,prix,devise,stock</code> ou export Shopify
+        {t.formats} <code>{t.columns}</code> {t.shopify}
         (<code>Title</code>, <code>Variant Price</code>, <code>Image Src</code>…).
       </p>
 
@@ -312,11 +326,11 @@ const CSV = () => {
           marginBottom: "1.5rem",
         }}
       >
-        Exporter les produits (CSV)
+        {t.export}
       </button>
 
       <div>
-        <h2 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>Importer des produits</h2>
+        <h2 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>{t.importTitle}</h2>
         <input
           type="file"
           accept=".csv,text/csv"
@@ -354,7 +368,7 @@ const CSV = () => {
             opacity: loading ? 0.6 : 1,
           }}
         >
-          {loading ? "Traitement..." : "Importer"}
+          {loading ? t.processing : t.import}
         </button>
       </div>
 
@@ -367,7 +381,7 @@ const CSV = () => {
 }
 
 export const config = defineRouteConfig({
-  label: "Import/Export CSV",
+  label: "Import / Export CSV",
   nested: "/products",
   rank: 8,
 })

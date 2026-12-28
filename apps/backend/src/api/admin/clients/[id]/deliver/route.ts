@@ -7,11 +7,16 @@ import type ClientModuleService from "../../../../../modules/client/service"
 import type { ClientRecord } from "../../../../../utils/client-resolver"
 import { requireSuperAdmin } from "../../../utils"
 import { provisionClientWorkflow } from "../../../../../workflows/provision-client"
+import { storefrontProject } from "../../../../../utils/tenancy"
+import { setupStoreMarket } from "../../../../../utils/store-market"
 import { updateClientWorkflow } from "../../../../../workflows/update-client"
 import { assignClientProductsWorkflow } from "../../../../../workflows/assign-client-products"
 import { cloneClientProductsWorkflow } from "../../../../../workflows/clone-client-products"
-import { addVercelDomain, vercelConfigured } from "../../../../../utils/vercel"
+import { addVercelDomain, vercelDomainConfigured } from "../../../../../utils/vercel"
+import { inviteMerchant } from "../../../../../utils/invite"
 import { generateClientContentWorkflow } from "../../../../../workflows/generate-client-content"
+import { deliveryState, updateDelivery } from "../../../../../utils/deliver-store"
+import { setupFee } from "../../../../../utils/payments"
 
 const deliverSchema = z.object({
   products: z
@@ -42,14 +47,8 @@ const deliverSchema = z.object({
   config: z.record(z.string(), z.unknown()).optional(),
   content: z.record(z.string(), z.unknown()).optional(),
   generate_content: z.boolean().optional(),
+  waive_setup_fee: z.boolean().optional(),
 })
-
-function vercelProjectName(slug: string): string {
-  return `shop-${slug}`
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "-")
-    .slice(0, 52)
-}
 
 // POST /admin/clients/:id/deliver
 // Turnkey boutique delivery in a single call: provisions the tenant when not
@@ -67,7 +66,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     res.status(400).json({ error: "Invalid body", issues: parse.error.issues })
     return
   }
-  const { products, member, domain, config, content, generate_content } =
+  const { products, member, domain, config, content, generate_content, waive_setup_fee } =
     parse.data
 
   const service = req.scope.resolve<ClientModuleService>(CLIENT_MODULE)
@@ -82,6 +81,23 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   }
 
   const steps: Record<string, unknown> = {}
+  const delivery = deliveryState(client)
+  if (client.status !== "active" && setupFee() > 0 && !delivery.paidAt && !delivery.waivedAt) {
+    if (!waive_setup_fee) {
+      res.status(402).json({
+        error: "Setup fee unpaid; record a payment or explicitly waive it",
+        code: "setup_fee_unpaid",
+      })
+      return
+    }
+    const now = new Date().toISOString()
+    await updateDelivery(req.scope, client.id, {
+      waivedAt: now,
+      confirmedAt: delivery.confirmedAt ?? now,
+      paymentMethod: "waived",
+    })
+    steps["setup_fee"] = "waived"
+  }
 
   if (client.status !== "active") {
     try {
@@ -103,7 +119,26 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       })
       return
     }
-  } else if (config || content) {
+  } else {
+    const current = (client.config ?? {}) as Record<string, any>
+    if (!current.shipping_option_id && current.stock_location_id) {
+      try {
+        await setupStoreMarket(req.scope, {
+          clientId: client.id,
+          slug: client.slug,
+          stockLocationId: current.stock_location_id,
+        })
+        steps["market"] = "done"
+      } catch (error) {
+        steps["market"] = { error: (error as Error).message }
+      }
+      ;[client] = (await service.listClients(
+        { id: client.id },
+        {}
+      )) as unknown as ClientRecord[]
+    }
+  }
+  if (client.status === "active" && (config || content)) {
     await updateClientWorkflow(req.scope).run({
       input: {
         id: client.id,
@@ -224,10 +259,24 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     }
   }
 
+  // The merchant gets their access by email; no password changes hands.
+  if (!member && client.contact_email) {
+    try {
+      const users = req.scope.resolve(Modules.USER) as any
+      const [existing] = await users.listUsers({ email: client.contact_email })
+      steps["access"] =
+        existing && !existing.metadata?.activation
+          ? "already active"
+          : await inviteMerchant(req.scope, client, client.contact_email)
+    } catch (error) {
+      steps["access"] = { error: (error as Error).message }
+    }
+  }
+
   if (domain) {
     try {
-      if (vercelConfigured() && client.storefront_url) {
-        await addVercelDomain(vercelProjectName(client.slug), domain)
+      if (vercelDomainConfigured() && client.storefront_url) {
+        await addVercelDomain(storefrontProject(client.slug), domain)
       }
       const domains = Array.from(
         new Set([...(client.domains ?? []), domain])
@@ -249,5 +298,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     {}
   )) as unknown as ClientRecord[]
 
-  res.json({ success: true, client: final[0], steps })
+  const failed = Object.entries(steps)
+    .filter(([, value]) => typeof value === "object" && value !== null && "error" in value)
+    .map(([name]) => name)
+
+  res.json({ success: failed.length === 0, failed, client: final[0], steps })
 }

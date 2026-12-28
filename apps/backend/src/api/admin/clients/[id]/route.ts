@@ -3,6 +3,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { CLIENT_MODULE } from "../../../../modules/client"
 import type ClientModuleService from "../../../../modules/client/service"
 import type { ClientRecord } from "../../../../utils/client-resolver"
+import { updateBilling } from "../../../../utils/billing"
 import { updateClientWorkflow } from "../../../../workflows/update-client"
 import { requireSuperAdmin } from "../../utils"
 
@@ -31,9 +32,18 @@ export async function PATCH(req: MedusaRequest, res: MedusaResponse) {
   const { name, contact_email, domains, status, config, content } = parse.data
 
   try {
-    await updateClientWorkflow(req.scope).run({
-      input: { id, name, contact_email, domains, status, config, content },
-    })
+    const input = { id, name, contact_email, domains, status, config, content }
+    if (status) {
+      // Operator status changes share the billing lock with renewals and the
+      // billing job. A manual suspension is not owned by billing, so a later
+      // renewal must not silently reactivate the store.
+      await updateBilling(req.scope, id, async (billing) => {
+        await updateClientWorkflow(req.scope).run({ input })
+        return status === "suspended" ? { ...billing, suspended: false } : billing
+      })
+    } else {
+      await updateClientWorkflow(req.scope).run({ input })
+    }
     const [client] = (await service.listClients(
       { id },
       {}

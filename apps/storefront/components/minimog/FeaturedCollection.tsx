@@ -41,7 +41,7 @@ export async function MinimogFeaturedCollection({
   )
 
   const heading = s.heading ?? s.title
-  const viewAllHref = s.view_all_link ?? `/${locale}/minimog/products`
+  const viewAllHref = s.view_all_link ?? `/${locale}/products`
 
   return (
     <section id={id} className="m-section m-featured-collection-section py-12">

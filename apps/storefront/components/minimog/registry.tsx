@@ -19,16 +19,11 @@ type HeaderSettings = {
   header_top?: string
 }
 
-export function MinimogFallback({ id, settings, design }: MinimogSectionProps) {
-  return (
-    <section id={id} className="py-12 bg-gray-50 border-y border-gray-200">
-      <div className="container mx-auto px-4">
-        <p className="text-sm text-gray-500 mb-2">Section non encore convertie : <strong>{id}</strong></p>
-        <p className="text-xs text-gray-400">design={design ?? "default"}</p>
-        <pre className="text-xs mt-2 p-2 bg-white rounded overflow-auto">{JSON.stringify(settings, null, 2)}</pre>
-      </div>
-    </section>
-  )
+// Types without a component render nothing: visitors never see internals.
+export function MinimogFallback(
+  _props: MinimogSectionProps // eslint-disable-line @typescript-eslint/no-unused-vars
+) {
+  return null
 }
 
 export function createRegistry(locale: string): MinimogRegistry {

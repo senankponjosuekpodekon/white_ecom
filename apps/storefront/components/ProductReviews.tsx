@@ -10,6 +10,7 @@ type Review = {
   title?: string | null;
   content: string;
   created_at: string;
+  verified_purchase?: boolean;
 };
 
 async function getReviews(productId: string): Promise<{
@@ -64,6 +65,11 @@ export async function ProductReviews({
             <div className="flex items-center justify-between">
               <span className="font-medium text-[var(--color-foreground)]">
                 {review.author_name}
+                {review.verified_purchase && (
+                  <span className="ml-2 text-xs font-normal text-[var(--color-muted)]">
+                    ✓ {t("verified")}
+                  </span>
+                )}
               </span>
               <span className="text-[var(--color-primary)]">
                 {"★".repeat(review.rating)}

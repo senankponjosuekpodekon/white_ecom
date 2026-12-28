@@ -19,7 +19,8 @@ export function MinimogMarquee({ id, settings, blocks, blockOrder }: MinimogSect
     })
     .filter((t): t is string => !!t)
 
-  const items = s.items?.length ? s.items : fromBlocks.length ? fromBlocks : s.text ? [s.text] : []
+  const configured = Array.isArray(s.items) ? s.items.filter((item) => typeof item === "string") : []
+  const items = configured.length ? configured : fromBlocks.length ? fromBlocks : s.text ? [s.text] : []
   if (!items.length) return null
 
   const row = items.map((t) => sanitizeHtml(t))

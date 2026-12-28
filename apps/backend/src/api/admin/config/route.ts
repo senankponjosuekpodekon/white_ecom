@@ -7,6 +7,33 @@ import {
 import { requireUser, tenantClient } from "../utils"
 import { updateClientWorkflow } from "../../../workflows/update-client"
 
+
+const MERCHANT_EDITABLE_KEYS = new Set([
+  "name",
+  "primaryColor",
+  "logoUrl",
+  "font",
+  "defaultLanguage",
+  "supportedLanguages",
+  "designPreset",
+  "siteUrl",
+  "businessModel",
+  "defaultCurrency",
+  "currencies",
+  "defaultCountry",
+  "defaultRegion",
+  "phone",
+  "address",
+  "legalName",
+  "registrationNumber",
+])
+
+function editableConfig(input: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(input).filter(([key, value]) => MERCHANT_EDITABLE_KEYS.has(key) && value !== undefined)
+  )
+}
+
 const configSchema = z.object({
   config: z.record(z.string(), z.any()),
 })
@@ -43,7 +70,13 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     const client = await tenantClient(req)
     if (client) {
       await updateClientWorkflow(req.scope).run({
-        input: { id: client.id, config },
+        input: {
+          id: client.id,
+          config: {
+            ...((client.config ?? {}) as Record<string, unknown>),
+            ...editableConfig(config),
+          },
+        },
       })
     } else {
       await saveClientConfigDb(req.scope, config)

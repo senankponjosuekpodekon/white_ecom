@@ -1,4 +1,5 @@
 import { medusaClient } from "./medusa-client";
+import { visitorCurrency } from "./currency";
 
 export type Region = {
   id: string;
@@ -6,16 +7,21 @@ export type Region = {
   countries?: Array<{ iso_2: string }>;
 };
 
-export async function getRegionId(config: {
-  defaultCurrency: string;
-  defaultCountry: string;
-}): Promise<string | undefined> {
+export async function getRegionId(
+  config: {
+    defaultCurrency: string;
+    defaultCountry: string;
+    currencies?: string[];
+  },
+  chosen?: string
+): Promise<string | undefined> {
   try {
+    const selected = chosen ?? (await visitorCurrency(config));
     const { regions } = await medusaClient.client.fetch<{
       regions: Region[];
     }>("/store/regions?limit=100&fields=id,currency_code,countries.iso_2");
 
-    const currency = config.defaultCurrency?.toLowerCase();
+    const currency = selected?.toLowerCase();
     const country = config.defaultCountry?.toLowerCase();
     const currencyMatches = (regions ?? []).filter(
       (r) => r.currency_code?.toLowerCase() === currency

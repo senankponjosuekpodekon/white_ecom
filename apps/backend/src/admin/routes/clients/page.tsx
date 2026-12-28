@@ -1,7 +1,13 @@
 import { useEffect, useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { CLIENT_TEXT, ClientText, fill } from "../../lib/clients-text"
+import { pick } from "../../lib/i18n"
+import { useStoreLang } from "../../lib/use-store-lang"
 
 type ClientRow = {
+  config?: {
+    delivery?: { paidAt?: string; refundedAt?: string; paymentMethod?: string }
+  } | null
   id: string
   slug: string
   name: string
@@ -21,15 +27,6 @@ const statusColors: Record<string, string> = {
   suspended: "#6b7280",
   rejected: "#6b7280",
   failed: "#b91c1c",
-}
-
-const statusLabel: Record<string, string> = {
-  pending: "En attente",
-  provisioning: "Provisioning…",
-  active: "Actif",
-  suspended: "Suspendu",
-  rejected: "Rejeté",
-  failed: "Échec",
 }
 
 const btn = (primary = false): React.CSSProperties => ({
@@ -58,6 +55,7 @@ type ClientManagerProps = {
   categories: Option[]
   onDone: (message: string) => void
   onError: (message: string) => void
+  t: ClientText
 }
 
 const ClientManager = ({
@@ -66,6 +64,7 @@ const ClientManager = ({
   categories,
   onDone,
   onError,
+  t,
 }: ClientManagerProps) => {
   const [email, setEmail] = useState(client.contact_email ?? "")
   const [password, setPassword] = useState("")
@@ -93,7 +92,7 @@ const ClientManager = ({
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Action impossible")
+        throw new Error(data.error ?? t.actionFailed)
       }
       onDone(done(data))
     } catch (err) {
@@ -113,7 +112,7 @@ const ClientManager = ({
         first_name: firstName.trim() || undefined,
         last_name: lastName.trim() || undefined,
       },
-      () => `Compte merchant créé : ${email.trim()} (connexion sur /app, accès limité à ${client.slug}).`
+      () => fill(t.memberCreated, { email: email.trim(), slug: client.slug })
     )
 
   const addProducts = () =>
@@ -126,7 +125,7 @@ const ClientManager = ({
         mode,
       },
       (data) =>
-        `${client.slug} : ${data.cloned ?? data.assigned ?? 0} produit(s) ${mode === "clone" ? "cloné(s)" : "lié(s)"}.`
+        fill(mode === "clone" ? t.cloned : t.linked, { slug: client.slug, count: data.cloned ?? data.assigned ?? 0 })
     )
 
   const addDomain = () =>
@@ -137,8 +136,8 @@ const ClientManager = ({
       (data) => {
         const dns = data.dns as { type: string; name: string; value: string } | undefined
         return dns
-          ? `Domaine ${domain.trim()} enregistré — DNS à créer : ${dns.type} ${dns.name} → ${dns.value}.`
-          : `Domaine ${domain.trim()} enregistré.`
+          ? fill(t.domainDns, { domain: domain.trim(), record: `${dns.type} ${dns.name} → ${dns.value}` })
+          : fill(t.domainSaved, { domain: domain.trim() })
       }
     )
 
@@ -147,7 +146,7 @@ const ClientManager = ({
       `/admin/clients/${client.id}/domains`,
       "DELETE",
       { domain: d },
-      () => `Domaine ${d} retiré.`
+      () => fill(t.domainRemoved, { domain: d })
     )
 
   const options = productSource === "collection" ? collections : categories
@@ -167,31 +166,31 @@ const ClientManager = ({
     >
       <div>
         <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>
-          Compte merchant
+          {t.merchantAccount}
         </h3>
         <input
           style={{ ...input, marginBottom: "0.35rem" }}
           type="email"
-          placeholder="Email du merchant"
+          placeholder={t.merchantEmail}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <input
           style={{ ...input, marginBottom: "0.35rem" }}
           type="password"
-          placeholder="Mot de passe (8+ caractères)"
+          placeholder={t.password}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         <input
           style={{ ...input, marginBottom: "0.35rem" }}
-          placeholder="Prénom (optionnel)"
+          placeholder={t.firstName}
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
         />
         <input
           style={{ ...input, marginBottom: "0.5rem" }}
-          placeholder="Nom (optionnel)"
+          placeholder={t.lastName}
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
         />
@@ -200,13 +199,13 @@ const ClientManager = ({
           disabled={busy || !email.trim() || password.length < 8}
           onClick={createMember}
         >
-          Créer le compte
+          {t.createAccount}
         </button>
       </div>
 
       <div>
         <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>
-          Produits de la niche
+          {t.nicheProducts}
         </h3>
         <select
           style={{ ...input, marginBottom: "0.35rem" }}
@@ -216,15 +215,15 @@ const ClientManager = ({
             setSourceId("")
           }}
         >
-          <option value="collection">Par collection</option>
-          <option value="category">Par catégorie</option>
+          <option value="collection">{t.byCollection}</option>
+          <option value="category">{t.byCategory}</option>
         </select>
         <select
           style={{ ...input, marginBottom: "0.35rem" }}
           value={sourceId}
           onChange={(e) => setSourceId(e.target.value)}
         >
-          <option value="">Choisir…</option>
+          <option value="">{t.choose}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
@@ -236,20 +235,20 @@ const ClientManager = ({
           value={mode}
           onChange={(e) => setMode(e.target.value as "link" | "clone")}
         >
-          <option value="clone">Cloner (copie indépendante)</option>
-          <option value="link">Lier (partage du catalogue)</option>
+          <option value="clone">{t.clone}</option>
+          <option value="link">{t.link}</option>
         </select>
         <button
           style={btn(true)}
           disabled={busy || !sourceId}
           onClick={addProducts}
         >
-          Ajouter les produits
+          {t.addProducts}
         </button>
       </div>
 
       <div>
-        <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>Domaines</h3>
+        <h3 style={{ fontSize: "13px", marginBottom: "0.5rem" }}>{t.domains}</h3>
         {(client.domains ?? []).map((d) => (
           <div
             key={d}
@@ -263,7 +262,7 @@ const ClientManager = ({
           >
             <span>{d}</span>
             <button style={btn()} disabled={busy} onClick={() => removeDomain(d)}>
-              Retirer
+              {t.remove}
             </button>
           </div>
         ))}
@@ -278,7 +277,7 @@ const ClientManager = ({
           disabled={busy || !domain.trim()}
           onClick={addDomain}
         >
-          Ajouter le domaine
+          {t.addDomain}
         </button>
       </div>
     </div>
@@ -286,6 +285,8 @@ const ClientManager = ({
 }
 
 const Clients = () => {
+  const lang = useStoreLang()
+  const t = pick(CLIENT_TEXT, lang)
   const [clients, setClients] = useState<ClientRow[]>([])
   const [fileClients, setFileClients] = useState<string[]>([])
   const [current, setCurrent] = useState<string>("")
@@ -313,7 +314,7 @@ const Clients = () => {
         setFileClients(data.fileClients ?? [])
         setCurrent(data.current ?? "")
       })
-      .catch(() => setError("Impossible de charger les boutiques"))
+      .catch(() => setError("loadFailed"))
 
     fetch("/admin/collections?limit=200&fields=id,title")
       .then((res) => res.json())
@@ -368,9 +369,16 @@ const Clients = () => {
       const res = await action()
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Action impossible")
+        throw new Error(data.error ?? t.actionFailed)
       }
-      setNotice(doneMessage)
+      if (data.failed?.length) {
+        const details = (data.failed as string[])
+          .map((step) => `${step}: ${data.steps?.[step]?.error ?? t.stepFailed}`)
+          .join(" · ")
+        setError(fill(t.stepsFailed, { slug: client.slug, details }))
+      } else {
+        setNotice(doneMessage)
+      }
       load()
     } catch (err) {
       setError((err as Error).message)
@@ -393,7 +401,7 @@ const Clients = () => {
             domain: client.domains?.[0],
           }),
         }),
-      `${client.slug} provisionné : canal + clé publishable créés${client.status === "pending" ? ", demande approuvée" : ""}.`
+      fill(t.provisioned, { slug: client.slug })
     )
 
   const deliver = (client: ClientRow) =>
@@ -405,10 +413,51 @@ const Clients = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ generate_content: true }),
         }),
-      `${client.slug} livré : boutique provisionnée + contenu généré.`
+      fill(t.delivered, { slug: client.slug })
     )
 
-  const setStatus = (client: ClientRow, status: string, label: string) =>
+  const markPaid = (client: ClientRow) =>
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/mark-paid`, { method: "POST" }),
+      fill(t.transferRecorded, { slug: client.slug })
+    )
+
+  const refreshTexts = (client: ClientRow) => {
+    if (!window.confirm(fill(t.confirmTexts, { slug: client.slug }))) return
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/refresh-texts`, { method: "POST" }),
+      fill(t.textsUpdated, { slug: client.slug })
+    )
+  }
+
+  const refund = (client: ClientRow) => {
+    const byApi = client.config?.delivery?.paymentMethod === "kkiapay"
+    const question = fill(byApi ? t.confirmRefundApi : t.confirmRefundManual, { slug: client.slug })
+    if (!window.confirm(question)) return
+    call(
+      client,
+      () =>
+        fetch(`/admin/clients/${client.id}/refund`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ manual: !byApi }),
+        }),
+      fill(t.refundRecorded, { slug: client.slug })
+    )
+  }
+
+  const subscriptionPaid = (client: ClientRow) => {
+    if (!window.confirm(fill(t.confirmMonth, { slug: client.slug }))) return
+    call(
+      client,
+      () => fetch(`/admin/clients/${client.id}/subscription`, { method: "POST" }),
+      fill(t.monthRecorded, { slug: client.slug })
+    )
+  }
+
+  const setStatus = (client: ClientRow, status: string, message: string) =>
     call(
       client,
       () =>
@@ -417,7 +466,7 @@ const Clients = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status }),
         }),
-      `${client.slug} : ${label}.`
+      fill(message, { slug: client.slug })
     )
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -438,11 +487,11 @@ const Clients = () => {
       })
       const data = await res.json()
       if (!res.ok) {
-        throw new Error(data.error ?? "Erreur lors de la création")
+        throw new Error(data.error ?? t.createFailed)
       }
       const c = data.client
       setNotice(
-        `Boutique "${c.slug}" provisionnée — storefront : ${c.storefront_url ?? "à déployer"}, clé : ${c.publishable_key ?? "n/a"}`
+        fill(t.created, { slug: c.slug, url: c.storefront_url ?? t.toDeploy, key: c.publishable_key ?? "n/a" })
       )
       setNewName("")
       setNewDomain("")
@@ -456,14 +505,14 @@ const Clients = () => {
   }
 
   if (denied === null) {
-    return <div style={{ padding: "2rem" }}>Chargement…</div>
+    return <div style={{ padding: "2rem" }}>{t.loading}</div>
   }
   if (denied) {
     return (
       <div style={{ padding: "2rem" }}>
-        <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Boutiques</h1>
+        <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{t.title}</h1>
         <p style={{ color: "#b91c1c" }}>
-          Accès réservé au super-administrateur de la plateforme.
+          {t.denied}
         </p>
       </div>
     )
@@ -474,12 +523,9 @@ const Clients = () => {
 
   return (
     <div style={{ padding: "2rem", maxWidth: "860px" }}>
-      <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Boutiques</h1>
+      <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>{t.title}</h1>
       <p style={{ marginBottom: "1.5rem", color: "#666" }}>
-        Multi-clients mutualisé : chaque boutique a son sales channel et sa clé
-        publishable. Le storefront est déployé sur Vercel quand{" "}
-        <code>VERCEL_TOKEN</code>/<code>VERCEL_GIT_REPO</code> sont configurés.
-        Boutique locale active : <code>{current || "default"}</code>.
+        {t.intro} <code>{current || "default"}</code>
       </p>
 
       {error && (
@@ -492,7 +538,7 @@ const Clients = () => {
             color: "#b91c1c",
           }}
         >
-          {error}
+          {error === "loadFailed" ? t.loadFailed : error}
         </p>
       )}
       {notice && (
@@ -512,7 +558,7 @@ const Clients = () => {
       {pending.length > 0 && (
         <div style={{ marginBottom: "2rem" }}>
           <h2 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>
-            Demandes en attente ({pending.length})
+            {t.requests} ({pending.length})
           </h2>
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {pending.map((client) => (
@@ -532,7 +578,7 @@ const Clients = () => {
               >
                 <span>
                   <strong>{client.name}</strong> ({client.slug}) —{" "}
-                  {client.contact_email ?? "pas d'email"}
+                  {client.contact_email ?? t.noEmail}
                   {client.domains?.length ? ` — ${client.domains.join(", ")}` : ""}
                 </span>
                 <span style={{ display: "flex", gap: "0.5rem" }}>
@@ -541,21 +587,37 @@ const Clients = () => {
                     disabled={busyId === client.id}
                     onClick={() => provision(client)}
                   >
-                    Approuver + provisionner
+                    {t.approve}
                   </button>
                   <button
                     style={btn(true)}
                     disabled={busyId === client.id}
                     onClick={() => deliver(client)}
                   >
-                    Livrer la boutique
+                    {t.deliverStore}
                   </button>
                   <button
                     style={btn()}
                     disabled={busyId === client.id}
-                    onClick={() => setStatus(client, "rejected", "rejetée")}
+                    onClick={() => markPaid(client)}
                   >
-                    Rejeter
+                    {t.transferReceived}
+                  </button>
+                  {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
+                    <button
+                      style={btn()}
+                      disabled={busyId === client.id}
+                      onClick={() => refund(client)}
+                    >
+                      {t.refund}
+                    </button>
+                  )}
+                  <button
+                    style={btn()}
+                    disabled={busyId === client.id}
+                    onClick={() => setStatus(client, "rejected", t.nowRejected)}
+                  >
+                    {t.reject}
                   </button>
                 </span>
               </li>
@@ -566,10 +628,10 @@ const Clients = () => {
 
       <div style={{ marginBottom: "2rem" }}>
         <h2 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>
-          Clients ({others.length})
+          {t.clients} ({others.length})
         </h2>
         {others.length === 0 ? (
-          <p>Aucun client provisionné.</p>
+          <p>{t.noClients}</p>
         ) : (
           <table
             style={{
@@ -580,17 +642,18 @@ const Clients = () => {
           >
             <thead>
               <tr style={{ textAlign: "left", borderBottom: "2px solid #e5e7eb" }}>
-                <th style={{ padding: "0.5rem" }}>Boutique</th>
-                <th style={{ padding: "0.5rem" }}>Statut</th>
-                <th style={{ padding: "0.5rem" }}>Storefront</th>
-                <th style={{ padding: "0.5rem" }}>Clé publishable</th>
-                <th style={{ padding: "0.5rem" }}>Actions</th>
+                <th style={{ padding: "0.5rem" }}>{t.store}</th>
+                <th style={{ padding: "0.5rem" }}>{t.status}</th>
+                <th style={{ padding: "0.5rem" }}>{t.storefront}</th>
+                <th style={{ padding: "0.5rem" }}>{t.publicKey}</th>
+                <th style={{ padding: "0.5rem" }}>{t.actions}</th>
               </tr>
             </thead>
             <tbody>
               {others.map((client) => (
                 <FragmentRow
                   key={client.id}
+                  t={t}
                   client={client}
                   expanded={expandedId === client.id}
                   toggle={() =>
@@ -599,8 +662,11 @@ const Clients = () => {
                   busy={busyId === client.id}
                   onProvision={() => provision(client)}
                   onDeliver={() => deliver(client)}
-                  onSuspend={() => setStatus(client, "suspended", "suspendu")}
-                  onReactivate={() => setStatus(client, "active", "réactivé")}
+                  onRefreshTexts={() => refreshTexts(client)}
+                  onRefund={() => refund(client)}
+                  onSubscriptionPaid={() => subscriptionPaid(client)}
+                  onSuspend={() => setStatus(client, "suspended", t.nowSuspended)}
+                  onReactivate={() => setStatus(client, "active", t.nowActive)}
                   collections={collections}
                   categories={categories}
                   onDone={(m) => {
@@ -619,7 +685,7 @@ const Clients = () => {
         )}
         {fileClients.length > 0 && (
           <p style={{ marginTop: "0.75rem", fontSize: "12px", color: "#6b7280" }}>
-            Dossiers legacy <code>clients/</code> : {fileClients.join(", ")}
+            {t.legacy} {fileClients.join(", ")}
           </p>
         )}
       </div>
@@ -628,13 +694,13 @@ const Clients = () => {
         onSubmit={handleCreate}
         style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
       >
-        <h2 style={{ fontSize: "1.1rem" }}>Créer + provisionner une boutique</h2>
+        <h2 style={{ fontSize: "1.1rem" }}>{t.newStore}</h2>
         <div>
           <label
             htmlFor="new-client-name"
             style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}
           >
-            Slug de la boutique
+            {t.slug}
           </label>
           <input
             id="new-client-name"
@@ -655,7 +721,7 @@ const Clients = () => {
             htmlFor="new-client-email"
             style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}
           >
-            Email de contact (optionnel)
+            {t.contactEmail}
           </label>
           <input
             id="new-client-email"
@@ -677,7 +743,7 @@ const Clients = () => {
             htmlFor="new-client-domain"
             style={{ display: "block", marginBottom: "0.25rem", fontWeight: 600 }}
           >
-            Domaine (optionnel)
+            {t.domain}
           </label>
           <input
             id="new-client-domain"
@@ -694,9 +760,9 @@ const Clients = () => {
           />
         </div>
         <button type="submit" disabled={loading} style={{ ...btn(true), padding: "0.5rem 1.5rem" }}>
-          {loading ? "Provisioning…" : "Créer la boutique"}
+          {loading ? t.provisioning : t.createStore}
         </button>
-        {error && <span style={{ color: "#dc2626" }}>{error}</span>}
+        {error && <span style={{ color: "#dc2626" }}>{error === "loadFailed" ? t.loadFailed : error}</span>}
         {notice && <span style={{ color: "#16a34a" }}>{notice}</span>}
       </form>
     </div>
@@ -710,12 +776,16 @@ type FragmentRowProps = {
   busy: boolean
   onProvision: () => void
   onDeliver: () => void
+  onRefreshTexts: () => void
+  onRefund: () => void
+  onSubscriptionPaid: () => void
   onSuspend: () => void
   onReactivate: () => void
   collections: Option[]
   categories: Option[]
   onDone: (message: string) => void
   onError: (message: string) => void
+  t: ClientText
 }
 
 const FragmentRow = ({
@@ -725,12 +795,16 @@ const FragmentRow = ({
   busy,
   onProvision,
   onDeliver,
+  onRefreshTexts,
+  onRefund,
+  onSubscriptionPaid,
   onSuspend,
   onReactivate,
   collections,
   categories,
   onDone,
   onError,
+  t,
 }: FragmentRowProps) => (
   <>
     <tr style={{ borderBottom: expanded ? "none" : "1px solid #e5e7eb" }}>
@@ -757,7 +831,7 @@ const FragmentRow = ({
             background: statusColors[client.status] ?? "#6b7280",
           }}
         >
-          {statusLabel[client.status] ?? client.status}
+          {t[client.status as "active"] ?? client.status}
         </span>
       </td>
       <td style={{ padding: "0.5rem" }}>
@@ -784,26 +858,41 @@ const FragmentRow = ({
             client.status === "failed" ||
             client.status === "suspended") && (
             <button style={btn()} disabled={busy} onClick={onProvision}>
-              Reprovisionner
+              {t.recreate}
             </button>
           )}
           {client.status === "active" && (
             <button style={btn()} disabled={busy} onClick={onDeliver}>
-              Livrer
+              {t.deliver}
             </button>
           )}
           {client.status === "active" && (
             <button style={btn()} disabled={busy} onClick={onSuspend}>
-              Suspendre
+              {t.suspend}
+            </button>
+          )}
+          {client.status === "active" && (
+            <button style={btn()} disabled={busy} onClick={onRefreshTexts}>
+              {t.legalTexts}
+            </button>
+          )}
+          {client.config?.delivery?.paidAt && !client.config.delivery.refundedAt && (
+            <button style={btn()} disabled={busy} onClick={onRefund}>
+              {t.refund}
+            </button>
+          )}
+          {(client.status === "active" || client.status === "suspended") && (
+            <button style={btn()} disabled={busy} onClick={onSubscriptionPaid}>
+              {t.monthReceived}
             </button>
           )}
           {client.status === "suspended" && (
             <button style={btn()} disabled={busy} onClick={onReactivate}>
-              Réactiver
+              {t.reactivate}
             </button>
           )}
           <button style={btn()} disabled={busy} onClick={toggle}>
-            {expanded ? "Fermer" : "Gérer"}
+            {expanded ? t.close : t.manage}
           </button>
         </span>
       </td>
@@ -812,6 +901,7 @@ const FragmentRow = ({
       <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
         <td colSpan={5}>
           <ClientManager
+            t={t}
             client={client}
             collections={collections}
             categories={categories}

@@ -30,7 +30,7 @@ function Form({ locale }: { locale: Locale }) {
     const { error: submitError } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: `${window.location.origin}/${locale}/checkout/result`,
+        return_url: `${window.location.origin}/${locale}/checkout/return`,
       },
     });
 
@@ -64,7 +64,10 @@ export function CheckoutForm({
   locale: Locale;
 }) {
   const t = useTranslations("checkout");
-  const key = process.env.NEXT_PUBLIC_STRIPE_KEY;
+  const key =
+    (typeof window !== "undefined"
+      ? window.__PUBLIC_CONFIG__?.stripePublishableKey
+      : undefined) ?? process.env.NEXT_PUBLIC_STRIPE_KEY;
   const stripePromise = key ? loadStripe(key) : null;
 
   if (!stripePromise) {

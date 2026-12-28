@@ -119,71 +119,15 @@ export type ClientContent = {
 };
 
 const defaultLocalizedContent: LocalizedContent = {
+  // Neutral starting point: no market, product or claim specific to a store.
   minimog: {
     sections: [
-      { id: "minimog-header", type: "header", enabled: true, settings: { sticky_header: true } },
-      {
-        id: "sf-home__slideshow",
-        type: "slider",
-        enabled: true,
-        design: "default",
-        settings: {
-          container: "w-full",
-          slideshow_height: "large",
-          show_overlay: true,
-          dots_position: "right",
-          dots_color: "light",
-          show_dots: true,
-          show_arrows: false,
-          autorotate: false,
-          autorotate_speed: 6,
-          use_content_above: true,
-          custom_class: "sf-home__slideshow",
-          animations: "fade-in",
-        },
-        blocks: {
-          "slide-0": {
-            type: "slider_item",
-            settings: {
-              background: "https://images.unsplash.com/photo-1591533985794-4b172c7b0b87?q=80&w=1920&auto=format&fit=crop",
-              content_in_container: false,
-              content_position: "left middle",
-              text_alignment: "left",
-              text_size: "medium",
-              text_color: "white",
-              subheading: "Willkommen bei",
-              title: "Container kaufen",
-              description: "<p>Schnell, sicher und deutschlandweit geliefert.</p>",
-              image_link: "",
-              button_text: "Container entdecken",
-              button_link: "/fr/minimog/collections",
-              button_style: "m-button--white",
-              button_size: "",
-              second_button_text: "",
-              second_button_link: "",
-              second_button_style: "m-button--primary",
-              second_button_size: "",
-              show_footer: false,
-              footer_alignment: "end",
-              footer_text: "",
-              footer_button: "",
-              footer_link: "",
-              enable_preload_image: false,
-            },
-          },
-        },
-        block_order: ["slide-0"],
-      },
-      { id: "minimog-featured-collection", type: "featured-collection", enabled: true, settings: { title: "Beliebte Container" } },
-      { id: "minimog-footer", type: "footer", enabled: true, settings: { show_social: true, newsletter: true } },
+      { id: "home-hero", type: "slider", enabled: true, settings: {}, blocks: { "slide-0": { type: "slider_item", settings: { title: "Bienvenue", button_text: "Voir le catalogue", button_link: "/fr/products", text_color: "white" } } }, block_order: ["slide-0"] },
+      { id: "home-products", type: "featured-collection", enabled: true, settings: {} },
     ],
-    sectionOrder: [
-      "minimog-header",
-      "sf-home__slideshow",
-      "minimog-featured-collection",
-      "minimog-footer",
-    ],
+    sectionOrder: ["home-hero", "home-products"],
   },
+
   homePage: {
     sections: [
       {
@@ -191,43 +135,12 @@ const defaultLocalizedContent: LocalizedContent = {
         enabled: true,
         options: {
           slides: [
-            {
-              title: "Votre boutique, votre identité",
-              subtitle:
-                "Découvrez une sélection soignée et un storefront entièrement personnalisable par client.",
-              cta: "Découvrir le catalogue",
-              ctaHref: "/products",
-              image: "",
-            },
+            { title: "Bienvenue", subtitle: "Découvrez notre sélection.", cta: "Voir le catalogue", ctaHref: "/products", image: "" },
           ],
         },
       },
-      {
-        type: "marquee",
-        enabled: true,
-        options: {
-          items: [
-            { text: "Livraison rapide" },
-            { text: "Qualité vérifiée" },
-            { text: "Service client" },
-            { text: "Paiement sécurisé" },
-          ],
-        },
-      },
-      {
-        type: "collections",
-        enabled: true,
-        options: { heading: "Nos univers", items: [] },
-      },
-      {
-        type: "featured_products",
-        enabled: true,
-        options: { heading: "Nos produits", limit: 8 },
-      },
-      { type: "features", enabled: true },
-      { type: "value_proposition", enabled: true },
+      { type: "featured_products", enabled: true, options: { heading: "Nos produits", limit: 8 } },
       { type: "social_proof", enabled: true },
-      { type: "cta", enabled: true },
     ],
   },
   productPage: {
@@ -258,52 +171,17 @@ const defaultLocalizedContent: LocalizedContent = {
     keywords: "boutique, e-commerce, produits",
     titleTemplate: "%s",
   },
-  hero: {
-    title: "Trouvez ce qu'il vous faut",
-    subtitle: "Une sélection soignée, pensée pour vous simplifier le quotidien.",
-    cta: "Explorer le catalogue",
-    image: "",
-  },
-  features: [
-    { title: "Qualité vérifiée", text: "Nous sélectionnons chaque produit avec soin." },
-    { title: "Livraison rapide", text: "Expédition sous 48h pour la plupart des commandes." },
-    { title: "Service client", text: "Une équipe disponible pour vous accompagner." },
-  ],
-  valueProposition: {
-    title: "Une expérience d'achat moderne et fiable",
-    text: "Notre plateforme est conçue pour vous offrir rapidité, sécurité et simplicité.",
-  },
-  socialProof: {
-    title: "Ils nous font confiance",
-    stats: [
-      { label: "Produits", value: "50+" },
-      { label: "Clients satisfaits", value: "1 000+" },
-      { label: "Livraison", value: "48h" },
-    ],
-  },
+  hero: { title: "Bienvenue", subtitle: "Découvrez notre sélection.", cta: "Voir le catalogue", image: "" },
+  features: [],
+  valueProposition: {},
+  socialProof: {},
   cta: {
     title: "Prêt à commander ?",
     subtitle: "Parcourez notre catalogue et profitez dès maintenant de nos offres.",
     button: "Voir les produits",
   },
-  policies: {
-    shipping: "Livraison standard sous 3 à 5 jours ouvrés. Livraison express disponible sur certains produits.",
-    returns: "Vous disposez de 14 jours pour retourner un produit non utilisé dans son emballage d'origine.",
-    privacy: "Nous ne vendons ni ne partageons vos données personnelles. Vos informations sont sécurisées.",
-    legal: "Raison sociale, SIRET et informations légales à compléter selon votre entreprise.",
-  },
-  contact: {
-    title: "Contactez-nous",
-    intro: "Une question ? Notre équipe est là pour vous aider.",
-    email: "contact@example.com",
-    phone: "+33 1 23 45 67 89",
-    address: "12 rue du Commerce, 75000 Paris, France",
-    hours: "Lundi - Vendredi : 9h - 18h",
-    social: [
-      { name: "Instagram", url: "https://instagram.com" },
-      { name: "Facebook", url: "https://facebook.com" },
-    ],
-  },
+  policies: {},
+  contact: {},
   legal: {
     mentions: "Mentions légales à compléter (éditeur, hébergeur, SIRET, etc.).",
     terms: "Conditions de service à compléter (CGV, responsabilités, paiement, livraison, rétractation).",
@@ -320,9 +198,9 @@ const defaultLocalizedContent: LocalizedContent = {
     ],
   },
   merchant: {
-    brand: "White Shop",
+    brand: "",
     googleProductCategory: "",
-    shipping: "FR::Standard:9.90",
+    shipping: "",
     identifierExists: "no",
   },
   ads: {
@@ -339,43 +217,12 @@ const defaultEnglishContent: LocalizedContent = {
         enabled: true,
         options: {
           slides: [
-            {
-              title: "Your store, your identity",
-              subtitle:
-                "Discover a curated selection and a fully customizable storefront per client.",
-              cta: "Explore catalogue",
-              ctaHref: "/products",
-              image: "",
-            },
+            { title: "Welcome", subtitle: "Discover our selection.", cta: "See the catalogue", ctaHref: "/products", image: "" },
           ],
         },
       },
-      {
-        type: "marquee",
-        enabled: true,
-        options: {
-          items: [
-            { text: "Fast delivery" },
-            { text: "Verified quality" },
-            { text: "Customer service" },
-            { text: "Secure payment" },
-          ],
-        },
-      },
-      {
-        type: "collections",
-        enabled: true,
-        options: { heading: "Our worlds", items: [] },
-      },
-      {
-        type: "featured_products",
-        enabled: true,
-        options: { heading: "Our products", limit: 8 },
-      },
-      { type: "features", enabled: true },
-      { type: "value_proposition", enabled: true },
+      { type: "featured_products", enabled: true, options: { heading: "Our products", limit: 8 } },
       { type: "social_proof", enabled: true },
-      { type: "cta", enabled: true },
     ],
   },
   productPage: {
@@ -406,52 +253,17 @@ const defaultEnglishContent: LocalizedContent = {
     keywords: "shop, e-commerce, products",
     titleTemplate: "%s",
   },
-  hero: {
-    title: "Find what you need",
-    subtitle: "A curated selection designed to make your day easier.",
-    cta: "Explore catalogue",
-    image: "",
-  },
-  features: [
-    { title: "Verified quality", text: "We carefully select every product." },
-    { title: "Fast delivery", text: "Shipped within 48h for most orders." },
-    { title: "Customer service", text: "A team available to support you." },
-  ],
-  valueProposition: {
-    title: "A modern and reliable shopping experience",
-    text: "Our platform is built for speed, security, and simplicity.",
-  },
-  socialProof: {
-    title: "They trust us",
-    stats: [
-      { label: "Products", value: "50+" },
-      { label: "Happy customers", value: "1 000+" },
-      { label: "Delivery", value: "48h" },
-    ],
-  },
+  hero: { title: "Welcome", subtitle: "Discover our selection.", cta: "See the catalogue", image: "" },
+  features: [],
+  valueProposition: {},
+  socialProof: {},
   cta: {
     title: "Ready to order?",
     subtitle: "Browse our catalogue and take advantage of our offers today.",
     button: "See products",
   },
-  policies: {
-    shipping: "Standard delivery within 3 to 5 business days. Express delivery available on selected products.",
-    returns: "You have 14 days to return an unused product in its original packaging.",
-    privacy: "We do not sell or share your personal data. Your information is secure.",
-    legal: "Company name, registration number and legal information to be completed according to your business.",
-  },
-  contact: {
-    title: "Contact us",
-    intro: "Have a question? Our team is here to help.",
-    email: "contact@example.com",
-    phone: "+33 1 23 45 67 89",
-    address: "12 Commerce Street, 75000 Paris, France",
-    hours: "Monday - Friday: 9am - 6pm",
-    social: [
-      { name: "Instagram", url: "https://instagram.com" },
-      { name: "Facebook", url: "https://facebook.com" },
-    ],
-  },
+  policies: {},
+  contact: {},
   legal: {
     mentions: "Legal mentions to be completed (publisher, host, registration number, etc.).",
     terms: "Terms of service to be completed (sales, liability, payment, delivery, withdrawal).",
@@ -468,9 +280,9 @@ const defaultEnglishContent: LocalizedContent = {
     ],
   },
   merchant: {
-    brand: "White Shop",
+    brand: "",
     googleProductCategory: "",
-    shipping: "FR::Standard:9.90",
+    shipping: "",
     identifierExists: "no",
   },
   ads: {
@@ -489,14 +301,16 @@ export function mergeContent(
   override?: ClientContent
 ): ClientContent {
   if (!override) return base;
-  return {
-    fr: deepMerge(
-      (base.fr ?? {}) as Record<string, unknown>,
-      (override.fr ?? {}) as Record<string, unknown>
-    ) as LocalizedContent,
-    en: deepMerge(
-      (base.en ?? {}) as Record<string, unknown>,
-      (override.en ?? {}) as Record<string, unknown>
-    ) as LocalizedContent,
-  };
+  const from = base as Record<string, unknown>;
+  const over = override as Record<string, unknown>;
+  const locales = new Set([...Object.keys(from), ...Object.keys(over)]);
+  return Object.fromEntries(
+    [...locales].map((locale) => [
+      locale,
+      deepMerge(
+        (from[locale] ?? {}) as Record<string, unknown>,
+        (over[locale] ?? {}) as Record<string, unknown>
+      ),
+    ])
+  ) as ClientContent;
 }

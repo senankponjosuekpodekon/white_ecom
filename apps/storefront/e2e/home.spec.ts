@@ -4,8 +4,8 @@ test.describe("Homepage", () => {
   test("displays the store name and links to products", async ({ page }) => {
     await page.goto("/fr");
     await expect(page).toHaveTitle(/White Shop/);
-    await expect(page.locator("h1")).toContainText("Votre boutique");
-    await expect(page.getByRole("link", { name: "Découvrir le catalogue" })).toBeVisible();
+    await expect(page.locator("h1")).toContainText("Bienvenue");
+    await expect(page.getByRole("link", { name: "Voir le catalogue" })).toBeVisible();
   });
 
   test("can navigate to the products page", async ({ page }) => {

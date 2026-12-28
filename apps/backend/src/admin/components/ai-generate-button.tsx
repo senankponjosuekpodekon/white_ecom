@@ -1,5 +1,15 @@
 import { useState } from "react"
 import { Button } from "@medusajs/ui"
+import { pick } from "../lib/i18n"
+import { useStoreLang } from "../lib/use-store-lang"
+
+const TEXT = {
+  fr: { generate: "Générer" },
+  en: { generate: "Generate" },
+  de: { generate: "Erzeugen" },
+  es: { generate: "Generar" },
+  pt: { generate: "Gerar" },
+}
 
 type AiAction =
   | "generate"
@@ -38,6 +48,8 @@ export function AiGenerateButton({
   onError,
 }: AiGenerateButtonProps) {
   const [loading, setLoading] = useState(false)
+  const lang = useStoreLang()
+  const t = pick(TEXT, lang)
 
   const handleClick = async () => {
     if (!prompt.trim() || loading) return
@@ -75,7 +87,7 @@ export function AiGenerateButton({
       disabled={disabled || loading}
       onClick={handleClick}
     >
-      {label ?? "Générer"}
+      {label ?? t.generate}
     </Button>
   )
 }

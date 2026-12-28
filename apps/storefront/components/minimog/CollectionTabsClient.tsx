@@ -6,6 +6,7 @@ import type { Product } from "@/lib/types"
 import type { Locale } from "@/i18n"
 
 export type CollectionTab = {
+  id: string
   handle: string
   name: string
   products: Product[]
@@ -79,7 +80,7 @@ export function MinimogCollectionTabsClient({
         {tab && (
           <div className="mt-10 text-center">
             <a
-              href={`/${locale}/minimog/collections/${tab.handle}`}
+              href={`/${locale}/products?cat=${tab.id}`}
               className="inline-block border border-neutral-900 px-8 py-3 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-neutral-900 hover:text-white"
             >
               {viewAllLabel}

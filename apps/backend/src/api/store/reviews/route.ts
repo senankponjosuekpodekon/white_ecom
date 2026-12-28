@@ -7,6 +7,8 @@ import {
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { REVIEW_MODULE } from "../../../modules/review"
 import type ReviewModuleService from "../../../modules/review/service"
+import { isVerifiedPurchase } from "../../../utils/verified-purchase"
+import { channelProductIds } from "../../../utils/channel-products"
 import { createReviewWorkflow } from "../../../workflows/review/create-review"
 
 const createSchema = z.object({
@@ -31,13 +33,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       res.json({ reviews: [], count: 0 })
       return
     }
-    const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-    const { data: products } = await query.graph({
-      entity: "product",
-      fields: ["id"],
-      filters: { sales_channels: { id: salesChannelIds } },
-    })
-    const productIds = (products ?? []).map((p: { id: string }) => p.id)
+    const productIds = await channelProductIds(req.scope, salesChannelIds)
     if (!productIds.length) {
       res.json({ reviews: [], count: 0 })
       return
@@ -54,6 +50,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         rating: r.rating,
         title: r.title,
         content: r.content,
+        verified_purchase: r.verified_purchase,
         created_at: r.created_at,
       })),
       count: reviews.length,
@@ -86,6 +83,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       rating: r.rating,
       title: r.title,
       content: r.content,
+      verified_purchase: r.verified_purchase,
       created_at: r.created_at,
     })),
     count,
@@ -127,6 +125,9 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
       rating: parse.data.rating,
       title: parse.data.title ?? null,
       content: parse.data.content,
+      verified_purchase: customerId
+        ? await isVerifiedPurchase(req.scope, customerId, parse.data.product_id)
+        : false,
     },
   })
 

@@ -37,6 +37,7 @@ export async function MinimogCollectionTabs({
   const perTab = Math.min(Math.max(s.products_to_show ?? s.limit ?? 8, 1), 24)
   const tabs: CollectionTab[] = await Promise.all(
     categories.map(async (c) => ({
+      id: c.id,
       handle: c.handle,
       name: c.name,
       products: await getProducts(perTab, c.id, 0, undefined, undefined, loc),

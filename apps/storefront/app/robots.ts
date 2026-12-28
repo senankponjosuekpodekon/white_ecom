@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { getStoreConfig } from "@/lib/get-store-config";
 
-export default function robots(): MetadataRoute.Robots {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.SITE_URL ??
-    "http://localhost:8080";
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  // Each store advertises its own sitemap.
+  const base = (await getStoreConfig()).siteUrl.replace(/\/$/, "");
 
   return {
     rules: {

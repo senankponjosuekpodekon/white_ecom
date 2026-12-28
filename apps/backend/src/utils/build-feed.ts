@@ -1,4 +1,8 @@
-import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import {
+  MedusaRequest,
+  MedusaResponse,
+  MedusaStoreRequest,
+} from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import {
   type Product,
@@ -12,6 +16,8 @@ import {
   getMetadataValue,
 } from "./feed"
 export * from "./feed"
+import { channelProductIds } from "./channel-products"
+import { resolveRequestClient } from "./client-resolver"
 import {
   resolveClientConfig,
   resolveClientContent,
@@ -115,6 +121,7 @@ export async function getFeedProducts(
       fields: string[]
       take?: number
       skip?: number
+      filters?: Record<string, unknown>
     }) => Promise<{ data: T[] }>
   }
 
@@ -124,8 +131,22 @@ export async function getFeedProducts(
   const take = parseIntParam(rawLimit, DEFAULT_FEED_TAKE, maxTake)
   const skip = parseIntParam(rawOffset, 0, Number.MAX_SAFE_INTEGER)
 
+  // A keyed feed is limited by the key. The public /feeds aliases carry no
+  // key: resolve the tenant from the storefront host instead.
+  const keyedChannels =
+    (req as MedusaStoreRequest).publishable_key_context?.sales_channel_ids ?? []
+  const client = keyedChannels.length ? null : await resolveRequestClient(req)
+  const salesChannelIds = keyedChannels.length
+    ? keyedChannels
+    : client?.sales_channel_id
+      ? [client.sales_channel_id]
+      : []
+  const ids = await channelProductIds(req.scope, salesChannelIds)
+  if (!ids.length) return []
+
   const { data } = await query.graph<Product>({
     entity: "product",
+    filters: { id: ids },
     fields: feedFields,
     take,
     skip,
@@ -144,8 +165,9 @@ export async function renderCsv(
 ) {
   const rows: string[] = [header.join(",")]
 
-  const fileConfig = await resolveClientConfig(req.scope)
-  const content = await resolveClientContent(req.scope)
+  const client = await resolveRequestClient(req)
+  const fileConfig = await resolveClientConfig(req.scope, client)
+  const content = await resolveClientContent(req.scope, client)
   const defaultLanguage =
     (fileConfig.defaultLanguage as string) ?? process.env.DEFAULT_LANGUAGE ?? "fr"
   const localeContent = content[defaultLanguage as "fr" | "en"] ?? content.fr
@@ -185,6 +207,7 @@ export async function renderCsv(
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8")
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`)
-  res.setHeader("Cache-Control", "public, max-age=300")
+  res.setHeader("Cache-Control", "private, max-age=300")
+  res.setHeader("Vary", "x-publishable-api-key, host, x-forwarded-host")
   res.send(rows.join("\n"))
 }
