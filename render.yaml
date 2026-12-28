@@ -43,18 +43,26 @@ services:
       - key: DEFAULT_LANGUAGE
         value: "fr"
       - key: SUPPORTED_LANGUAGES
-        value: "fr,en"
+        value: "fr,en,de,es,pt"
       - key: DESIGN_PRESET
         value: "modern"
+      - key: MEDUSA_FF_TRANSLATION
+        value: "true"
+      - key: AI_PROVIDER
+        value: "none"
       - key: SETUP_FEE
         value: "0"
       - key: FEDAPAY_SECRET_KEY
+        sync: false
+      - key: FEDAPAY_SANDBOX
         sync: false
       - key: KKIAPAY_PUBLIC_KEY
         sync: false
       - key: KKIAPAY_PRIVATE_KEY
         sync: false
       - key: KKIAPAY_SECRET
+        sync: false
+      - key: KKIAPAY_SANDBOX
         sync: false
       - key: S3_FILE_URL
         sync: false
@@ -70,7 +78,19 @@ services:
         sync: false
       - key: VERCEL_TOKEN
         sync: false
+      - key: VERCEL_TEAM_ID
+        sync: false
+      - key: VERCEL_GIT_REPO
+        sync: false
+      - key: VERCEL_GIT_REF
+        value: "dev"
       - key: SHOPS_VERCEL_PROJECT
+        sync: false
+      - key: SHOPS_BASE_DOMAIN
+        sync: false
+      - key: MULTI_TENANT
+        sync: false
+      - key: PLATFORM_HOST
         sync: false
       - key: PAYMENT_ENCRYPTION_KEY
         generateValue: true
@@ -100,6 +120,10 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
       - key: MANUAL_PAYMENT_ENABLED
         sync: false
       - key: STRIPE_API_KEY
@@ -108,3 +132,5 @@ services:
         sync: false
       - key: CREATE_DEFAULT_ADMIN
         value: "false"
+      - key: SUPER_ADMIN_EMAIL
+        sync: false
