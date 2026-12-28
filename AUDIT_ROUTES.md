@@ -16,13 +16,13 @@
 | Environnement | Storefront | Backend | Admin |
 |---------------|------------|---------|-------|
 | Local | `http://localhost:3000` | `http://localhost:9000` | `http://localhost:9000/app` |
-| Production | `https://white-ecom-storefront-six.vercel.app` | `https://white-ecom-backend.onrender.com` | `https://white-ecom-backend.onrender.com/app` |
+| Production | `https://whitecom.stiamond.net` | `https://api-white-ecom.stiamond.net` | `https://api-white-ecom.stiamond.net/app` |
 
 ---
 
 ## 1. Storefront (Next.js)
 
-Base local : `http://localhost:3000` — Production : `https://white-ecom-storefront-six.vercel.app`
+Base local : `http://localhost:3000` — Production : `https://whitecom.stiamond.net`
 
 | URL | Nom | Méthode | Auth | Utilisateur | Utilité | Notes |
 |-----|-----|---------|------|-------------|---------|-------|
@@ -50,7 +50,7 @@ Base local : `http://localhost:3000` — Production : `https://white-ecom-storef
 
 ## 2. Backend — Routes API Medusa personnalisées
 
-Base local : `http://localhost:9000` — Production : `https://white-ecom-backend.onrender.com`
+Base local : `http://localhost:9000` — Production : `https://api-white-ecom.stiamond.net`
 
 ### 2.1 Health
 
@@ -97,7 +97,7 @@ Disponibles automatiquement via Medusa v2 :
 
 ## 3. Admin UI (Medusa Admin)
 
-Base local : `http://localhost:9000/app` — Production : `https://white-ecom-backend.onrender.com/app`
+Base local : `http://localhost:9000/app` — Production : `https://api-white-ecom.stiamond.net/app`
 
 | URL | Méthode | Auth | Utilisateur | Utilité |
 |-----|---------|------|-------------|---------|
@@ -155,8 +155,8 @@ make verify
 curl -H "x-publishable-api-key: $NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY" http://localhost:9000/store/store-config
 
 # Store API production
-curl -H "x-publishable-api-key: pk_6ea31213a0ac3a83a5fa86488160545cf4a996996528c07af669f537df70b41b" \
-  https://white-ecom-backend.onrender.com/store/store-config
+curl -H "x-publishable-api-key: $NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY" \
+  https://api-white-ecom.stiamond.net/store/store-config
 
 # Admin local (nécessite un cookie session)
 curl -u admin@example.com:password http://localhost:9000/admin/content
