@@ -13,9 +13,9 @@ cd apps/backend && npm run dev        # http://localhost:9000 (admin: /app)
 cd apps/storefront && npm run dev     # http://localhost:8000
 
 # Prod
-Backend :    https://<backend>.onrender.com  (/health doit retourner 200)
-Storefront : https://<projet>.vercel.app
-Admin :      https://<backend>.onrender.com/app
+Backend :    https://api-white-ecom.stiamond.net  (/health doit retourner 200)
+Storefront : https://whitecom.stiamond.net
+Admin :      https://api-white-ecom.stiamond.net/app
 ```
 
 Comptes de test (seed) : voir `.env` — `ADMIN_EMAIL`/`ADMIN_PASSWORD`, `DEMO_CUSTOMER_EMAIL`/`DEMO_CUSTOMER_PASSWORD`.
@@ -166,7 +166,7 @@ Login avec `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
 - [ ] Backend down → storefront affiche contenu par défaut (pas de crash)
 - [ ] Config client absente → fallback `CLIENT_NAME` legacy
 - [ ] Session expirée → redirection login propre
-- [ ] Erreur 5xx → log structuré JSON côté backend (docker logs / Render logs)
+- [ ] Erreur 5xx → log structuré JSON côté backend (docker logs / logs du conteneur backend)
 - [ ] Erreur navigateur → POST `/api/client-log` visible dans les logs
 
 ---
