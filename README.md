@@ -120,12 +120,10 @@ npm run build
 npm run test
 docker compose build
 
-# Ou via CI/CD : push sur main, dev ou tag v*
-#
-# Pour declencher automatiquement le deploiement Render (backend) et Vercel (storefront),
-# ajouter les secrets GitHub suivants :
-#   RENDER_DEPLOY_HOOK   -> URL du deploy hook du service Render
-#   VERCEL_DEPLOY_HOOK   -> URL du deploy hook du projet Vercel
+# Ou via CI/CD : push sur main, dev ou tag v*. Les images backend/storefront
+# sont publiées sur GHCR ; le VPS de production utilise l'image backend GHCR.
+# Pour déclencher automatiquement le déploiement Vercel du storefront,
+# ajouter le secret GitHub VERCEL_DEPLOY_HOOK.
 ```
 
 2. Créer `.env.production` à partir du template :

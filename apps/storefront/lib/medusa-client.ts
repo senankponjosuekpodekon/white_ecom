@@ -49,7 +49,7 @@ export const medusaClient = new Medusa({
 });
 
 // Browser-only client for customer auth (login/register/account/orders):
-// JWT in localStorage avoids cross-domain cookie issues (Vercel <-> Render).
+// JWT in localStorage avoids cross-domain cookie issues (Vercel <-> backend).
 export const medusaClientAuth = new Medusa({
   baseUrl: getBaseUrl(),
   publishableKey: getPublishableKey(),

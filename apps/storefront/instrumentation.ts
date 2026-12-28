@@ -1,7 +1,7 @@
 export function register() {}
 
 // Next.js 15: appelé pour toute erreur serveur (RSC, route handlers, SSR).
-// Log structuré JSON -> docker logs / Render logs.
+// Log structuré JSON -> docker/Vercel runtime logs.
 export async function onRequestError(
   err: { digest?: string } & Error,
   request: {
