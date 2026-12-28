@@ -25,7 +25,9 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const statusCounts: Record<string, number> = {}
   const productMap: Record<string, number> = {}
-  const dailyMap: Record<string, number> = {}
+  const dailyMap: Record<string, Record<string, number>> = {}
+  const revenueByCurrency: Record<string, number> = {}
+  const orderCountByCurrency: Record<string, number> = {}
   let revenue = 0
   let orderCount = 0
   const customerIds = new Set<string>()
@@ -42,6 +44,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         "id",
         "display_id",
         "total",
+        "currency_code",
         "status",
         "created_at",
         "customer_id",
@@ -63,7 +66,11 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
     for (const order of orders) {
       orderCount += 1
-      revenue += Number(order.total ?? 0)
+      const amount = Number(order.total ?? 0)
+      const currency = String(order.currency_code ?? "unknown").toLowerCase()
+      revenue += amount
+      revenueByCurrency[currency] = (revenueByCurrency[currency] ?? 0) + amount
+      orderCountByCurrency[currency] = (orderCountByCurrency[currency] ?? 0) + 1
       if (order.customer_id) {
         customerIds.add(order.customer_id as string)
       }
@@ -75,7 +82,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         ? new Date(order.created_at).toISOString().slice(0, 10)
         : ""
       if (day) {
-        dailyMap[day] = (dailyMap[day] ?? 0) + Number(order.total ?? 0)
+        dailyMap[day] = dailyMap[day] ?? {}
+        dailyMap[day][currency] = (dailyMap[day][currency] ?? 0) + amount
       }
 
       for (const item of order.items ?? []) {
@@ -100,13 +108,15 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     orders: recent,
     orderCount,
     revenue,
+    revenueByCurrency,
+    orderCountByCurrency,
     uniqueCustomers: customerIds.size,
     statusCounts,
     topProducts: Object.entries(productMap)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
       .map(([title, quantity]) => ({ title, quantity })),
-    dailySales: range.map((day) => ({ day, total: dailyMap[day] ?? 0 })),
+    dailySales: range.map((day) => ({ day, totals: dailyMap[day] ?? {} })),
     truncated: fetched >= MAX_ORDERS && total > fetched,
   })
 }

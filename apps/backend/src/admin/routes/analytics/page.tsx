@@ -1,15 +1,15 @@
 import { useState } from "react"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { useAnalyticsData } from "../../lib/analytics-data"
+import { useAnalyticsCurrency, useAnalyticsData } from "../../lib/analytics-data"
 import { orderStatus, pick } from "../../lib/i18n"
 import { useStoreLang } from "../../lib/use-store-lang"
 
 const TEXT = {
-  fr: { title: "Analytics", export: "Exporter (CSV)", overview: "Vue d'ensemble", live: "En direct", reports: "Rapports", d7: "7 jours", d30: "30 jours", d90: "90 jours", d365: "1 an", loading: "Chargement…", orders: "Commandes", revenue: "Revenus", basket: "Panier moyen", sales: "Ventes {n} derniers jours", liveTitle: "Commandes en direct (actualisation toutes les 15 s)", noOrder: "Aucune commande pour le moment.", order: "Commande", total: "Total", status: "Statut", date: "Date", statuses: "Statuts commandes", noData: "Aucune donnée.", top: "Top produits", noSale: "Aucune vente.", untitled: "Sans titre" },
-  en: { title: "Analytics", export: "Export (CSV)", overview: "Overview", live: "Live view", reports: "Reports", d7: "7 days", d30: "30 days", d90: "90 days", d365: "1 year", loading: "Loading…", orders: "Orders", revenue: "Revenue", basket: "Average order value", sales: "Sales, last {n} days", liveTitle: "Live orders (refreshes every 15 s)", noOrder: "No orders yet.", order: "Order", total: "Total", status: "Status", date: "Date", statuses: "Order statuses", noData: "No data.", top: "Top products", noSale: "No sales.", untitled: "Untitled" },
-  de: { title: "Analysen", export: "Exportieren (CSV)", overview: "Übersicht", live: "Live-Ansicht", reports: "Berichte", d7: "7 Tage", d30: "30 Tage", d90: "90 Tage", d365: "1 Jahr", loading: "Wird geladen…", orders: "Bestellungen", revenue: "Umsatz", basket: "Durchschnittlicher Bestellwert", sales: "Verkäufe der letzten {n} Tage", liveTitle: "Live-Bestellungen (Aktualisierung alle 15 s)", noOrder: "Noch keine Bestellungen.", order: "Bestellung", total: "Summe", status: "Status", date: "Datum", statuses: "Bestellstatus", noData: "Keine Daten.", top: "Top-Produkte", noSale: "Keine Verkäufe.", untitled: "Ohne Titel" },
-  es: { title: "Analíticas", export: "Exportar (CSV)", overview: "Resumen", live: "En vivo", reports: "Informes", d7: "7 días", d30: "30 días", d90: "90 días", d365: "1 año", loading: "Cargando…", orders: "Pedidos", revenue: "Ingresos", basket: "Valor medio del pedido", sales: "Ventas de los últimos {n} días", liveTitle: "Pedidos en vivo (se actualiza cada 15 s)", noOrder: "Aún no hay pedidos.", order: "Pedido", total: "Total", status: "Estado", date: "Fecha", statuses: "Estados de pedidos", noData: "Sin datos.", top: "Productos más vendidos", noSale: "Sin ventas.", untitled: "Sin título" },
-  pt: { title: "Análises", export: "Exportar (CSV)", overview: "Visão geral", live: "Ao vivo", reports: "Relatórios", d7: "7 dias", d30: "30 dias", d90: "90 dias", d365: "1 ano", loading: "Carregando…", orders: "Pedidos", revenue: "Receita", basket: "Valor médio do pedido", sales: "Vendas dos últimos {n} dias", liveTitle: "Pedidos ao vivo (atualiza a cada 15 s)", noOrder: "Ainda não há pedidos.", order: "Pedido", total: "Total", status: "Status", date: "Data", statuses: "Status dos pedidos", noData: "Sem dados.", top: "Produtos mais vendidos", noSale: "Sem vendas.", untitled: "Sem título" },
+  fr: { title: "Analytics", export: "Exporter (CSV)", overview: "Vue d'ensemble", live: "En direct", reports: "Rapports", d7: "7 jours", d30: "30 jours", d90: "90 jours", d365: "1 an", loading: "Chargement…", orders: "Commandes", revenue: "Revenus", basket: "Panier moyen", sales: "Ventes {n} derniers jours", liveTitle: "Commandes en direct (actualisation toutes les 15 s)", noOrder: "Aucune commande pour le moment.", order: "Commande", total: "Total", status: "Statut", date: "Date", statuses: "Statuts commandes", noData: "Aucune donnée.", top: "Top produits", noSale: "Aucune vente.", untitled: "Sans titre", currency: "Devise" },
+  en: { title: "Analytics", export: "Export (CSV)", overview: "Overview", live: "Live view", reports: "Reports", d7: "7 days", d30: "30 days", d90: "90 days", d365: "1 year", loading: "Loading…", orders: "Orders", revenue: "Revenue", basket: "Average order value", sales: "Sales, last {n} days", liveTitle: "Live orders (refreshes every 15 s)", noOrder: "No orders yet.", order: "Order", total: "Total", status: "Status", date: "Date", statuses: "Order statuses", noData: "No data.", top: "Top products", noSale: "No sales.", untitled: "Untitled", currency: "Currency" },
+  de: { title: "Analysen", export: "Exportieren (CSV)", overview: "Übersicht", live: "Live-Ansicht", reports: "Berichte", d7: "7 Tage", d30: "30 Tage", d90: "90 Tage", d365: "1 Jahr", loading: "Wird geladen…", orders: "Bestellungen", revenue: "Umsatz", basket: "Durchschnittlicher Bestellwert", sales: "Verkäufe der letzten {n} Tage", liveTitle: "Live-Bestellungen (Aktualisierung alle 15 s)", noOrder: "Noch keine Bestellungen.", order: "Bestellung", total: "Summe", status: "Status", date: "Datum", statuses: "Bestellstatus", noData: "Keine Daten.", top: "Top-Produkte", noSale: "Keine Verkäufe.", untitled: "Ohne Titel", currency: "Währung" },
+  es: { title: "Analíticas", export: "Exportar (CSV)", overview: "Resumen", live: "En vivo", reports: "Informes", d7: "7 días", d30: "30 días", d90: "90 días", d365: "1 año", loading: "Cargando…", orders: "Pedidos", revenue: "Ingresos", basket: "Valor medio del pedido", sales: "Ventas de los últimos {n} días", liveTitle: "Pedidos en vivo (se actualiza cada 15 s)", noOrder: "Aún no hay pedidos.", order: "Pedido", total: "Total", status: "Estado", date: "Fecha", statuses: "Estados de pedidos", noData: "Sin datos.", top: "Productos más vendidos", noSale: "Sin ventas.", untitled: "Sin título", currency: "Moneda" },
+  pt: { title: "Análises", export: "Exportar (CSV)", overview: "Visão geral", live: "Ao vivo", reports: "Relatórios", d7: "7 dias", d30: "30 dias", d90: "90 dias", d365: "1 ano", loading: "Carregando…", orders: "Pedidos", revenue: "Receita", basket: "Valor médio do pedido", sales: "Vendas dos últimos {n} dias", liveTitle: "Pedidos ao vivo (atualiza a cada 15 s)", noOrder: "Ainda não há pedidos.", order: "Pedido", total: "Total", status: "Status", date: "Data", statuses: "Status dos pedidos", noData: "Sem dados.", top: "Produtos mais vendidos", noSale: "Sem vendas.", untitled: "Sem título", currency: "Moeda" },
 }
 
 const periods = [
@@ -28,10 +28,10 @@ const cardStyle: React.CSSProperties = {
   flex: "1",
 }
 
-function formatPrice(amount: number, lang: string) {
+function formatPrice(amount: number, lang: string, currency: string) {
   return new Intl.NumberFormat(lang, {
     style: "currency",
-    currency: "EUR",
+    currency: currency.toUpperCase(),
   }).format(amount)
 }
 
@@ -52,25 +52,29 @@ const Analytics = () => {
   const [tab, setTab] = useState<"overview" | "live" | "reports">("overview")
   const [period, setPeriod] = useState(7)
   const { data, loading } = useAnalyticsData(period, tab === "live" ? 15000 : undefined)
+  const { currencies, currency, setCurrency } = useAnalyticsCurrency(data)
 
   const dataOrEmpty = data ?? {
     orders: [] as never[],
     orderCount: 0,
     revenue: 0,
+    revenueByCurrency: {},
+    orderCountByCurrency: {},
     statusCounts: {},
     topProducts: [],
-    dailySales: [] as Array<{ day: string; total: number }>,
+    dailySales: [] as Array<{ day: string; totals: Record<string, number> }>,
   }
 
-  const maxDay = Math.max(...dataOrEmpty.dailySales.map((d) => d.total), 1)
+  const maxDay = Math.max(...dataOrEmpty.dailySales.map((d) => d.totals[currency] ?? 0), 1)
 
   const handleExport = () => {
     if (!data) return
     const rows = [
-      [t.order, t.total, t.status, t.date],
+      [t.order, t.total, t.currency, t.status, t.date],
       ...data.orders.map((o) => [
         o.display_id,
         o.total.toString(),
+        (o.currency_code ?? currency).toUpperCase(),
         o.status,
         o.created_at ? new Date(o.created_at).toISOString() : "",
       ]),
@@ -127,6 +131,18 @@ const Analytics = () => {
             </option>
           ))}
         </select>
+        {currencies.length > 1 && (
+          <select
+            aria-label={t.currency}
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
+            style={{ padding: "0.5rem", border: "1px solid #e5e7eb", borderRadius: "6px" }}
+          >
+            {currencies.map((code) => (
+              <option key={code} value={code}>{code.toUpperCase()}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {loading ? (
@@ -140,12 +156,12 @@ const Analytics = () => {
             </div>
             <div style={cardStyle}>
               <p style={{ color: "#666", fontSize: "14px" }}>{t.revenue}</p>
-              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{formatPrice(dataOrEmpty.revenue, lang)}</p>
+              <p style={{ fontSize: "2rem", fontWeight: "bold" }}>{formatPrice(dataOrEmpty.revenueByCurrency[currency] ?? 0, lang, currency)}</p>
             </div>
             <div style={cardStyle}>
               <p style={{ color: "#666", fontSize: "14px" }}>{t.basket}</p>
               <p style={{ fontSize: "2rem", fontWeight: "bold" }}>
-                {dataOrEmpty.orderCount ? formatPrice(dataOrEmpty.revenue / dataOrEmpty.orderCount, lang) : formatPrice(0, lang)}
+                {(dataOrEmpty.orderCountByCurrency[currency] ?? 0) ? formatPrice((dataOrEmpty.revenueByCurrency[currency] ?? 0) / (dataOrEmpty.orderCountByCurrency[currency] ?? 1), lang, currency) : formatPrice(0, lang, currency)}
               </p>
             </div>
           </div>
@@ -159,7 +175,7 @@ const Analytics = () => {
                       width: "100%",
                       background: "#3B82F6",
                       borderRadius: "4px 4px 0 0",
-                      height: `${Math.max((d.total / maxDay) * 100, 4)}%`,
+                      height: `${Math.max(((d.totals[currency] ?? 0) / maxDay) * 100, 4)}%`,
                     }}
                   />
                   <span style={{ fontSize: "10px", color: "#666" }}>{d.day.slice(5)}</span>
@@ -187,7 +203,7 @@ const Analytics = () => {
                 {dataOrEmpty.orders.slice(0, 10).map((order) => (
                   <tr key={order.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
                     <td style={{ padding: "0.5rem" }}>#{order.display_id}</td>
-                    <td style={{ padding: "0.5rem" }}>{formatPrice(order.total, lang)}</td>
+                    <td style={{ padding: "0.5rem" }}>{formatPrice(order.total, lang, order.currency_code ?? currency)}</td>
                     <td style={{ padding: "0.5rem" }}>{orderStatus(order.status, lang)}</td>
                     <td style={{ padding: "0.5rem" }}>
                       {order.created_at ? new Date(order.created_at).toLocaleString(lang) : ""}
