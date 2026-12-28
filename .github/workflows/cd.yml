@@ -97,18 +97,9 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref_name == 'dev' || github.ref_name == 'main'
     env:
-      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
       VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
 
     steps:
-      - name: Trigger Render backend deploy
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
-            echo "RENDER_DEPLOY_HOOK not set, skipping Render deploy."
-            exit 0
-          fi
-          curl -X POST "$RENDER_DEPLOY_HOOK"
-
       - name: Trigger Vercel storefront deploy
         run: |
           if [ -z "$VERCEL_DEPLOY_HOOK" ]; then

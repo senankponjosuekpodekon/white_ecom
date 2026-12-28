@@ -1,11 +1,12 @@
 name: Client backups
 
-# Render/Vercel topology: no VPS. The backend Postgres lives on Render and
-# exposes an external connection string (Render dashboard → Postgres →
-# Connections → External). This workflow dumps it and uploads to S3.
+# Optional offsite backup. BACKUP_DATABASE_URL must point to an externally
+# reachable Postgres connection string for the production backend database.
+# When Postgres only exists inside the VPS Docker network, run the dump on the
+# VPS instead of exposing the database publicly.
 #
 # Secrets required:
-#   BACKUP_DATABASE_URL   — postgres://... (Render external URL)
+#   BACKUP_DATABASE_URL   — postgres://... (externally reachable production URL)
 #   S3_BUCKET             — target bucket (required once BACKUP_DATABASE_URL is set)
 #   S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY
 # Vars:  S3_REGION, S3_ENDPOINT (custom endpoint, optional), BACKUP_PREFIX

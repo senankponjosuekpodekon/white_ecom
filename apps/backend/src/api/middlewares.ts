@@ -454,7 +454,7 @@ async function merchantGuard(
   }
 }
 
-// Structured error log for every 5xx — readable via docker logs / Render logs.
+// Structured error log for every 5xx — readable in the backend container logs.
 // Function matcher so it applies to all routes (store, admin, auth, feeds).
 function errorLogger(
   req: MedusaRequest,
