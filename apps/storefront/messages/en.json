@@ -447,5 +447,48 @@
     "registration": "Registration number",
     "address": "Address",
     "contact": "Contact"
+  },
+  "returnRequest": {
+    "title": "Return items",
+    "intro": "Enter your order number and email: you will receive a link to make the request.",
+    "number": "Order number",
+    "email": "Email used for the order",
+    "receive": "Get the link",
+    "sent": "If an order matches, the link has just been sent to that address.",
+    "choose": "Choose the items of order #{number} to return.",
+    "reason": "Reason for the return",
+    "send": "Send the request",
+    "error": "The request could not be sent. Please try again.",
+    "invalidLink": "This link is no longer valid. Ask for a new one.",
+    "status": {
+      "requested": "Your request is sent. The store will answer you.",
+      "approved": "Return accepted. Send the items back as the store indicates.",
+      "refused": "Return declined.",
+      "received": "The store has received the items.",
+      "refunded": "Refund made."
+    }
+  },
+  "statusLabels": {
+    "pending": "In progress",
+    "completed": "Completed",
+    "canceled": "Canceled",
+    "archived": "Archived",
+    "draft": "Draft",
+    "requires_action": "Action required",
+    "not_paid": "Not paid",
+    "awaiting": "Awaiting",
+    "authorized": "Authorized",
+    "partially_authorized": "Partly authorized",
+    "captured": "Paid",
+    "partially_captured": "Partly paid",
+    "refunded": "Refunded",
+    "partially_refunded": "Partly refunded",
+    "not_fulfilled": "Not shipped yet",
+    "partially_fulfilled": "Partly prepared",
+    "fulfilled": "Prepared",
+    "shipped": "Shipped",
+    "partially_shipped": "Partly shipped",
+    "delivered": "Delivered",
+    "partially_delivered": "Partly delivered"
   }
 }

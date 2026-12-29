@@ -447,5 +447,48 @@
     "registration": "Número de registro",
     "address": "Endereço",
     "contact": "Contato"
+  },
+  "returnRequest": {
+    "title": "Devolver artigos",
+    "intro": "Indique o número da encomenda e o email: receberá uma ligação para fazer o pedido.",
+    "number": "Número da encomenda",
+    "email": "Email da encomenda",
+    "receive": "Receber a ligação",
+    "sent": "Se houver uma encomenda correspondente, a ligação acaba de ser enviada para esse endereço.",
+    "choose": "Escolha os artigos da encomenda #{number} a devolver.",
+    "reason": "Motivo da devolução",
+    "send": "Enviar o pedido",
+    "error": "Não foi possível enviar o pedido. Tente novamente.",
+    "invalidLink": "Esta ligação já não é válida. Peça uma nova.",
+    "status": {
+      "requested": "O seu pedido foi enviado. A loja vai responder-lhe.",
+      "approved": "Devolução aceite. Envie os artigos conforme a loja indicar.",
+      "refused": "Devolução recusada.",
+      "received": "A loja recebeu os artigos.",
+      "refunded": "Reembolso efetuado."
+    }
+  },
+  "statusLabels": {
+    "pending": "Em curso",
+    "completed": "Concluída",
+    "canceled": "Cancelada",
+    "archived": "Arquivada",
+    "draft": "Rascunho",
+    "requires_action": "Ação necessária",
+    "not_paid": "Não paga",
+    "awaiting": "A aguardar",
+    "authorized": "Pagamento autorizado",
+    "partially_authorized": "Parcialmente autorizado",
+    "captured": "Paga",
+    "partially_captured": "Parcialmente paga",
+    "refunded": "Reembolsada",
+    "partially_refunded": "Parcialmente reembolsada",
+    "not_fulfilled": "Ainda não enviada",
+    "partially_fulfilled": "Parcialmente preparada",
+    "fulfilled": "Preparada",
+    "shipped": "Enviada",
+    "partially_shipped": "Parcialmente enviada",
+    "delivered": "Entregue",
+    "partially_delivered": "Parcialmente entregue"
   }
 }

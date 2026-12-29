@@ -1,3 +1,4 @@
+import { BuyerCart } from "@/components/BuyerCart"
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
@@ -136,6 +137,7 @@ export default async function LocaleLayout({
         >
           {(messages.nav as Record<string, string>).skipToContent}
         </a>
+        <BuyerCart />
         <Header
           name={config?.name ?? "White Shop"}
           logoUrl={config?.logoUrl}

@@ -6,6 +6,7 @@ import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
 import { hostName, shopUrl } from "../utils/tenancy"
 import { backendUrl } from "../utils/invite"
+import { unscopedIdentifier } from "../utils/buyer-accounts"
 
 async function storeSite(container: MedusaContainer, site?: string) {
   if (!site) return undefined
@@ -66,6 +67,9 @@ export default async function passwordResetHandler({
     return
   }
 
+  // The identifier names the store the account belongs to.
+  const email = unscopedIdentifier(data.entity_id)
+
   // The link returns to the store the buyer was on, only if it is one of ours.
   const site = await storeSite(container as any, data.metadata?.site)
   const siteUrl = (site ?? process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "")
@@ -73,7 +77,7 @@ export default async function passwordResetHandler({
   const locale = asked && /^(fr|en|de|es|pt)$/.test(asked) ? asked : (process.env.DEFAULT_LANGUAGE ?? "fr")
   const resetUrl = `${siteUrl}/${locale}/reset-password?token=${encodeURIComponent(
     data.token
-  )}&email=${encodeURIComponent(data.entity_id)}`
+  )}&email=${encodeURIComponent(email)}`
 
   const notificationModule = container.resolve(Modules.NOTIFICATION) as {
     createNotifications: (input: {
@@ -85,10 +89,10 @@ export default async function passwordResetHandler({
   }
 
   await notificationModule.createNotifications({
-    to: data.entity_id,
+    to: email,
     channel: "email",
     template: "password-reset",
-    data: { email: data.entity_id, reset_url: resetUrl, locale },
+    data: { email, reset_url: resetUrl, locale },
   })
 }
 

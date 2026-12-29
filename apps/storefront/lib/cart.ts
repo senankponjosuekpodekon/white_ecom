@@ -7,7 +7,7 @@ import { getRegionId } from "./regions";
 import { visitorCurrency } from "./currency";
 import type { Cart, CartAddress } from "./types";
 
-const CART_COOKIE = "cartId";
+export const CART_COOKIE = "cartId";
 
 async function getCartCookie() {
   return (await cookies()).get(CART_COOKIE)?.value;

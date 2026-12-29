@@ -29,7 +29,7 @@ export type Gateway = {
   create?: (keys: Keys, request: PaymentRequest, sandbox: boolean) => Promise<{ ref: string; url: string }>
   check: (keys: Keys, ref: string, expected: PaymentRequest, sandbox: boolean) => Promise<Receipt | null>
   /** Missing when refunds are made on the provider's own dashboard. */
-  refund?: (keys: Keys, transaction: string, amount: number, currency: string, sandbox: boolean) => Promise<void>
+  refund?: (keys: Keys, transaction: string, amount: number, currency: string, sandbox: boolean, key?: string) => Promise<void>
 }
 
 const ZERO_DECIMAL = new Set([
@@ -109,14 +109,14 @@ const stripe: Gateway = {
       s.amount_total >= stripeAmount(expected.amount, expected.currency)
     return ok ? { transaction: String(s.payment_intent) } : null
   },
-  async refund(keys, transaction, amount, currency) {
-    await call(
-      `${stripeUrl()}/refunds`,
-      stripeForm(keys, {
-        payment_intent: transaction,
-        amount: String(stripeAmount(amount, currency)),
-      })
-    )
+  async refund(keys, transaction, amount, currency, _sandbox, key) {
+    const request = stripeForm(keys, {
+      payment_intent: transaction,
+      amount: String(stripeAmount(amount, currency)),
+    })
+    // Asked twice with the same key, the provider refunds once.
+    if (key) (request.headers as Record<string, string>)["Idempotency-Key"] = key
+    await call(`${stripeUrl()}/refunds`, request)
   },
 }
 
@@ -188,13 +188,15 @@ const paypal: Gateway = {
       covers(Number(capture.amount.value), Number(paypalAmount(expected.amount, expected.currency)))
     return ok ? { transaction: String(capture.id) } : null
   },
-  async refund(keys, transaction, amount, currency, sandbox) {
+  async refund(keys, transaction, amount, currency, sandbox, key) {
     const token = await paypalToken(keys, sandbox)
+    const request = json(token, {
+      amount: { currency_code: currency.toUpperCase(), value: paypalAmount(amount, currency) },
+    })
+    if (key) (request.headers as Record<string, string>)["PayPal-Request-Id"] = key
     await call(
       `${paypalUrl(sandbox)}/v2/payments/captures/${encodeURIComponent(transaction)}/refund`,
-      json(token, {
-        amount: { currency_code: currency.toUpperCase(), value: paypalAmount(amount, currency) },
-      })
+      request
     )
   },
 }
