@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
@@ -310,10 +309,5 @@ const HomePage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Page d'accueil / Home page",
-  rank: 2,
-})
 
 export default HomePage

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { AiGenerateButton } from "../../../components/ai-generate-button"
 import { pick } from "../../../lib/i18n"
@@ -198,10 +197,5 @@ const SeoSettings = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "SEO",
-  rank: 6,
-})
 
 export default SeoSettings

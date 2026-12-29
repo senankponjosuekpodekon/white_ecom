@@ -381,7 +381,7 @@ const CSV = () => {
 }
 
 export const config = defineRouteConfig({
-  label: "Import / Export CSV",
+  label: "Import CSV",
   nested: "/products",
   rank: 8,
 })

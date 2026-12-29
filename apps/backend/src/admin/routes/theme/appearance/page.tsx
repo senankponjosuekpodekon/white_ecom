@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { LANGS, pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
 import { LANGUAGE_NAMES } from "../../../lib/use-shop-languages"
@@ -372,10 +371,5 @@ const inputStyle: React.CSSProperties = {
   border: "1px solid #e5e7eb",
   borderRadius: "6px",
 }
-
-export const config = defineRouteConfig({
-  label: "Apparence / Appearance",
-  rank: 1,
-})
 
 export default Onboarding

@@ -254,7 +254,7 @@ const Analytics = () => {
 
 export const config = defineRouteConfig({
   label: "Analyses / Analytics",
-  rank: 7,
+  rank: 4,
 })
 
 export default Analytics

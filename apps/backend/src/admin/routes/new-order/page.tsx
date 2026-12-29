@@ -145,6 +145,10 @@ const NewOrderPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Nouvelle commande / New order" })
+export const config = defineRouteConfig({
+  label: "Créer / New order",
+  nested: "/orders",
+  rank: 1,
+})
 
 export default NewOrderPage

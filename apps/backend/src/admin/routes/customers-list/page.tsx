@@ -41,6 +41,6 @@ const CustomersPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Mes clients / My customers" })
+export const config = defineRouteConfig({ label: "Mes clients / My customers", rank: 2 })
 
 export default CustomersPage

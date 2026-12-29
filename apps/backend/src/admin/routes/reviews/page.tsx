@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button, Badge } from "@medusajs/ui"
 import { pick } from "../../lib/i18n"
 import { useStoreLang } from "../../lib/use-store-lang"
@@ -178,10 +177,5 @@ const Reviews = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Avis clients / Reviews",
-  rank: 5,
-})
 
 export default Reviews

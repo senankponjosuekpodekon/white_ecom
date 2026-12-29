@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { pick } from "../../lib/i18n"
 import { useStoreLang } from "../../lib/use-store-lang"
 
@@ -356,10 +355,5 @@ const Pages = () => {
     </div>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Pages",
-  rank: 3,
-})
 
 export default Pages

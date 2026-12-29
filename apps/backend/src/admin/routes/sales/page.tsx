@@ -136,6 +136,10 @@ const SalesPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Soldes / Sales" })
+export const config = defineRouteConfig({
+  label: "Soldes / Sales",
+  nested: "/products",
+  rank: 3,
+})
 
 export default SalesPage

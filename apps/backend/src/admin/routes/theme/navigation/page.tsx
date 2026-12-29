@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button, Input, Label } from "@medusajs/ui"
 import { defaultContent } from "../../../../utils/default-content"
 import { pick } from "../../../lib/i18n"
@@ -187,10 +186,5 @@ const NavigationSettings = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Navigation",
-  rank: 5,
-})
 
 export default NavigationSettings

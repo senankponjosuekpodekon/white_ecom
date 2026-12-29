@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { Lang, pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
@@ -268,10 +267,5 @@ const AiAssistant = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Assistant IA / AI assistant",
-  rank: 8,
-})
 
 export default AiAssistant

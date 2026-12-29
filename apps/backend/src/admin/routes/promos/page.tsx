@@ -110,6 +110,10 @@ const PromosPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Codes promo / Discounts" })
+export const config = defineRouteConfig({
+  label: "Promos / Discounts",
+  nested: "/products",
+  rank: 4,
+})
 
 export default PromosPage

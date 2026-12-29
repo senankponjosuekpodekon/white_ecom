@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { pick } from "../../../lib/i18n"
 import { useStoreLang } from "../../../lib/use-store-lang"
@@ -288,10 +287,5 @@ const ProductPage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Page produit / Product page",
-  rank: 3,
-})
 
 export default ProductPage

@@ -26,6 +26,10 @@ const ExportsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Exports" })
+export const config = defineRouteConfig({
+  label: "Exports",
+  nested: "/orders",
+  rank: 4,
+})
 
 export default ExportsPage

@@ -105,6 +105,10 @@ const ReturnsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Retours / Returns" })
+export const config = defineRouteConfig({
+  label: "Retours / Returns",
+  nested: "/orders",
+  rank: 2,
+})
 
 export default ReturnsPage

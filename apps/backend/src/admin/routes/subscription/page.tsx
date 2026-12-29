@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Button, Container, Heading, Text } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { api, money, pick } from "../../lib/i18n"
@@ -53,7 +52,5 @@ const SubscriptionPage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({ label: "Abonnement / Subscription" })
 
 export default SubscriptionPage
