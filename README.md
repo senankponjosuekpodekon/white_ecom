@@ -150,9 +150,10 @@ chmod +x /root/apps/white-ecom/deploy-vps.sh
 ```
 
 Le script tire l’image GHCR, recrée seulement ce qui a changé, puis supprime les
-anciennes images backend du projet sans utiliser `docker image prune -a` (dangereux
-sur le VPS partagé). Variables d’adaptation possibles : `APP_DIR`, `COMPOSE_FILE`,
-`BACKEND_IMAGE`, `LOCAL_BACKEND_IMAGE`.
+anciennes images backend du projet sans utiliser de prune global (dangereux sur le
+VPS partagé). Il utilise `docker-compose.prod.yml` et `.env.production` par défaut.
+Variables d’adaptation possibles : `APP_DIR`, `COMPOSE_FILE`, `ENV_FILE`,
+`BACKEND_IMAGE`, `LOCAL_BACKEND_IMAGE` (`ENV_FILE=` désactive `--env-file`).
 
 5. Vérifier :
 
