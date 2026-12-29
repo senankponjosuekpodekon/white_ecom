@@ -140,7 +140,21 @@ cp .env.production.template .env.production
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d
 ```
 
-4. Vérifier :
+4. Activer la mise à jour automatique du backend sur le VPS :
+
+```bash
+cp scripts/deploy-vps.sh /root/apps/white-ecom/deploy-vps.sh
+chmod +x /root/apps/white-ecom/deploy-vps.sh
+# Cron à ajouter sur le VPS :
+# */5 * * * * /root/apps/white-ecom/deploy-vps.sh >> /var/log/white-ecom-deploy.log 2>&1
+```
+
+Le script tire l’image GHCR, recrée seulement ce qui a changé, puis supprime les
+anciennes images backend du projet sans utiliser `docker image prune -a` (dangereux
+sur le VPS partagé). Variables d’adaptation possibles : `APP_DIR`, `COMPOSE_FILE`,
+`BACKEND_IMAGE`, `LOCAL_BACKEND_IMAGE`.
+
+5. Vérifier :
 
 ```bash
 ./scripts/verify.sh
