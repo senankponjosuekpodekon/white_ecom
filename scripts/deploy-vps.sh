@@ -6,7 +6,7 @@ set -euo pipefail
 
 APP_DIR=${APP_DIR:-/root/apps/white-ecom}
 COMPOSE_FILE=${COMPOSE_FILE:-docker-compose.prod.yml}
-ENV_FILE=${ENV_FILE:-.env.production}
+ENV_FILE=${ENV_FILE-.env.production}
 REMOTE_IMAGE=${BACKEND_IMAGE:-ghcr.io/senankponjosuekpodekon/white_ecom-api:latest}
 LOCAL_IMAGE=${LOCAL_BACKEND_IMAGE:-white_ecom-backend:latest}
 LOCK_FILE=${LOCK_FILE:-$APP_DIR/.deploy.lock}
