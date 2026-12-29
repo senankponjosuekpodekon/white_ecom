@@ -120,8 +120,9 @@ npm run build
 npm run test
 docker compose build
 
-# Ou via CI/CD : push sur main, dev ou tag v*. Les images backend/storefront
-# sont publiées sur GHCR ; le VPS de production utilise l'image backend GHCR.
+# Ou via CI/CD : push sur dev ou tag v*. Les images backend/storefront sont
+# publiées sur GHCR ; le backend est aussi publié sous l'ancien nom
+# ghcr.io/<owner>/white_ecom-api utilisé par le cron du VPS de production.
 # Pour déclencher automatiquement le déploiement Vercel du storefront,
 # ajouter le secret GitHub VERCEL_DEPLOY_HOOK.
 ```
@@ -139,7 +140,22 @@ cp .env.production.template .env.production
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d
 ```
 
-4. Vérifier :
+4. Activer la mise à jour automatique du backend sur le VPS :
+
+```bash
+cp scripts/deploy-vps.sh /root/apps/white-ecom/deploy-vps.sh
+chmod +x /root/apps/white-ecom/deploy-vps.sh
+# Cron à ajouter sur le VPS :
+# */5 * * * * /root/apps/white-ecom/deploy-vps.sh >> /var/log/white-ecom-deploy.log 2>&1
+```
+
+Le script tire l’image GHCR, recrée seulement ce qui a changé, puis supprime les
+anciennes images backend du projet sans utiliser de prune global (dangereux sur le
+VPS partagé). Il utilise `docker-compose.prod.yml` et `.env.production` par défaut.
+Variables d’adaptation possibles : `APP_DIR`, `COMPOSE_FILE`, `ENV_FILE`,
+`BACKEND_IMAGE`, `LOCAL_BACKEND_IMAGE` (`ENV_FILE=` désactive `--env-file`).
+
+5. Vérifier :
 
 ```bash
 ./scripts/verify.sh
