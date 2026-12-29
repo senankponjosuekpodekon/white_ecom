@@ -49,6 +49,20 @@ async function activeTenantGuard(
   next()
 }
 
+// A cart's metadata becomes the order's: what the platform writes there about
+// the payment is never taken from the buyer.
+function noReservedCartMetadata(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  for (const body of [req.body, req.validatedBody]) {
+    const metadata = (body as { metadata?: Record<string, unknown> } | undefined)?.metadata
+    if (metadata) delete metadata.payment
+  }
+  next()
+}
+
+function notOffered(_req: MedusaRequest, res: MedusaResponse) {
+  res.status(404).json({ message: "Not found" })
+}
+
 // --- Merchant scoping -------------------------------------------------------
 // A "merchant" is an admin user bound to a tenant via user metadata
 // client_id. Every /admin/* request of such a user is scoped to the tenant's
@@ -517,6 +531,20 @@ export default defineMiddlewares({
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 10, prefix: "auth" }),
       ],
+    },
+    {
+      method: "POST",
+      matcher: "/store/carts*",
+      middlewares: [noReservedCartMetadata],
+    },
+    // Core routes the stores do not use.
+    {
+      matcher: "/store/orders/:id/transfer*",
+      middlewares: [notOffered],
+    },
+    {
+      matcher: "/store/returns*",
+      middlewares: [notOffered],
     },
     {
       matcher: "/activate",
