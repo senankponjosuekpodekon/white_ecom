@@ -13,7 +13,7 @@ import {
 } from "../../../utils/buyer-accounts"
 
 const linkAccountWorkflow = createWorkflow(
-  "link-buyer-account",
+  "link-account",
   (input: { authIdentityId: string; customerId: string }) => {
     setAuthAppMetadataStep({
       authIdentityId: input.authIdentityId,
