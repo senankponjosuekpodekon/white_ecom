@@ -52,7 +52,12 @@ done
 for old_id in "$previous_remote_id" "$previous_local_id"; do
   [ -z "$old_id" ] && continue
   [ "$old_id" = "$current_id" ] && continue
-  docker image rm "$old_id" >/dev/null 2>&1 || true
+  # A pinned client tag may still point at the previous image. Only remove the
+  # image once moving our deployment tags has left it completely untagged.
+  tag_count=$(docker image inspect "$old_id" --format '{{len .RepoTags}}' 2>/dev/null || echo unknown)
+  if [ "$tag_count" = "0" ]; then
+    docker image rm "$old_id" >/dev/null 2>&1 || true
+  fi
 done
 
 echo "[$(date -Is)] deployment finished"
