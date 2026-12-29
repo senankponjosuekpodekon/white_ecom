@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, Textarea, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { api, money, pick } from "../../lib/i18n"
@@ -139,7 +138,5 @@ const PaymentsPage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({ label: "Paiements / Payments" })
 
 export default PaymentsPage

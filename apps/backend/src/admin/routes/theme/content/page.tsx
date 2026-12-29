@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import { defaultContent } from "../../../../utils/default-content"
 import { AiGenerateButton } from "../../../components/ai-generate-button"
@@ -444,10 +443,5 @@ const ContentEditor = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Contenu / Content",
-  rank: 4,
-})
 
 export default ContentEditor

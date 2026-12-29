@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { medusaClientAuth } from "@/lib/medusa-client"
+import { releaseCartOnLogout } from "@/lib/actions/buyer-cart"
 import { formatPrice } from "@/lib/format"
 import { AddressBook, type CustomerAddress } from "@/components/AddressBook"
 import type { Locale } from "@/i18n"
@@ -27,6 +28,7 @@ type OrderRow = {
 
 export function AccountPanel({ locale }: { locale: Locale }) {
   const t = useTranslations("account")
+  const labels = useTranslations("statusLabels")
   const router = useRouter()
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [orders, setOrders] = useState<OrderRow[]>([])
@@ -49,6 +51,7 @@ export function AccountPanel({ locale }: { locale: Locale }) {
   }, [])
 
   const handleLogout = async () => {
+    await releaseCartOnLogout()
     await medusaClientAuth.auth.logout()
     router.push(`/${locale}/login`)
   }
@@ -124,7 +127,7 @@ export function AccountPanel({ locale }: { locale: Locale }) {
                       : "-"}
                   </td>
                   <td className="px-4 py-3 text-[var(--color-muted)]">
-                    {order.status}
+                    {labels.has(order.status) ? labels(order.status) : order.status}
                   </td>
                   <td className="px-4 py-3 text-[var(--color-foreground)]">
                     {formatPrice(order.total, order.currency_code)}

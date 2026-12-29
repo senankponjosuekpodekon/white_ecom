@@ -45,7 +45,7 @@ type Region = {
 // One region per currency, open to every country: Medusa refuses an order whose
 // country is outside the region's list, and a buyer pays in any currency from
 // anywhere the store delivers. The store's delivery zones decide where that is.
-async function ensureRegion(container: MedusaContainer, currency: string): Promise<void> {
+export async function ensureRegion(container: MedusaContainer, currency: string): Promise<string> {
   const regionModule = container.resolve(Modules.REGION) as any
   const regions = (await regionModule.listRegions(
     {},
@@ -55,10 +55,10 @@ async function ensureRegion(container: MedusaContainer, currency: string): Promi
 
   if (sameCurrency) {
     if (sameCurrency.countries?.length) await openRegion(container, sameCurrency.id)
-    return
+    return sameCurrency.id
   }
 
-  await createRegionsWorkflow(container).run({
+  const { result: created } = await createRegionsWorkflow(container).run({
     input: {
       regions: [
         {
@@ -72,6 +72,7 @@ async function ensureRegion(container: MedusaContainer, currency: string): Promi
       ],
     },
   })
+  return created[0].id
 }
 
 export async function openRegion(container: MedusaContainer, id: string) {

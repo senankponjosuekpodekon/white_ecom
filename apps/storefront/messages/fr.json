@@ -447,5 +447,48 @@
     "registration": "Immatriculation",
     "address": "Adresse",
     "contact": "Contact"
+  },
+  "returnRequest": {
+    "title": "Retourner des articles",
+    "intro": "Indiquez votre numéro de commande et votre email : vous recevrez un lien pour faire la demande.",
+    "number": "Numéro de commande",
+    "email": "Email de la commande",
+    "receive": "Recevoir le lien",
+    "sent": "Si une commande correspond, le lien vient d'être envoyé à cette adresse.",
+    "choose": "Choisissez les articles de la commande #{number} à retourner.",
+    "reason": "Motif du retour",
+    "send": "Envoyer la demande",
+    "error": "La demande n'a pas pu être envoyée. Réessayez.",
+    "invalidLink": "Ce lien n'est plus valable. Demandez-en un nouveau.",
+    "status": {
+      "requested": "Votre demande est envoyée. La boutique va vous répondre.",
+      "approved": "Retour accepté. Renvoyez les articles selon les indications de la boutique.",
+      "refused": "Retour refusé.",
+      "received": "Articles bien reçus par la boutique.",
+      "refunded": "Remboursement effectué."
+    }
+  },
+  "statusLabels": {
+    "pending": "En cours",
+    "completed": "Terminée",
+    "canceled": "Annulée",
+    "archived": "Archivée",
+    "draft": "Brouillon",
+    "requires_action": "Action requise",
+    "not_paid": "Non payée",
+    "awaiting": "En attente",
+    "authorized": "Paiement autorisé",
+    "partially_authorized": "Partiellement autorisé",
+    "captured": "Payée",
+    "partially_captured": "Partiellement payée",
+    "refunded": "Remboursée",
+    "partially_refunded": "Partiellement remboursée",
+    "not_fulfilled": "Pas encore expédiée",
+    "partially_fulfilled": "Partiellement préparée",
+    "fulfilled": "Préparée",
+    "shipped": "Expédiée",
+    "partially_shipped": "Partiellement expédiée",
+    "delivered": "Livrée",
+    "partially_delivered": "Partiellement livrée"
   }
 }

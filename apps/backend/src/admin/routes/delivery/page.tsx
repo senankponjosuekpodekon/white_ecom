@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { pick } from "../../lib/i18n"
@@ -106,7 +105,5 @@ const DeliveryPage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({ label: "Livraison et taxes / Delivery and taxes" })
 
 export default DeliveryPage

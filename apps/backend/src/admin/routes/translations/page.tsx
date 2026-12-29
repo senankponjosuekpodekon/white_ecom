@@ -1,4 +1,3 @@
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Button, Container, Heading, Input, Text, Textarea, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { pick } from "../../lib/i18n"
@@ -113,7 +112,5 @@ const TranslationsPage = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({ label: "Traductions / Translations" })
 
 export default TranslationsPage

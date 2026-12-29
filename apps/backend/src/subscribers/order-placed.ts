@@ -6,6 +6,7 @@ import type ClientModuleService from "../modules/client/service"
 import type { ClientRecord } from "../utils/client-resolver"
 import { backendUrl } from "../utils/invite"
 import { payableOrder, resultUrl } from "../utils/order-pay"
+import { claimOrderCustomer } from "../utils/buyer-accounts"
 import { orderLanguage } from "../utils/order-language"
 
 // The store owner must learn about a sale without watching the admin.
@@ -95,6 +96,11 @@ export default async function orderPlacedHandler({
     relations: ["items"],
   })
 
+  await claimOrderCustomer(container, data.id).catch((error: Error) =>
+    container
+      .resolve(ContainerRegistrationKeys.LOGGER)
+      .warn(`[order-placed] buyer account not set: ${error.message}`)
+  )
   await alertMerchant(container, data.id)
   const tax = await storeTax(container, data.id)
 

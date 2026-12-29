@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Container, Heading, Text, Button } from "@medusajs/ui"
 import type { MinimogSection } from "../../../utils/default-content"
 import { pick } from "../../lib/i18n"
@@ -238,10 +237,5 @@ const ThemeEditor = () => {
     </Container>
   )
 }
-
-export const config = defineRouteConfig({
-  label: "Thème / Theme",
-  rank: 4,
-})
 
 export default ThemeEditor
