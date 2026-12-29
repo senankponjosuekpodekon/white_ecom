@@ -14,6 +14,7 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   BACKEND_IMAGE: ghcr.io/${{ github.repository }}/backend
+  LEGACY_BACKEND_IMAGE: ghcr.io/${{ github.repository }}-api
   STOREFRONT_IMAGE: ghcr.io/${{ github.repository }}/storefront
 
 jobs:
@@ -61,7 +62,7 @@ jobs:
         id: imagetags
         run: |
           if [ "${{ github.ref_name }}" = "dev" ]; then
-            echo "backend=${{ env.BACKEND_IMAGE }}:dev,${{ env.BACKEND_IMAGE }}:latest" >> "$GITHUB_OUTPUT"
+            echo "backend=${{ env.BACKEND_IMAGE }}:dev,${{ env.BACKEND_IMAGE }}:latest,${{ env.LEGACY_BACKEND_IMAGE }}:latest" >> "$GITHUB_OUTPUT"
             echo "storefront=${{ env.STOREFRONT_IMAGE }}:dev,${{ env.STOREFRONT_IMAGE }}:latest" >> "$GITHUB_OUTPUT"
           else
             echo "backend=${{ env.BACKEND_IMAGE }}:${{ github.ref_name }}" >> "$GITHUB_OUTPUT"

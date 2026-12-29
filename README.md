@@ -120,8 +120,9 @@ npm run build
 npm run test
 docker compose build
 
-# Ou via CI/CD : push sur main, dev ou tag v*. Les images backend/storefront
-# sont publiées sur GHCR ; le VPS de production utilise l'image backend GHCR.
+# Ou via CI/CD : push sur dev ou tag v*. Les images backend/storefront sont
+# publiées sur GHCR ; le backend est aussi publié sous l'ancien nom
+# ghcr.io/<owner>/white_ecom-api utilisé par le cron du VPS de production.
 # Pour déclencher automatiquement le déploiement Vercel du storefront,
 # ajouter le secret GitHub VERCEL_DEPLOY_HOOK.
 ```
