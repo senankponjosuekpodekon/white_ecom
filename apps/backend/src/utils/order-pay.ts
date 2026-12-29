@@ -17,7 +17,7 @@ export type OrderPayment = {
   /** The provider's identifier of the money received, for refunds. */
   paid?: { method: MethodId; transaction?: string; at: string }
   /** Money already sent back by the provider and not yet written in the books. */
-  sent?: { payment_id: string; amount: number } | null
+  sent?: { payment_id: string; amount: number; operation?: string } | null
 }
 
 export type PayableOrder = {
@@ -122,11 +122,12 @@ export async function markOrderPaid(
     async () => {
       const order = await payableOrder(container, orderId)
       if (!order) return false
-      if (isPaid(order)) return true
       // The proof is stored first: a failed capture must not ask for money twice.
-      await saveOrderPayment(container, order, {
-        paid: { method, transaction, at: new Date().toISOString() },
-      })
+      if (!order.payment.paid) {
+        await saveOrderPayment(container, order, {
+          paid: { method, transaction, at: new Date().toISOString() },
+        })
+      }
       for (const payment of order.paymentIds.filter((p) => !p.captured)) {
         await capturePaymentWorkflow(container).run({ input: { payment_id: payment.id } })
       }
@@ -144,8 +145,9 @@ export async function refundOrder(
   container: MedusaContainer,
   orderId: string,
   manual: boolean,
-  part?: number
-): Promise<"done" | "not-paid" | "manual-required"> {
+  part?: number,
+  operation?: string
+): Promise<"done" | "not-paid" | "manual-required" | "amount"> {
   const locking = container.resolve(Modules.LOCKING) as any
   return locking.execute(
     `order-pay:${orderId}`,
@@ -158,7 +160,11 @@ export async function refundOrder(
       )
       if (!order || !payment) return "not-paid"
       const left = payment.captured - payment.refunded
-      const amount = pending?.amount ?? (part ? Math.min(part, left) : left)
+      const requested = part ?? left
+      if (!pending && requested - left > 0.000001) return "amount"
+      const amount = pending?.amount ?? requested
+      const refundOperation = pending?.operation ?? operation ?? (part ? `return-${orderId}` : `full-${orderId}`)
+      const idempotencyKey = `refund-${payment.id}-${refundOperation}`
       const paid = order.payment.paid
       const gateway = paid && paid.method in GATEWAYS ? GATEWAYS[paid.method as GatewayId] : undefined
       if (!manual && !pending) {
@@ -176,12 +182,14 @@ export async function refundOrder(
           amount,
           order.currency,
           !!settings.online?.[gateway.id]?.sandbox,
-          `refund-${order.id}-${Math.round(payment.refunded * 100)}-${Math.round(amount * 100)}`
+          idempotencyKey
         )
-        await saveOrderPayment(container, order, { sent: { payment_id: payment.id, amount } })
+        await saveOrderPayment(container, order, {
+          sent: { payment_id: payment.id, amount, operation: refundOperation },
+        })
       }
       await refundPaymentWorkflow(container).run({
-        input: { payment_id: payment.id, amount },
+        input: { payment_id: payment.id, amount, idempotency_key: idempotencyKey },
       })
       if (order.payment.sent) await saveOrderPayment(container, order, { sent: null })
       return "done"

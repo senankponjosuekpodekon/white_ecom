@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { medusaClientAuth } from "@/lib/medusa-client"
+import { releaseCartOnLogout } from "@/lib/actions/buyer-cart"
 import { formatPrice } from "@/lib/format"
 import { AddressBook, type CustomerAddress } from "@/components/AddressBook"
 import type { Locale } from "@/i18n"
@@ -50,6 +51,7 @@ export function AccountPanel({ locale }: { locale: Locale }) {
   }, [])
 
   const handleLogout = async () => {
+    await releaseCartOnLogout()
     await medusaClientAuth.auth.logout()
     router.push(`/${locale}/login`)
   }

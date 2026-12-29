@@ -1,6 +1,6 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Button, Container, Heading, Input, Text, toast } from "@medusajs/ui"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { api, money, pick } from "../../lib/i18n"
 
 const TEXT = {
@@ -27,6 +27,7 @@ const NewOrderPage = () => {
   const [payment, setPayment] = useState<"cod" | "transfer" | "paid">("cod")
   const [busy, setBusy] = useState(false)
   const [created, setCreated] = useState<{ id: string; display_id?: number } | null>(null)
+  const operation = useRef("")
 
   useEffect(() => {
     api("/admin/shop-orders").then((res) => {
@@ -64,19 +65,23 @@ const NewOrderPage = () => {
       return toast.error(t.missing)
     }
     setBusy(true)
+    if (!operation.current) {
+      operation.current = globalThis.crypto?.randomUUID?.() ?? `manual-${Date.now()}-${Math.random()}`
+    }
     const res = await api("/admin/shop-orders", {
       ...buyer,
       country_code: country,
       currency,
       payment,
+      operation_id: operation.current,
       items: lines.map((l) => {
         const variant = variants.find((v) => v.id === l.variant_id)!
         const price = Number(l.unit_price)
         return {
           variant_id: l.variant_id,
           quantity: l.quantity,
-          // Only a changed price is sent: the normal one follows the catalog.
-          ...(l.unit_price !== "" && price !== listed(variant) ? { unit_price: price } : {}),
+          // The price shown to the merchant is the price agreed with the buyer.
+          ...(l.unit_price !== "" ? { unit_price: price } : {}),
         }
       }),
     })
@@ -86,6 +91,7 @@ const NewOrderPage = () => {
       return toast.error(error === "stock" ? t.stock : error === "country" ? t.nocountry : t.failed)
     }
     setCreated(res.data.order)
+    operation.current = ""
     setLines([])
     setBuyer(empty)
   }

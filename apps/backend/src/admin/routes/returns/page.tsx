@@ -22,6 +22,7 @@ type Row = {
   reason: string
   value: number
   refunded?: number
+  restocked?: boolean
 }
 
 const ACTIONS: Record<Status, ("approve" | "refuse" | "receive" | "refund" | "refund-manual")[]> = {
@@ -36,7 +37,7 @@ const Card = ({ row, lang, t, reload }: { row: Row; lang: string; t: (typeof TEX
   const [note, setNote] = useState("")
   const [amount, setAmount] = useState(String(row.value))
   const [busy, setBusy] = useState(false)
-  const actions = ACTIONS[row.status]
+  const actions = row.status === "refunded" && !row.restocked ? ["receive" as const] : ACTIONS[row.status]
   const run = async (action: (typeof actions)[number]) => {
     setBusy(true)
     const refund = action.startsWith("refund")

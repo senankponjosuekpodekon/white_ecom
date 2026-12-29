@@ -20,3 +20,11 @@ export async function attachCartToBuyer(token: string): Promise<void> {
     // An expired session or a finished basket changes nothing.
   }
 }
+
+// Logging out starts the next visitor with a new basket: a basket tied to the
+// former buyer must never be reused as a guest basket on a shared computer.
+export async function releaseCartOnLogout(): Promise<void> {
+  (await cookies()).delete(CART_COOKIE)
+  revalidatePath("/")
+  revalidatePath("/cart")
+}

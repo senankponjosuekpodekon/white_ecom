@@ -19,6 +19,7 @@ export type ReturnRecord = {
   updated_at: string
   note?: string
   refunded?: number
+  received?: boolean
   restocked?: boolean
 }
 
@@ -189,7 +190,7 @@ export type ReturnAction = "approve" | "refuse" | "receive" | "refund" | "refund
 const FROM: Record<ReturnAction, ReturnStatus[]> = {
   approve: ["requested"],
   refuse: ["requested", "approved"],
-  receive: ["approved"],
+  receive: ["approved", "refunded"],
   refund: ["approved", "received"],
   "refund-manual": ["approved", "received"],
 }
@@ -205,19 +206,22 @@ export async function decideReturn(
     const order = await returnableOrder(container, orderId)
     if (!order?.return || order.channel !== client.sales_channel_id) return "unknown"
     if (!FROM[action].includes(order.return.status)) return "state"
+    if ((action === "refund" || action === "refund-manual") && order.return.refunded) return "state"
+    if (action === "receive" && (order.return.received || order.return.restocked)) return "state"
     const record: ReturnRecord = { ...order.return, updated_at: new Date().toISOString() }
     if (input.note) record.note = input.note
     let money: string | undefined
     if (action === "approve") record.status = "approved"
     else if (action === "refuse") record.status = "refused"
     else if (action === "receive") {
-      record.status = "received"
+      record.received = true
+      if (!record.refunded) record.status = "received"
       const location = (client.config as { stock_location_id?: string } | undefined)?.stock_location_id
       record.restocked = location ? await restock(container, order, location) : false
     } else {
       const amount = input.amount ?? record.value
       if (!(amount > 0) || amount > order.total) return "amount"
-      const result = await refundOrder(container, orderId, action === "refund-manual", amount)
+      const result = await refundOrder(container, orderId, action === "refund-manual", amount, `return-${orderId}`)
       if (result !== "done") return result
       record.status = "refunded"
       record.refunded = amount
@@ -232,7 +236,7 @@ export async function decideReturn(
       locale,
       store: client.name,
       number: order.displayId,
-      status: record.status,
+      status: action === "receive" ? "received" : record.status,
       note: input.note,
       amount: money,
     })

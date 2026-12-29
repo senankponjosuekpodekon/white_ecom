@@ -28,6 +28,17 @@ export type ManualOrder = {
   country_code: string
   currency: string
   payment: "cod" | "transfer" | "paid"
+  /** Stable identifier of one form submission, so a retry resumes the same sale. */
+  operation_id?: string
+}
+
+async function existingOrder(container: MedusaContainer, channel: string, operation: string) {
+  const orders = container.resolve(Modules.ORDER) as any
+  const [order] = await orders.listOrders(
+    { sales_channel_id: channel, metadata: { manual_operation: operation } },
+    { select: ["id"], take: 1 }
+  )
+  return order?.id as string | undefined
 }
 
 export async function createManualOrder(
@@ -54,56 +65,76 @@ export async function createManualOrder(
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Product outside your store")
   }
 
-  const region = await ensureRegion(container, input.currency)
-  const address = {
-    first_name: input.first_name,
-    last_name: input.last_name ?? "",
-    phone: input.phone ?? "",
-    address_1: input.address_1,
-    city: input.city,
-    postal_code: input.postal_code ?? "",
-    country_code: input.country_code.toLowerCase(),
-  }
-  const { result: cart } = await createCartWorkflow(container).run({
-    input: {
-      region_id: region,
-      sales_channel_id: channel,
-      currency_code: input.currency,
-      ...(input.email ? { email: input.email } : {}),
-      shipping_address: address,
-      items: input.items.map((item) => ({
-        variant_id: item.variant_id,
-        quantity: item.quantity,
-        ...(item.unit_price !== undefined ? { unit_price: item.unit_price } : {}),
-      })),
-      metadata: { source: "manual", locale: config.defaultLanguage ?? "en" },
-    } as any,
-  })
+  const createOrder = async () => {
+    const region = await ensureRegion(container, input.currency)
+    const address = {
+      first_name: input.first_name,
+      last_name: input.last_name ?? "",
+      phone: input.phone ?? "",
+      address_1: input.address_1,
+      city: input.city,
+      postal_code: input.postal_code ?? "",
+      country_code: input.country_code.toLowerCase(),
+    }
+    const { result: cart } = await createCartWorkflow(container).run({
+      input: {
+        region_id: region,
+        sales_channel_id: channel,
+        currency_code: input.currency,
+        ...(input.email ? { email: input.email } : {}),
+        shipping_address: address,
+        items: input.items.map((item) => ({
+          variant_id: item.variant_id,
+          quantity: item.quantity,
+          ...(item.unit_price !== undefined ? { unit_price: item.unit_price } : {}),
+        })),
+        metadata: {
+          source: "manual",
+          locale: config.defaultLanguage ?? "en",
+          ...(input.operation_id ? { manual_operation: input.operation_id } : {}),
+        },
+      } as any,
+    })
 
-  const { result: options } = await listShippingOptionsForCartWorkflow(container).run({
-    input: { cart_id: cart.id },
-  })
-  const mine = [config.shipping_option_id, config.international_option_id].filter(Boolean)
-  const option = (options as any[]).find((o) => mine.includes(o.id))
-  if (!option) {
-    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "No delivery to this country")
+    const { result: options } = await listShippingOptionsForCartWorkflow(container).run({
+      input: { cart_id: cart.id },
+    })
+    const mine = [config.shipping_option_id, config.international_option_id].filter(Boolean)
+    const option = (options as any[]).find((o) => mine.includes(o.id))
+    if (!option) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "No delivery to this country")
+    }
+    await addShippingMethodToCartWorkflow(container).run({
+      input: { cart_id: cart.id, options: [{ id: option.id }] },
+    })
+    const { result: collection } = await createPaymentCollectionForCartWorkflow(container).run({
+      input: { cart_id: cart.id },
+    })
+    await createPaymentSessionsWorkflow(container).run({
+      input: { payment_collection_id: collection.id, provider_id: "pp_system_default" },
+    })
+    const { result } = await completeCartWorkflow(container).run({ input: { id: cart.id } })
+    return result.id as string
   }
-  await addShippingMethodToCartWorkflow(container).run({
-    input: { cart_id: cart.id, options: [{ id: option.id }] },
-  })
-  const { result: collection } = await createPaymentCollectionForCartWorkflow(container).run({
-    input: { cart_id: cart.id },
-  })
-  await createPaymentSessionsWorkflow(container).run({
-    input: { payment_collection_id: collection.id, provider_id: "pp_system_default" },
-  })
-  const { result } = await completeCartWorkflow(container).run({ input: { id: cart.id } })
 
-  const order = await payableOrder(container, result.id)
-  if (order) {
-    const method = input.payment === "cod" ? "cod" : "transfer"
-    await saveOrderPayment(container, order, { method })
-    if (input.payment === "paid") await markOrderPaid(container, order.id, method)
+  const recordPayment = async (orderId: string) => {
+    const order = await payableOrder(container, orderId)
+    if (order) {
+      const method = input.payment === "transfer" ? "transfer" : "cod"
+      await saveOrderPayment(container, order, { method })
+      if (input.payment === "paid") await markOrderPaid(container, order.id, method)
+    }
+    const saved = await payableOrder(container, orderId)
+    return { id: orderId, display_id: saved?.displayId }
   }
-  return { id: result.id, display_id: order?.displayId }
+
+  const createAndRecord = async () => recordPayment(await createOrder())
+  if (!input.operation_id) return createAndRecord()
+
+  const locking = container.resolve(Modules.LOCKING) as any
+  return locking.execute(
+    `manual-order:${client.id}:${input.operation_id}`,
+    async () => recordPayment((await existingOrder(container, channel, input.operation_id!)) ?? (await createOrder())),
+    { timeout: 30 }
+  )
 }

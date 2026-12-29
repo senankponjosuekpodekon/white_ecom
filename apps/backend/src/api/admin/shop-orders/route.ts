@@ -28,6 +28,7 @@ const schema = z.object({
   country_code: z.string().regex(/^[A-Za-z]{2}$/),
   currency: z.string().regex(/^[a-z]{3}$/),
   payment: z.enum(["cod", "transfer", "paid"]),
+  operation_id: z.string().trim().min(8).max(100).optional(),
 })
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
