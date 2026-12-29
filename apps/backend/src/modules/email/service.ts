@@ -9,6 +9,7 @@ import type {
 import type { Logger } from "@medusajs/framework/types"
 import { orderText } from "./order-emails"
 import { escapeHtml, platformEmail } from "./platform-emails"
+import { RETURN_TEMPLATES, returnEmail } from "./return-emails"
 
 type Options = {
   apiKey?: string
@@ -70,6 +71,7 @@ function buildEmail(
 ): { subject: string; html: string } {
   const platform = platformEmail(template, data)
   if (platform) return platform
+  if (RETURN_TEMPLATES.includes(template)) return returnEmail(template, data ?? {})
   const order = (data?.order ?? {}) as { display_id?: number | string; locale?: string }
   const t = orderText(order.locale ?? data?.locale)
   switch (template) {

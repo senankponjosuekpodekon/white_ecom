@@ -447,5 +447,48 @@
     "registration": "Registernummer",
     "address": "Anschrift",
     "contact": "Kontakt"
+  },
+  "returnRequest": {
+    "title": "Artikel zurücksenden",
+    "intro": "Geben Sie Bestellnummer und E-Mail an: Sie erhalten einen Link für Ihre Anfrage.",
+    "number": "Bestellnummer",
+    "email": "E-Mail der Bestellung",
+    "receive": "Link erhalten",
+    "sent": "Wenn eine Bestellung passt, wurde der Link soeben an diese Adresse gesendet.",
+    "choose": "Wählen Sie die Artikel der Bestellung #{number}, die Sie zurücksenden möchten.",
+    "reason": "Grund der Rücksendung",
+    "send": "Anfrage senden",
+    "error": "Die Anfrage konnte nicht gesendet werden. Bitte erneut versuchen.",
+    "invalidLink": "Dieser Link ist nicht mehr gültig. Fordern Sie einen neuen an.",
+    "status": {
+      "requested": "Ihre Anfrage wurde gesendet. Der Shop antwortet Ihnen.",
+      "approved": "Rücksendung genehmigt. Senden Sie die Artikel nach Angaben des Shops zurück.",
+      "refused": "Rücksendung abgelehnt.",
+      "received": "Der Shop hat die Artikel erhalten.",
+      "refunded": "Erstattung veranlasst."
+    }
+  },
+  "statusLabels": {
+    "pending": "In Bearbeitung",
+    "completed": "Abgeschlossen",
+    "canceled": "Storniert",
+    "archived": "Archiviert",
+    "draft": "Entwurf",
+    "requires_action": "Aktion erforderlich",
+    "not_paid": "Nicht bezahlt",
+    "awaiting": "Ausstehend",
+    "authorized": "Zahlung autorisiert",
+    "partially_authorized": "Teilweise autorisiert",
+    "captured": "Bezahlt",
+    "partially_captured": "Teilweise bezahlt",
+    "refunded": "Erstattet",
+    "partially_refunded": "Teilweise erstattet",
+    "not_fulfilled": "Noch nicht versendet",
+    "partially_fulfilled": "Teilweise vorbereitet",
+    "fulfilled": "Vorbereitet",
+    "shipped": "Versendet",
+    "partially_shipped": "Teilweise versendet",
+    "delivered": "Zugestellt",
+    "partially_delivered": "Teilweise zugestellt"
   }
 }

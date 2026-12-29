@@ -16,6 +16,8 @@ export type OrderPayment = {
   attempts?: Attempt[]
   /** The provider's identifier of the money received, for refunds. */
   paid?: { method: MethodId; transaction?: string; at: string }
+  /** Money already sent back by the provider and not yet written in the books. */
+  sent?: { payment_id: string; amount: number } | null
 }
 
 export type PayableOrder = {
@@ -76,15 +78,35 @@ export async function payableOrder(
 
 export const isPaid = (order: PayableOrder) => order.captured > 0 || !!order.payment.paid
 
+/** Every write to an order's metadata goes through here, one at a time. */
+export async function patchOrderMetadata(
+  container: MedusaContainer,
+  orderId: string,
+  change: (metadata: Record<string, any>) => Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  const locking = container.resolve(Modules.LOCKING) as any
+  return locking.execute(
+    `order-meta:${orderId}`,
+    async () => {
+      const orders = container.resolve(Modules.ORDER) as any
+      const current = await orders.retrieveOrder(orderId, { select: ["id", "metadata"] })
+      const metadata = { ...current.metadata, ...change(current.metadata ?? {}) }
+      await orders.updateOrders(orderId, { metadata })
+      return metadata
+    },
+    { timeout: 30 }
+  )
+}
+
 export async function saveOrderPayment(
   container: MedusaContainer,
   order: PayableOrder,
   patch: Partial<OrderPayment>
 ) {
-  order.payment = { ...order.payment, ...patch }
-  order.metadata = { ...order.metadata, payment: order.payment }
-  const orders = container.resolve(Modules.ORDER) as any
-  await orders.updateOrders(order.id, { metadata: order.metadata })
+  order.metadata = await patchOrderMetadata(container, order.id, (metadata) => ({
+    payment: { ...metadata.payment, ...patch },
+  }))
+  order.payment = order.metadata.payment as OrderPayment
 }
 
 /** Records the money as received. Safe to call twice. */
@@ -121,34 +143,47 @@ export async function markOrderPaid(
 export async function refundOrder(
   container: MedusaContainer,
   orderId: string,
-  manual: boolean
+  manual: boolean,
+  part?: number
 ): Promise<"done" | "not-paid" | "manual-required"> {
   const locking = container.resolve(Modules.LOCKING) as any
   return locking.execute(
     `order-pay:${orderId}`,
     async () => {
       const order = await payableOrder(container, orderId)
-      const payment = order?.paymentIds.find((p) => p.captured > p.refunded)
+      // A refund the provider already made is only written down, never resent.
+      const pending = order?.payment.sent
+      const payment = order?.paymentIds.find((p) =>
+        pending ? p.id === pending.payment_id : p.captured > p.refunded
+      )
       if (!order || !payment) return "not-paid"
-      const amount = payment.captured - payment.refunded
+      const left = payment.captured - payment.refunded
+      const amount = pending?.amount ?? (part ? Math.min(part, left) : left)
       const paid = order.payment.paid
       const gateway = paid && paid.method in GATEWAYS ? GATEWAYS[paid.method as GatewayId] : undefined
-      if (!manual) {
+      if (!manual && !pending) {
         if (!gateway?.refund || !paid?.transaction) return "manual-required"
         const { settings, keys } = await paymentSettings(container, order.client.id)
         const own = keys[gateway.id]
         if (!own) return "manual-required"
+        // These providers only give a whole payment back.
+        if (amount < payment.captured && (gateway.id === "kkiapay" || gateway.id === "fedapay")) {
+          return "manual-required"
+        }
         await gateway.refund(
           own,
           paid.transaction,
           amount,
           order.currency,
-          !!settings.online?.[gateway.id]?.sandbox
+          !!settings.online?.[gateway.id]?.sandbox,
+          `refund-${order.id}-${Math.round(payment.refunded * 100)}-${Math.round(amount * 100)}`
         )
+        await saveOrderPayment(container, order, { sent: { payment_id: payment.id, amount } })
       }
       await refundPaymentWorkflow(container).run({
         input: { payment_id: payment.id, amount },
       })
+      if (order.payment.sent) await saveOrderPayment(container, order, { sent: null })
       return "done"
     },
     { timeout: 30 }
@@ -158,7 +193,7 @@ export async function refundOrder(
 export const orderToken = (orderId: string) =>
   signThemeToken({ kind: "order", owner: orderId }, 30 * 24 * 3600)
 
-const shopUrl = (client: ClientRecord) =>
+export const shopUrl = (client: ClientRecord) =>
   (client.storefront_url ?? (client.domains?.[0] ? `https://${client.domains[0]}` : "")).replace(/\/$/, "")
 
 export const resultUrl = (order: PayableOrder, locale: string) =>

@@ -15,6 +15,13 @@ import { channelProductIds } from "../utils/channel-products"
 import type { ClientRecord } from "../utils/client-resolver"
 import { REVIEW_MODULE } from "../modules/review"
 import { isValidImageUpload } from "../utils/image-upload"
+import {
+  keyClient,
+  scopedIdentifier,
+  shopOfCustomer,
+  signInIdentifier,
+  unscopedIdentifier,
+} from "../utils/buyer-accounts"
 import type ReviewModuleService from "../modules/review/service"
 
 // Reject store calls whose publishable key belongs to a tenant that is no
@@ -45,6 +52,132 @@ async function activeTenantGuard(
     }
   } catch {
     // Client module unavailable: do not block the store.
+  }
+  next()
+}
+
+// Sign-in, registration and password reset of buyers happen inside the store
+// that asks: the identifier names it.
+async function buyerIdentifier(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  try {
+    const action = req.originalUrl.split("?")[0].split("/").filter(Boolean)[3]?.toLowerCase()
+    const body = (req.body ?? {}) as { email?: unknown; identifier?: unknown }
+    // A new password comes with a signed token that already names the account.
+    if (action === "update") {
+      next()
+      return
+    }
+    const field = action === "reset-password" ? "identifier" : "email"
+    const value = body[field]
+    if (typeof value === "string" && value) {
+      const client = await keyClient(req)
+      const email = unscopedIdentifier(value)
+      // Without a store, a buyer cannot name one either.
+      const identifier = !client
+        ? email
+        : action === "register"
+          ? scopedIdentifier(email, client.id)
+          : await signInIdentifier(req.scope, email, client.id)
+      body[field] = identifier
+      const validated = req.validatedBody as Record<string, unknown> | undefined
+      if (validated) validated[field] = identifier
+    }
+    next()
+  } catch (error) {
+    console.error("[buyer-identifier]", (error as Error).message)
+    res.status(500).json({ message: "Sign-in is unavailable" })
+  }
+}
+
+// A buyer signed in to one store is nobody in another.
+async function buyerOfThisStore(
+  req: MedusaRequest,
+  res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  try {
+    const auth = (req as unknown as { auth_context?: { actor_id?: string; actor_type?: string } })
+      .auth_context
+    if (auth?.actor_type !== "customer" || !auth.actor_id) {
+      next()
+      return
+    }
+    const customers = req.scope.resolve(Modules.CUSTOMER) as any
+    const [customer] = await customers.listCustomers({ id: auth.actor_id }, { take: 1 })
+    const shop = shopOfCustomer(customer)
+    if (shop && shop !== (await keyClient(req))?.id) {
+      res.status(401).json({ message: "Unauthorized" })
+      return
+    }
+    next()
+  } catch (error) {
+    console.error("[buyer-store]", (error as Error).message)
+    res.status(500).json({ message: "Sign-in is unavailable" })
+  }
+}
+
+// The store an account belongs to is set by the platform, not by the buyer.
+function noBuyerMetadata(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  for (const body of [req.body, req.validatedBody]) {
+    if (body) delete (body as Record<string, unknown>).metadata
+  }
+  next()
+}
+
+// A cart's metadata becomes the order's: what the platform writes there about
+// the money and the parcel is never taken from the buyer.
+const RESERVED_ORDER_KEYS = ["payment", "return", "source", "buyer"]
+function noReservedCartMetadata(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  for (const body of [req.body, req.validatedBody]) {
+    const metadata = (body as { metadata?: Record<string, unknown> } | undefined)?.metadata
+    if (metadata) {
+      for (const key of RESERVED_ORDER_KEYS) delete metadata[key]
+    }
+  }
+  next()
+}
+
+// Says on the cart which signed-in account is buying, for the order to join it.
+async function signedInBuyer(req: MedusaRequest, _res: MedusaResponse, next: MedusaNextFunction) {
+  try {
+    const auth = (req as unknown as { auth_context?: { actor_id?: string; actor_type?: string } })
+      .auth_context
+    if (auth?.actor_type === "customer" && auth.actor_id) {
+      const id = req.originalUrl.split("?")[0].split("/").filter(Boolean)[2]
+      if (!id) {
+        for (const body of [req.body, req.validatedBody] as (Record<string, any> | undefined)[]) {
+          if (body) body.metadata = { ...body.metadata, buyer: auth.actor_id }
+        }
+      } else {
+        const carts = req.scope.resolve(Modules.CART) as any
+        const cart = await carts.retrieveCart(id, { select: ["id", "metadata"] })
+        await carts.updateCarts(id, { metadata: { ...cart.metadata, buyer: auth.actor_id } })
+      }
+    }
+  } catch (error) {
+    console.error("[cart-buyer]", (error as Error).message)
+  }
+  next()
+}
+
+function notOffered(_req: MedusaRequest, res: MedusaResponse) {
+  res.status(404).json({ message: "Not found" })
+}
+
+// A buyer's order list shows what was bought in this store.
+async function ordersOfThisStore(
+  req: MedusaRequest,
+  _res: MedusaResponse,
+  next: MedusaNextFunction
+) {
+  const client = await keyClient(req).catch(() => null)
+  if (client?.sales_channel_id) {
+    const filters = (req.filterableFields ??= {}) as Record<string, unknown>
+    filters.sales_channel_id = [client.sales_channel_id]
   }
   next()
 }
@@ -517,6 +650,73 @@ export default defineMiddlewares({
       middlewares: [
         createIpRateLimiter({ windowMs: 60_000, max: 10, prefix: "auth" }),
       ],
+    },
+    {
+      method: "POST",
+      matcher: "/auth/customer/emailpass*",
+      middlewares: [buyerIdentifier],
+    },
+    {
+      matcher: "/store/customers*",
+      middlewares: [
+        authenticate("customer", ["session", "bearer"], {
+          allowUnauthenticated: true,
+          allowUnregistered: true,
+        }),
+        buyerOfThisStore,
+      ],
+    },
+    {
+      method: "POST",
+      matcher: "/store/customers*",
+      middlewares: [noBuyerMetadata],
+    },
+    {
+      matcher: "/store/orders*",
+      middlewares: [
+        authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true }),
+        buyerOfThisStore,
+      ],
+    },
+    {
+      method: "GET",
+      matcher: "/store/orders",
+      middlewares: [ordersOfThisStore],
+    },
+    {
+      matcher: "/store/carts*",
+      middlewares: [
+        authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true }),
+        buyerOfThisStore,
+      ],
+    },
+    {
+      method: "POST",
+      matcher: "/store/carts*",
+      middlewares: [noReservedCartMetadata, signedInBuyer],
+    },
+    {
+      matcher: "/store/shop-returns*",
+      middlewares: [
+        authenticate("customer", ["session", "bearer"], { allowUnauthenticated: true }),
+        buyerOfThisStore,
+        createIpRateLimiter({ windowMs: 60_000, max: 30, prefix: "returns" }),
+      ],
+    },
+    {
+      method: "POST",
+      matcher: "/store/shop-returns/link",
+      middlewares: [createIpRateLimiter({ windowMs: 3_600_000, max: 10, prefix: "return-link" })],
+    },
+    // Core routes the stores do not use: a pending transfer would block the
+      // bookkeeping of a refund, and returns go through the store's own route.
+    {
+      matcher: "/store/orders/:id/transfer*",
+      middlewares: [notOffered],
+    },
+    {
+      matcher: "/store/returns*",
+      middlewares: [notOffered],
     },
     {
       matcher: "/activate",

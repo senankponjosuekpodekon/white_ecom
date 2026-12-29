@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { medusaClientAuth } from "@/lib/medusa-client"
 import { formatPrice } from "@/lib/format"
 import type { Locale } from "@/i18n"
+import { ReturnRequest } from "@/components/ReturnRequest"
 
 type OrderDetailData = {
   id: string
@@ -48,6 +49,8 @@ export function OrderDetail({
   orderId: string
 }) {
   const t = useTranslations("account")
+  const labels = useTranslations("statusLabels")
+  const label = (code: string) => (labels.has(code) ? labels(code) : code)
   const [order, setOrder] = useState<OrderDetailData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -100,7 +103,7 @@ export function OrderDetail({
         </div>
         <div className="flex justify-between mb-1">
           <span className="text-[var(--color-muted)]">{t("orderStatus")}</span>
-          <span className="text-[var(--color-foreground)]">{order.status}</span>
+          <span className="text-[var(--color-foreground)]">{label(order.status)}</span>
         </div>
         {order.fulfillment_status && (
           <div className="flex justify-between mb-1">
@@ -108,7 +111,7 @@ export function OrderDetail({
               {t("fulfillmentStatus")}
             </span>
             <span className="text-[var(--color-foreground)]">
-              {order.fulfillment_status}
+              {label(order.fulfillment_status)}
             </span>
           </div>
         )}
@@ -118,7 +121,7 @@ export function OrderDetail({
               {t("paymentStatus")}
             </span>
             <span className="text-[var(--color-foreground)]">
-              {order.payment_status}
+              {label(order.payment_status)}
             </span>
           </div>
         )}
@@ -179,6 +182,7 @@ export function OrderDetail({
           </div>
         </div>
       </div>
+      <ReturnRequest access={{ order_id: orderId }} />
     </div>
   )
 }
